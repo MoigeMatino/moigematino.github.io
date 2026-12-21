@@ -50,8 +50,8 @@ A terminal window made of frosted glass, floating over a city-at-night wallpaper
 in JetBrains Mono, about 70 characters a line. The window's title bar is a shell prompt
 (`agatha@makori:~/projects$`), each page opens with the command that "shows" it (`$ whoami`,
 `$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their `##`, lists use `-`, and
-labels sit in brackets (`[draft]`, `[merged]`). The only cursor is in the prompt, and it settles
-after typing: nothing pretends the page takes input.
+labels sit in brackets (`[draft]`, `[merged]`). The only cursor is in the title bar's prompt,
+never in the page content.
 
 **Window controls** (the three dots in the title bar) all do what their colour means on a Mac:
 
@@ -109,7 +109,7 @@ solid panel.
 
 **The prompt types each move:** arriving on a page, the title bar's prompt starts at the folder you
 came from and types the real command (`cd writing`, `cd ../projects`, `cd ~`), "presses enter", and
-the path updates; the cursor then blinks three times and disappears. Within the same folder it only
+the path updates; the cursor then keeps blinking, like an idle terminal. Within the same folder it only
 blinks. No cursor without JavaScript or with "reduce motion". The path is also a breadcrumb: `~`
 goes home and the folder after it goes to its section.
 

@@ -27,7 +27,8 @@ waiting for you.
   - if the folder changed, shows the old path and types the real command for the move:
     `cd writing` (from home), `cd ../projects` (from one folder to another), `cd ~` (back home);
     32ms a character, then a short pause for "enter", and the real path appears;
-  - then the cursor blinks three times (a 1-second, 3-step CSS animation) and is gone;
+  - then the cursor blinks (a 1-second CSS animation; first three blinks, later changed to
+    continuous, see the follow-up);
   - if the folder is the same (the list to an article, which both live in `~/writing`), it only
     blinks.
 - **Set up before drawing:** the script is inline and runs as the title bar is parsed, so the new
@@ -49,6 +50,13 @@ waiting for you.
 - Headless Chrome moving from home to Projects, captured at 0.33s (`cd proj`), 0.52s
   (`cd projects`), 0.9s (`~/projects$` with the cursor) and 4.6s (cursor gone).
 - Projects to an article in dark mode: types `cd ../writing`, settles on `~/writing$`.
+
+## Follow-up: the cursor keeps blinking
+
+After trying the three-blinks version, the owner chose a cursor that keeps blinking after the
+prompt has typed, like an idle terminal. It stays in the title bar only, never in the page content,
+and "reduce motion" still shows no cursor. The trade-off accepted: a constant blink at the edge of
+the page, in exchange for a title bar that feels alive.
 
 ## Learnings
 
