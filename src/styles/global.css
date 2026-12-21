@@ -1,6 +1,8 @@
 /*
-  A terminal, made for reading: JetBrains Mono everywhere, about 70 characters a line, one teal
-  accent. Dark mode is a classic terminal; light mode is "paper". The reader's device setting picks.
+  A terminal, made for reading: JetBrains Mono everywhere, about 70 characters a line.
+  Colours from the Dracula theme (dark) and Alucard, Dracula's official light theme (light). The
+  reader's device setting picks. Dracula's "comment" blue is too faint for text (3.0:1), so it is
+  used only for decorative marks; readable secondary text uses a lighter tint of it (6.3:1).
 */
 
 @font-face {
@@ -21,32 +23,38 @@
 
 :root {
 	color-scheme: light dark;
-	/* Paper */
-	--bg: #fbfaf6;
-	--text: #1d2321;
-	--muted: #5f6764;
-	--rule: #e3e1da;
-	--accent: #0f6e68; /* teal */
-	--prompt: #9a5b13; /* amber, for the $ and the path */
-	--accent-soft: #e8f1ee;
-	--code-bg: #f1efe8;
-	--selection: #cfe7e3;
+	/* Alucard */
+	--bg: #fffbeb;
+	--text: #1f1f1f;
+	--muted: #6c664b; /* readable secondary text */
+	--comment: #6c664b; /* decorative marks */
+	--rule: #e4dcbf;
+	--link: #036a96; /* cyan */
+	--green: #14710a;
+	--purple: #644ac9;
+	--pink: #a3144d;
+	--orange: #a34d14;
+	--code-bg: #f6efd3;
+	--selection: #e2dafa;
 	--measure: 74ch;
 	--font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		/* Terminal */
-		--bg: #0f1312;
-		--text: #d7e0dc;
-		--muted: #84918c;
-		--rule: #242b29;
-		--accent: #5cc8bd;
-		--prompt: #e0b46a;
-		--accent-soft: #16211f;
-		--code-bg: #161b1a;
-		--selection: #24413d;
+		/* Dracula */
+		--bg: #282a36;
+		--text: #f8f8f2;
+		--muted: #a1abcf;
+		--comment: #6272a4;
+		--rule: #44475a;
+		--link: #8be9fd;
+		--green: #50fa7b;
+		--purple: #bd93f9;
+		--pink: #ff79c6;
+		--orange: #ffb86c;
+		--code-bg: #21222c;
+		--selection: #44475a;
 	}
 }
 
@@ -88,6 +96,7 @@ h1,
 h2,
 h3,
 h4 {
+	color: var(--purple);
 	line-height: 1.35;
 	font-weight: 700;
 	margin: 2.4rem 0 0.8rem;
@@ -122,7 +131,7 @@ ul {
 }
 
 ul li::marker {
-	color: var(--muted);
+	color: var(--pink);
 }
 
 ol {
@@ -134,7 +143,7 @@ ol li::marker {
 }
 
 a {
-	color: var(--accent);
+	color: var(--link);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.2em;
 }
@@ -144,7 +153,7 @@ a:hover {
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--link);
 	outline-offset: 2px;
 }
 
@@ -168,7 +177,7 @@ hr::after {
 blockquote {
 	margin-left: 0;
 	padding-left: 2ch;
-	border-left: 1px solid var(--muted);
+	border-left: 2px solid var(--comment);
 	color: var(--muted);
 }
 
@@ -242,7 +251,7 @@ th {
 }
 
 .cmd .ps1 {
-	color: var(--prompt);
+	color: var(--pink);
 	margin-right: 1ch;
 	user-select: none;
 }
@@ -264,38 +273,16 @@ th {
 }
 
 .label.accent {
-	color: var(--accent);
+	color: var(--orange);
 }
 
 .tag {
-	color: var(--muted);
+	color: var(--pink);
 	margin-right: 1.5ch;
 }
 
 .tag::before {
 	content: '#';
-}
-
-/* The blinking block cursor; still for readers who turn off animation. */
-.cursor {
-	display: inline-block;
-	width: 0.6em;
-	height: 1.15em;
-	background: var(--accent);
-	vertical-align: -0.2em;
-	animation: blink 1.1s steps(1) infinite;
-}
-
-@keyframes blink {
-	50% {
-		opacity: 0;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.cursor {
-		animation: none;
-	}
 }
 
 /* Shown to screen readers only. */

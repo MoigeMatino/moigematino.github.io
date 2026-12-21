@@ -128,7 +128,7 @@ const showContents = sections.length >= 5;
 	}
 	.contents-title::before {
 		content: '# ';
-		color: var(--muted);
+		color: var(--pink);
 	}
 	.contents ol {
 		margin: 0 0 0.6rem;
@@ -136,11 +136,11 @@ const showContents = sections.length >= 5;
 	/* Headings keep their Markdown marks, like a file opened in a terminal. */
 	.prose :global(h2)::before {
 		content: '## ';
-		color: var(--accent);
+		color: var(--pink);
 	}
 	.prose :global(h3)::before {
 		content: '### ';
-		color: var(--accent);
+		color: var(--pink);
 	}
 	.prose :global(h2) {
 		scroll-margin-top: 1rem;

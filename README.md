@@ -49,12 +49,15 @@ The article's URL is `/blog/<file name without .md>/`.
 A terminal, made for reading. Everything is set in JetBrains Mono, about 70 characters a line. The
 header is a shell prompt (`agatha@makori:~/projects$`), each page opens with the command that
 "shows" it (`$ whoami`, `$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their
-`##`, lists use `-`, and labels sit in brackets (`[draft]`, `[merged]`). A block cursor blinks at
-the end of the home page, and stays still for readers who turn animation off.
+`##`, lists use `-`, and labels sit in brackets (`[draft]`, `[merged]`).
 
-Colours: dark mode is a classic terminal (`#0f1312`, teal `#5cc8bd`, amber prompt `#e0b46a`);
-light mode is "paper" (`#fbfaf6`, teal `#0f6e68`, amber `#9a5b13`). The reader's device setting
-picks. No tracking, no JavaScript sent to the browser.
+Colours come from the Dracula theme in dark mode and Alucard, Dracula's official light theme, in
+light mode; the reader's device setting picks. They follow Dracula's own roles: green for the user
+in the prompt, purple for the path and headings, pink for `$`, `#` and `##`, cyan for links, orange
+for statuses. Dracula's grey-blue "comment" colour is too faint for text (3.0:1 against the
+background), so it's used only for decorative lines; dates and summaries use a lighter tint
+(`#a1abcf`, 6.3:1). Code blocks use Shiki's `dracula` theme in dark mode and `github-light` in
+light mode (Shiki has no Alucard theme). No tracking, no JavaScript sent to the browser.
 
 The shell command lines are decoration: screen readers skip them, because the heading or text after
 each one says the same thing in words.

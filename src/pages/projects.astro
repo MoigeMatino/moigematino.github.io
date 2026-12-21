@@ -13,7 +13,7 @@ import Page from '../layouts/Page.astro';
 		groups.map((group) => (
 			<section aria-labelledby={group.title}>
 				<h2 id={group.title}>
-					<span class="muted"># </span>
+					<span class="hash"># </span>
 					{group.title.toLowerCase()}
 				</h2>
 				{group.intro && <p class="muted">{group.intro}</p>}
@@ -45,6 +45,9 @@ import Page from '../layouts/Page.astro';
 </Page>
 
 <style>
+	.hash {
+		color: var(--pink);
+	}
 	h2 {
 		font-size: 1rem;
 		margin: 2.75rem 0 0.6rem;
