@@ -58,6 +58,21 @@ readers, so it doesn't pretend to be a place to type.
 The title bar is now too wide for one line on a laptop, so the menu and the command sit on a second
 line under the prompt, which reads like a line typed under it. On phones it was two lines already.
 
+## Follow-up: clearer glass
+
+The owner found the window looked solid in both modes. Measured in a fresh browser, the glass was
+working (60 to 62% tint, 22px blur), but the strong blur smeared everything behind it into a smooth
+wash, so nothing visibly sat behind the pane. With headings no longer blue (08), there was contrast
+to spare, so:
+
+- **Tint 50% in both modes** (was 62% light, 60% dark). The dimmest text over the brightest glow is
+  still 4.8:1 (secondary text in dark mode; links in light).
+- **Blur 10px** (was 22px), with 160% saturation, so glows, ribbons and the dot field's glow under
+  the cursor show softly through the pane.
+
+**Learning:** glass is read from what's visible *through* it. More blur makes text safer but
+removes the very thing that makes it look like glass; the tint does the readability work.
+
 ## Learnings
 
 1. **A control can match the theme and still be honest.** Written as a command, it fits the

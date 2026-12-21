@@ -102,7 +102,7 @@ nothing answers. Clicking or tapping the wallpaper sends a ping, a ring that nud
 passes. It's dimmer behind the window and full strength when the window is minimised. Still dots
 for "reduce motion"; it pauses when the tab is hidden.
 
-**Glass:** 40% see-through (dark) and 38% (light), blurred 22px with extra saturation, with a faint
+**Glass:** 50% see-through in both modes, blurred 10px with extra saturation, with a faint
 diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top left and fades round
 the window. Readers who turn on "reduce transparency", and browsers without backdrop blur, get a
 solid panel.
