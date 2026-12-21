@@ -220,7 +220,7 @@ To learn more about Git hooks and see the many ways you can apply them in your p
 
 [https://githooks.com/](https://githooks.com/)
 
-[https://pre-commit.com/#pre-commit-configyaml---hooks](https://githooks.com/)
+[https://pre-commit.com/#pre-commit-configyaml---hooks](https://pre-commit.com/#pre-commit-configyaml---hooks)
 
 [https://pre-commit.com/hooks.html](https://pre-commit.com/hooks.html)
 

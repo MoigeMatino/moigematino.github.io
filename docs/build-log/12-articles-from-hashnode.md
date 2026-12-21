@@ -36,7 +36,7 @@ under Technical Writing, all on Hashnode. She chose:
 - **Left as written, for the owner to decide:** a "Troubleshooting If you encounter issues:"
   heading (later fixed at her request: the heading is "Troubleshooting", followed by "If you
   encounter issues:" and a two-step list); a link in the pre-commit article whose text is a pre-commit.com address but points to
-  githooks.com; leading spaces inside some code blocks in the Git article. These are the same on
+  githooks.com (later fixed at her request: it now goes to the address it shows, checked to exist); leading spaces inside some code blocks in the Git article. These are the same on
   Hashnode.
 - **Tags** chosen by topic (Hashnode's were mostly a writing-challenge tag): git, security, ci-cd,
   docker, fastapi, github-actions, python, code-quality.
