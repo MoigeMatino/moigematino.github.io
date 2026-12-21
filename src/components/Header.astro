@@ -159,7 +159,7 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 				{ opacity: 1, transform: 'translateX(-50%) scale(1.07)', offset: 0.7 },
 				{ opacity: 1, transform: 'translateX(-50%) scale(1)' },
 			],
-			{ duration: 260, delay, easing: 'ease-out', fill: 'backwards' },
+			{ duration: 220, delay, easing: 'ease-out', fill: 'backwards' },
 		);
 	}
 
@@ -173,11 +173,11 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 				dockIn(0);
 			} else {
 				running = win.animate(genieFrames(), {
-					duration: 420,
+					duration: 300,
 					easing: 'cubic-bezier(0.3, 0, 0.6, 1)', // a quick start, then into the dock
 					fill: 'forwards',
 				});
-				dockIn(300);
+				dockIn(210);
 			}
 			const anim = running;
 			anim.onfinish = () => {
@@ -194,7 +194,7 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 						.map((k) => ({ ...k, offset: 1 - (k.offset as number) }));
 			// Start the animation (fully inside the button) before showing the window: no flash.
 			const anim = win.animate(frames, {
-				duration: calm.matches ? 200 : 400,
+				duration: calm.matches ? 200 : 300,
 				easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', // out of the dock fast, settling gently
 				fill: 'both',
 			});

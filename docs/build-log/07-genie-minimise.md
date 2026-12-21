@@ -36,7 +36,7 @@ contents instead.
   finish the running animation first.
 - **"Reduce motion":** a 0.2s fade instead.
 - The old CSS slide-and-fade was removed; CSS now only describes the minimised end state.
-- 420ms to minimise, 400ms to restore (see the follow-up below).
+- 300ms each way (see the follow-ups below).
 
 ## Why
 
@@ -71,6 +71,9 @@ with the square of progress, so almost nothing happened in the first third: it r
 Now: 420ms to minimise with a quick-start curve; the squash starts at once (progress to the power
 1.4); restore is 400ms, leaving the dock fast and settling gently; the dock's bounce is shorter and
 earlier to match.
+
+**Then 0.3 seconds:** at the owner's request, both directions are now 300ms, with the dock's bounce
+starting at 210ms and lasting 220ms.
 
 **Learning:** perceived speed is mostly about the *start*. A slow first 100ms makes the whole
 animation feel sluggish, however short it is.
