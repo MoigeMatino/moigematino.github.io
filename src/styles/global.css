@@ -6,7 +6,9 @@
   Colours: Tokyo Night (dark) and Tokyo Night Day (light); the reader's device setting picks.
   Contrast is checked against the glass over the brightest part of the wallpaper, not just a plain
   background. Each theme's "comment" grey is too faint for text, so it is only used for decoration.
-  Tokyo Night Day's accents are darkened (same hues) so text stays at 5:1 or better.
+  Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are the
+  text colour, a step brighter or deeper; the Markdown and shell marks are a quiet grey-violet; the
+  prompt's green user is the one signature splash. All text is 5:1 or better in the worst spot.
   Readers who ask their device to reduce transparency get a solid panel.
 */
 
@@ -46,11 +48,11 @@
 	--muted: #4f5779; /* readable secondary text */
 	--comment: #848cb5; /* decoration only */
 	--rule: #c4c8da;
-	--link: #005f80; /* cyan */
-	--user: #3f5a26; /* green */
-	--heading: #2959aa; /* blue */
-	--mark: #6d3fb4; /* magenta */
-	--status: #8f4a00; /* orange */
+	--link: #2959aa; /* the one accent: blue, for links and the path */
+	--user: #3f5a26; /* green: the prompt's user only, the signature splash */
+	--heading: #232842; /* headings: the text colour, a step deeper */
+	--mark: #6f76a0; /* quiet grey-violet for $ # ## and dashes: decoration, 3:1 or better */
+	--status: #4f5779; /* statuses read as secondary text */
 	--code-bg: rgba(225, 226, 231, 0.75);
 	--selection: #c4cbe6;
 	--dot-red: #c8364f; /* window controls: 3.3:1 or better on the title bar */
@@ -83,11 +85,11 @@
 		--muted: #a9b1d6;
 		--comment: #565f89;
 		--rule: #3b4261;
-		--link: #7dcfff; /* cyan */
-		--user: #9ece6a; /* green */
-		--heading: #7aa2f7; /* blue */
-		--mark: #bb9af7; /* magenta */
-		--status: #ff9e64; /* orange */
+		--link: #7dcfff;
+		--user: #9ece6a;
+		--heading: #dfe5fb;
+		--mark: #828bb8;
+		--status: #a9b1d6;
 		--code-bg: rgba(22, 22, 30, 0.7);
 		--selection: #33467c;
 		--dot-red: #f7768e;
@@ -482,12 +484,13 @@ th {
 }
 
 .tag {
-	color: var(--mark);
+	color: var(--muted);
 	margin-right: 1.5ch;
 }
 
 .tag::before {
 	content: '#';
+	color: var(--mark);
 }
 
 /* Shown to screen readers only. */

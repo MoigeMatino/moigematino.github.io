@@ -65,6 +65,24 @@ Each has a label for screen readers and a tooltip; the symbols (× − +) show w
 tab to them. Their colours are at least 3.3:1 against the title bar.
 
 **Colours:** Tokyo Night in dark mode and Tokyo Night Day in light mode; the reader's device setting
+picks. Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are
+the text colour, a step brighter or deeper; the `$`, `#` and `##` marks are a quiet grey-violet; the
+green `agatha@makori` is the one signature splash. All text is at least 5:1 against the glass,
+measured over the brightest part of the wallpaper. Code blocks use Shiki's `tokyo-night` theme
+(dark) and `github-light` (light).
+
+**Window controls** (the three dots in the title bar) all do what their colour means on a Mac:
+
+| Dot | Does | Without JavaScript |
+|---|---|---|
+| red, close | goes back to the home page (greyed out on the home page) | works: it's a plain link |
+| yellow, minimise | the window is poured into the "restore window" button (a genie effect, like a Mac); the button or Esc pours it back out | hidden |
+| green, zoom | reading mode: a solid, slightly wider window, remembered between pages | hidden |
+
+Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or
+tab to them. Their colours are at least 3.3:1 against the title bar.
+
+**Colours:** Tokyo Night in dark mode and Tokyo Night Day in light mode; the reader's device setting
 picks. Roles follow the theme: green for the user in the prompt, blue for the path and headings,
 magenta for `$`, `#` and `##`, cyan for links, orange for statuses. Tokyo Night Day's accents are
 darkened (same hues), and each theme's "comment" grey is used only for decoration, so all text is
