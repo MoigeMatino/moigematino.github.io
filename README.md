@@ -38,7 +38,8 @@ pubDate: 2026-12-22
 tags: [ai, rag]
 image: ./images/chart.png       # optional: the picture shown when the link is shared
 draft: true                     # shows a "Draft" label; remove when published
-canonicalURL: https://dev.to/…  # optional: only if the article first appeared elsewhere
+canonicalURL: https://dev.to/…  # optional: only if the article first appeared elsewhere;
+                                 # the article then says "first published on DEV" and links there
 ---
 ```
 

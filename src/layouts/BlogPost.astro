@@ -19,6 +19,12 @@ interface Props {
 const { post, headings, minutes, newer, older } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, image, draft, canonicalURL } = post.data;
 const sections = headings.filter((h) => h.depth === 2);
+// Articles first published elsewhere say so, and link to the original (it's also the canonical URL).
+const PLATFORMS: Record<string, string> = { 'hashnode.dev': 'Hashnode', 'dev.to': 'DEV', 'medium.com': 'Medium' };
+const original = canonicalURL ? new URL(canonicalURL) : undefined;
+const platform = original
+	? (Object.entries(PLATFORMS).find(([host]) => original.hostname.endsWith(host))?.[1] ?? original.hostname)
+	: undefined;
 const showContents = sections.length >= 5;
 ---
 
@@ -41,6 +47,13 @@ const showContents = sections.length >= 5;
 					updatedDate && (
 						<>
 							· updated <FormattedDate date={updatedDate} />
+						</>
+					)
+				}
+				{
+					original && (
+						<>
+							· first published on <a href={original.href}>{platform}</a>
 						</>
 					)
 				}

@@ -33,7 +33,7 @@ export const groups: Group[] = [
 	},
 	{
 		title: 'Open source',
-		intro: 'Bugs I found, reported and fixed in libraries other people depend on.',
+		intro: 'Fixes and features I\'ve contributed to libraries and tools other people depend on.',
 		projects: [
 			{
 				name: 'supabase-py: a filter that hit the wrong rows',
@@ -55,6 +55,18 @@ export const groups: Group[] = [
 				links: [
 					{ label: 'Pull request', href: 'https://github.com/nats-io/nats.py/pull/1163' },
 					{ label: 'Issue', href: 'https://github.com/nats-io/nats.py/issues/1162' },
+				],
+			},
+			{
+				name: 'cairo-vm-go: three changes to a virtual machine in Go',
+				summary:
+					"Nethermind's virtual machine for the Cairo language, written in Go. I implemented the BigInt3 type used in the VM's arithmetic, with tests; moved GetConsecutiveValues into the memory package to tighten that package's public surface; and improved method naming and documentation for contributors. All three went through public review and were merged.",
+				stack: ['Go'],
+				status: 'Merged',
+				links: [
+					{ label: 'PR #354', href: 'https://github.com/NethermindEth/cairo-vm-go/pull/354' },
+					{ label: 'PR #396', href: 'https://github.com/NethermindEth/cairo-vm-go/pull/396' },
+					{ label: 'PR #421', href: 'https://github.com/NethermindEth/cairo-vm-go/pull/421' },
 				],
 			},
 		],
@@ -91,6 +103,13 @@ export const groups: Group[] = [
 					'An API for discovering, sharing and buying African recipes, where chefs can sell their own, with filters for dietary needs and nutrition.',
 				stack: ['PHP', 'Laravel'],
 				links: [{ label: 'Source', href: `${GH}/afro-bites` }],
+			},
+			{
+				name: 'Caching proxy server',
+				summary:
+					'A Python command-line tool that starts a caching HTTP proxy: it forwards requests to the origin server, and answers repeat requests from a Redis cache instead of asking the origin again.',
+				stack: ['Python', 'Redis', 'HTTP'],
+				links: [{ label: 'Source', href: `${GH}/caching-proxy-server` }],
 			},
 			{
 				name: 'Data structures and algorithms in Python',
