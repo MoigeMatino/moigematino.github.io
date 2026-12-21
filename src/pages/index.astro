@@ -1,44 +1,56 @@
 ---
-import FormattedDate from '../components/FormattedDate.astro';
+import Cmd from '../components/Cmd.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Page from '../layouts/Page.astro';
 import { allPosts } from '../lib/posts';
 
 const posts = await allPosts();
+const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <Page title={SITE_TITLE} description={SITE_DESCRIPTION}>
 	<section class="intro">
+		<Cmd run="whoami" />
 		<h1>Hi, I'm Agatha.</h1>
 		<p>
 			I'm a software engineer who builds AI that people can trust with real questions: answers
 			that show where they came from, and say "I don't know" when they should. I write about what
 			building these things teaches me, in plain words first and the technical detail after.
 		</p>
-		<p class="muted">
+		<p>
 			<a href="/projects/">See what I've built</a> or <a href="/about/">read more about me</a>.
 		</p>
 	</section>
 
 	<section aria-labelledby="writing">
-		<h2 id="writing">Writing</h2>
+		<Cmd run="ls -t writing/" />
+		<h2 id="writing" class="sr-only">Writing</h2>
 		<ul class="posts">
 			{
 				posts.map((post) => (
 					<li>
-						<a class="title" href={`/blog/${post.id}/`}>
-							{post.data.title}
-						</a>
-						{post.data.draft && <span class="draft">Draft</span>}
-						<p class="summary">{post.data.description}</p>
-						<p class="date muted">
-							<FormattedDate date={post.data.pubDate} />
-						</p>
+						<time class="date muted" datetime={post.data.pubDate.toISOString()}>
+							{iso(post.data.pubDate)}
+						</time>
+						<div>
+							<a class="title" href={`/blog/${post.id}/`}>
+								{post.data.title}
+							</a>
+							{post.data.draft && (
+								<>
+									{' '}
+									<span class="label">draft</span>
+								</>
+							)}
+							<p class="summary muted">{post.data.description}</p>
+						</div>
 					</li>
 				))
 			}
 		</ul>
 	</section>
+
+	<p class="cmd end" aria-hidden="true"><span class="ps1">$</span><span class="cursor"></span></p>
 </Page>
 
 <style>
@@ -46,43 +58,41 @@ const posts = await allPosts();
 		margin-bottom: 3rem;
 	}
 	.intro h1 {
-		font-size: 2.4rem;
+		font-size: 1.8rem;
 		margin-bottom: 1rem;
-	}
-	.intro p {
-		font-size: 1.2rem;
-	}
-	h2 {
-		font-size: 0.95rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--muted);
-		margin: 0 0 1.25rem;
 	}
 	.posts {
 		list-style: none;
 		padding: 0;
-		margin: 0;
+		margin: 0 0 2rem;
 	}
 	.posts li {
-		padding: 1.4rem 0;
-		border-top: 1px solid var(--rule);
+		display: grid;
+		grid-template-columns: 11ch 1fr;
+		gap: 0 2ch;
+		padding: 0.9rem 0;
+		border-top: 1px dashed var(--rule);
+	}
+	.date {
+		font-size: 0.9rem;
+		padding-top: 0.1rem;
 	}
 	.title {
-		font-size: 1.3rem;
 		font-weight: 700;
-		line-height: 1.35;
 		color: var(--text);
 		text-decoration: none;
 	}
 	.title:hover {
 		color: var(--accent);
+		text-decoration: underline;
 	}
 	.summary {
-		margin: 0.45rem 0 0.35rem;
+		margin: 0.3rem 0 0;
+		font-size: 0.92rem;
 	}
-	.date {
-		margin: 0;
-		font-size: 0.95rem;
+	@media (max-width: 40rem) {
+		.posts li {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

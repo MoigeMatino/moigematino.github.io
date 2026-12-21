@@ -1,15 +1,17 @@
 ---
 import { AUTHOR, GITHUB_URL, LINKEDIN_URL } from '../consts';
+import Cmd from './Cmd.astro';
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
 	<div class="wrap">
-		<p>
-			<a href={GITHUB_URL}>GitHub</a>
-			{LINKEDIN_URL && <a href={LINKEDIN_URL}>LinkedIn</a>}
-			<a href="/rss.xml">RSS</a>
+		<Cmd run="ls ~/links" />
+		<p class="links">
+			<a href={GITHUB_URL}>github</a>
+			{LINKEDIN_URL && <a href={LINKEDIN_URL}>linkedin</a>}
+			<a href="/rss.xml">rss</a>
 		</p>
 		<p class="muted">© {year} {AUTHOR}</p>
 	</div>
@@ -17,14 +19,14 @@ const year = new Date().getFullYear();
 
 <style>
 	.site-footer {
-		border-top: 1px solid var(--rule);
+		border-top: 1px dashed var(--rule);
 		padding: 1.75rem 0 2.5rem;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 	}
 	.site-footer p {
 		margin: 0 0 0.4rem;
 	}
-	.site-footer a {
-		margin-right: 1.1rem;
+	.links a {
+		margin-right: 2ch;
 	}
 </style>

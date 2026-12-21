@@ -1,7 +1,8 @@
 ---
-// One article: title, date, reading time, tags, a contents list on long articles, then the text,
-// a note about the author, and links to the next and previous articles.
+// One article: the command that "opened" it, title, date, reading time, tags, a contents list on
+// long articles, the text, a note about the author, and the previous and next articles.
 import type { MarkdownHeading } from 'astro';
+import Cmd from '../components/Cmd.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { AUTHOR } from '../consts';
 import type { Post } from '../lib/posts';
@@ -24,15 +25,22 @@ const showContents = sections.length >= 5;
 <Page title={title} description={description} image={image} canonicalURL={canonicalURL} type="article">
 	<article>
 		<header class="head">
-			<h1>{title}{draft && <span class="draft">Draft</span>}</h1>
+			<Cmd run={`cat writing/${post.id}.md`} />
+			<h1>
+				{title}
+				{draft && (
+					<>
+						{' '}
+						<span class="label">draft</span>
+					</>
+				)}
+			</h1>
 			<p class="meta muted">
-				<FormattedDate date={pubDate} />
-				<span aria-hidden="true">·</span>
-				{minutes} min read
+				<FormattedDate date={pubDate} /> · {minutes} min read
 				{
 					updatedDate && (
 						<>
-							<span aria-hidden="true">·</span> Updated <FormattedDate date={updatedDate} />
+							· updated <FormattedDate date={updatedDate} />
 						</>
 					)
 				}
@@ -62,6 +70,7 @@ const showContents = sections.length >= 5;
 		</div>
 
 		<aside class="author">
+			<Cmd run="cat about.txt" />
 			<p>
 				<strong>{AUTHOR}</strong> builds AI that people can trust with real questions, and writes
 				about what that teaches her. <a href="/about/">More about me</a>, or follow along with
@@ -74,7 +83,7 @@ const showContents = sections.length >= 5;
 				<nav class="pager" aria-label="More articles">
 					{older ? (
 						<a href={`/blog/${older.id}/`}>
-							<span class="muted">Previous</span>
+							<span class="muted">&lt;- previous</span>
 							{older.data.title}
 						</a>
 					) : (
@@ -82,7 +91,7 @@ const showContents = sections.length >= 5;
 					)}
 					{newer && (
 						<a class="next" href={`/blog/${newer.id}/`}>
-							<span class="muted">Next</span>
+							<span class="muted">next -&gt;</span>
 							{newer.data.title}
 						</a>
 					)}
@@ -97,33 +106,41 @@ const showContents = sections.length >= 5;
 		margin-bottom: 2rem;
 	}
 	.head h1 {
-		font-size: 2.2rem;
 		margin-bottom: 0.6rem;
 	}
 	.meta {
-		margin: 0 0 0.6rem;
-		font-size: 0.98rem;
-	}
-	.meta span {
-		margin: 0 0.35rem;
+		margin: 0 0 0.3rem;
+		font-size: 0.9rem;
 	}
 	.tags {
 		margin: 0;
+		font-size: 0.9rem;
 	}
 	.contents {
-		background: var(--accent-soft);
-		border-radius: 8px;
-		padding: 1rem 1.25rem 0.4rem;
+		border: 1px dashed var(--rule);
+		padding: 0.9rem 1.2rem 0.2rem;
 		margin-bottom: 2.25rem;
-		font-size: 1rem;
+		font-size: 0.92rem;
 	}
 	.contents-title {
 		font-weight: 700;
 		margin: 0 0 0.4rem;
 	}
+	.contents-title::before {
+		content: '# ';
+		color: var(--muted);
+	}
 	.contents ol {
 		margin: 0 0 0.6rem;
-		padding-left: 1.3rem;
+	}
+	/* Headings keep their Markdown marks, like a file opened in a terminal. */
+	.prose :global(h2)::before {
+		content: '## ';
+		color: var(--accent);
+	}
+	.prose :global(h3)::before {
+		content: '### ';
+		color: var(--accent);
 	}
 	.prose :global(h2) {
 		scroll-margin-top: 1rem;
@@ -135,32 +152,31 @@ const showContents = sections.length >= 5;
 	.author {
 		margin-top: 3rem;
 		padding-top: 1.5rem;
-		border-top: 1px solid var(--rule);
-		font-size: 1rem;
+		border-top: 1px dashed var(--rule);
+		font-size: 0.92rem;
 	}
 	.pager {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 1.25rem;
+		gap: 2ch;
 		margin-top: 1.5rem;
-		font-size: 1rem;
+		font-size: 0.92rem;
 	}
 	.pager a {
 		display: block;
 		text-decoration: none;
-		font-weight: 600;
-		line-height: 1.4;
+		font-weight: 700;
+		line-height: 1.5;
 	}
 	.pager span.muted {
 		display: block;
 		font-weight: 400;
-		font-size: 0.9rem;
 		margin-bottom: 0.2rem;
 	}
 	.pager .next {
 		text-align: right;
 	}
-	@media (max-width: 34rem) {
+	@media (max-width: 40rem) {
 		.pager {
 			grid-template-columns: 1fr;
 		}

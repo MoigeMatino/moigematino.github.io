@@ -46,8 +46,17 @@ The article's URL is `/blog/<file name without .md>/`.
 
 ## Look and feel
 
-Quiet, with warmth: one column about 70 characters wide, Figtree for everything, black on white
-with one deep-teal accent (`#0f6e68`; `#5cc8bd` in dark mode). Dark mode follows the reader's
-device. No tracking, no JavaScript sent to the browser.
+A terminal, made for reading. Everything is set in JetBrains Mono, about 70 characters a line. The
+header is a shell prompt (`agatha@makori:~/projects$`), each page opens with the command that
+"shows" it (`$ whoami`, `$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their
+`##`, lists use `-`, and labels sit in brackets (`[draft]`, `[merged]`). A block cursor blinks at
+the end of the home page, and stays still for readers who turn animation off.
 
-The Figtree font is under the SIL Open Font License (`public/fonts/Figtree-OFL.txt`).
+Colours: dark mode is a classic terminal (`#0f1312`, teal `#5cc8bd`, amber prompt `#e0b46a`);
+light mode is "paper" (`#fbfaf6`, teal `#0f6e68`, amber `#9a5b13`). The reader's device setting
+picks. No tracking, no JavaScript sent to the browser.
+
+The shell command lines are decoration: screen readers skip them, because the heading or text after
+each one says the same thing in words.
+
+JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).

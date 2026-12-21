@@ -1,0 +1,11 @@
+---
+// A shell command line, such as "$ whoami". Decorative: screen readers skip it, because the
+// heading or content that follows says the same thing in words.
+interface Props {
+	run: string;
+}
+
+const { run } = Astro.props;
+---
+
+<p class="cmd" aria-hidden="true"><span class="ps1">$</span>{run}</p>

@@ -17,7 +17,7 @@ From [PLAN.md](../../PLAN.md), with the owner's choices:
 
 - Feel: "quiet, with warmth" (erikbern.com's simple list, plus taniarascia.com's intro, projects
   page and table of contents).
-- Font: Figtree, the same as tariff-rag. Accent: deep teal.
+- Font: Figtree, the same as tariff-rag (replaced by JetBrains Mono in 02). Accent: deep teal.
 - Projects: tariff-rag, the open-source fixes (supabase-py, nats.py), the content scheduler as
   planned, and claude-code-review-agent, Peak Performance, PulseCheck, AfroBites, the DSA
   repository and the FastAPI WebSockets dashboard.
