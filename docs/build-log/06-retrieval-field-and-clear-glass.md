@@ -71,6 +71,27 @@ in this step.
 3. **Decoration with a meaning is easier to defend.** The field's numbers (8 matches, a reach limit)
    come straight from the project it represents.
 
+## Follow-up: smoother motion
+
+The owner asked for sleeker motion of the connected dots. The first version snapped: the lines
+jumped with the cursor, and a dot leaving the top 8 lost its line instantly, so the cluster
+flickered as the cursor moved. Changes:
+
+- **A gliding "question":** the lines start from a hub that eases a fifth of the way to the cursor
+  each frame, so it trails slightly, like a magnet on a string.
+- **Light up fast, let go slowly:** a match brightens at 0.14 a frame and fades at 0.05, so dots
+  hand over to each other instead of flickering, and leave a short fading trail behind a moving
+  cursor.
+- **Stable choices:** matches are picked by each dot's home position, not where it's drifting, so
+  the 8th and 9th nearest don't swap back and forth.
+- **Tapered lines:** each line is a gradient, faint at the cursor and bright at the dot.
+- **Lean and glow:** matched dots drift up to 7px towards the cursor and get a soft halo; the hub
+  has its own glow; the whole cluster fades in when the cursor arrives and out when it leaves.
+- "Reduce motion" still gets no easing or drift: everything appears and disappears immediately.
+
+**Learning:** smoothness mostly comes from *easing* (moving part of the way each frame) and from
+*asymmetric fades* (quick to appear, slow to disappear), not from more animation.
+
 ## Open items
 
 - The genie-style minimise (discussed, not built).
@@ -81,6 +102,8 @@ in this step.
 - **What's the dot background?** A picture of retrieval: the pointer is a question, the 8 closest
   dots are the best-matching pieces of a document, and if nothing is near enough, nothing lights up:
   that's the "I don't know".
+- **How did you make the motion feel smooth?** Easing instead of jumping: the point the lines start
+  from moves part of the way to the cursor each frame, and matches appear fast but fade slowly.
 - **Doesn't it slow the page?** One canvas and about 1,000 dots, which a browser draws easily; it
   stops when the tab is hidden and doesn't animate for people who ask for reduced motion.
 - **How did you keep text readable on clearer glass?** Measured contrast over the brightest part of
