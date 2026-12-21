@@ -33,6 +33,15 @@
 		// The "question" that does the retrieving: it glides after the cursor rather than jumping, and
 		// fades in and out (strength) when the cursor arrives or leaves.
 		const hub = { x: 0, y: 0, strength: 0, placed: false };
+		let last = 0; // time of the previous frame
+
+		/**
+		 * How far to move towards a target this frame, given the share per 60th of a second. Scaling by
+		 * the real time between frames keeps the feel the same on 60Hz and 120Hz screens.
+		 */
+		function ease(perFrame: number, dt: number) {
+			return 1 - Math.pow(1 - perFrame, dt / 16.7);
+		}
 		let colours = { dot: '169, 177, 214', hit: '125, 207, 255', alpha: 0.28 };
 		let frame = 0;
 		let running = false;
@@ -87,13 +96,16 @@
 
 		function step(t: number) {
 			const moving = !still.matches;
-			// The hub eases towards the cursor: about a fifth of the way each frame.
+			const dt = Math.min(Math.max(t - last, 1), 50);
+			last = t;
+			// The hub closes about half the gap to the cursor each frame: smooth, but no visible lag.
 			if (pointer) {
 				if (!hub.placed || !moving) Object.assign(hub, { x: pointer.x, y: pointer.y, placed: true });
-				hub.x += (pointer.x - hub.x) * 0.2;
-				hub.y += (pointer.y - hub.y) * 0.2;
+				const k = ease(0.5, dt);
+				hub.x += (pointer.x - hub.x) * k;
+				hub.y += (pointer.y - hub.y) * k;
 			}
-			hub.strength += ((pointer ? 1 : 0) - hub.strength) * (moving ? 0.08 : 1);
+			hub.strength += ((pointer ? 1 : 0) - hub.strength) * (moving ? ease(0.15, dt) : 1);
 			// Pings: each ring grows and fades, pushing dots outwards as its edge passes.
 			for (const p of pings) {
 				p.r += 6;
@@ -125,7 +137,7 @@
 					const dx = hub.x - d.ox;
 					const dy = hub.y - d.oy;
 					const dist = Math.hypot(dx, dy) || 1;
-					const lean = Math.min(dist * 0.12, 7) * d.lit;
+					const lean = Math.min(dist * 0.08, 4) * d.lit;
 					leanX = (dx / dist) * lean;
 					leanY = (dy / dist) * lean;
 				}
@@ -137,8 +149,8 @@
 				d.y += d.vy;
 				const target = hits.has(d) ? 1 : 0;
 				// Light up quickly, let go slowly: matches hand over instead of flickering.
-				const rate = target > d.lit ? 0.14 : 0.05;
-				d.lit += (target - d.lit) * (moving ? rate : 1);
+				const rate = target > d.lit ? 0.35 : 0.12;
+				d.lit += (target - d.lit) * (moving ? ease(rate, dt) : 1);
 				if (d.lit < 0.002) d.lit = 0;
 			}
 		}

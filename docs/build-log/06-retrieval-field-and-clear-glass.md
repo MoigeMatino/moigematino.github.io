@@ -77,7 +77,7 @@ The owner asked for sleeker motion of the connected dots. The first version snap
 jumped with the cursor, and a dot leaving the top 8 lost its line instantly, so the cluster
 flickered as the cursor moved. Changes:
 
-- **A gliding "question":** the lines start from a hub that eases a fifth of the way to the cursor
+- **A gliding "question":** the lines start from a hub that eases part of the way to the cursor
   each frame, so it trails slightly, like a magnet on a string.
 - **Light up fast, let go slowly:** a match brightens at 0.14 a frame and fades at 0.05, so dots
   hand over to each other instead of flickering, and leave a short fading trail behind a moving
@@ -88,6 +88,12 @@ flickered as the cursor moved. Changes:
 - **Lean and glow:** matched dots drift up to 7px towards the cursor and get a soft halo; the hub
   has its own glow; the whole cluster fades in when the cursor arrives and out when it leaves.
 - "Reduce motion" still gets no easing or drift: everything appears and disappears immediately.
+
+**Second pass: too draggy.** The owner found it slow to follow a fast cursor. Tightened: the hub now
+closes half the gap each frame (was a fifth), matches light at 0.35 and fade at 0.12 a frame (were
+0.14 and 0.05, so trails last about a quarter of a second, not a second), and the lean is 4px, not 7.
+Easing is now scaled by the real time between frames, so it feels the same on 60Hz and 120Hz
+screens (before, it was twice as fast on a 120Hz screen).
 
 **Learning:** smoothness mostly comes from *easing* (moving part of the way each frame) and from
 *asymmetric fades* (quick to appear, slow to disappear), not from more animation.
