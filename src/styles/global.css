@@ -1,8 +1,12 @@
 /*
-  A terminal, made for reading: JetBrains Mono everywhere, about 70 characters a line.
-  Colours from the Dracula theme (dark) and Alucard, Dracula's official light theme (light). The
-  reader's device setting picks. Dracula's "comment" blue is too faint for text (3.0:1), so it is
-  used only for decorative marks; readable secondary text uses a lighter tint of it (6.3:1).
+  A terminal window made of frosted glass, floating over a Tokyo Night city wallpaper.
+  JetBrains Mono everywhere, about 70 characters a line.
+
+  Colours: Tokyo Night (dark) and Tokyo Night Day (light); the reader's device setting picks.
+  Contrast is checked against the glass over the brightest part of the wallpaper, not just a plain
+  background. Each theme's "comment" grey is too faint for text, so it is only used for decoration.
+  Tokyo Night Day's accents are darkened (same hues) so text stays at 5:1 or better.
+  Readers who ask their device to reduce transparency get a solid panel.
 */
 
 @font-face {
@@ -23,38 +27,50 @@
 
 :root {
 	color-scheme: light dark;
-	/* Alucard */
-	--bg: #fffbeb;
-	--text: #1f1f1f;
-	--muted: #6c664b; /* readable secondary text */
-	--comment: #6c664b; /* decorative marks */
-	--rule: #e4dcbf;
-	--link: #036a96; /* cyan */
-	--green: #14710a;
-	--purple: #644ac9;
-	--pink: #a3144d;
-	--orange: #a34d14;
-	--code-bg: #f6efd3;
-	--selection: #e2dafa;
+	/* Tokyo Night Day, accents darkened for contrast */
+	--wallpaper: url('/wallpaper-day.svg');
+	--wallpaper-base: #dfe1ec;
+	--glass: rgba(244, 245, 249, 0.8);
+	--glass-solid: #f4f5f9;
+	--glass-bar: rgba(225, 226, 231, 0.55);
+	--glass-border: rgba(255, 255, 255, 0.7);
+	--glass-shadow: 0 24px 70px rgba(52, 59, 88, 0.22);
+	--text: #343b58;
+	--muted: #4f5779; /* readable secondary text */
+	--comment: #848cb5; /* decoration only */
+	--rule: #c4c8da;
+	--link: #005f80; /* cyan */
+	--user: #3f5a26; /* green */
+	--heading: #2959aa; /* blue */
+	--mark: #6d3fb4; /* magenta */
+	--status: #8f4a00; /* orange */
+	--code-bg: rgba(225, 226, 231, 0.75);
+	--selection: #c4cbe6;
 	--measure: 74ch;
 	--font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		/* Dracula */
-		--bg: #282a36;
-		--text: #f8f8f2;
-		--muted: #a1abcf;
-		--comment: #6272a4;
-		--rule: #44475a;
-		--link: #8be9fd;
-		--green: #50fa7b;
-		--purple: #bd93f9;
-		--pink: #ff79c6;
-		--orange: #ffb86c;
-		--code-bg: #21222c;
-		--selection: #44475a;
+		/* Tokyo Night */
+		--wallpaper: url('/wallpaper-night.svg');
+		--wallpaper-base: #1a1b26;
+		--glass: rgba(26, 27, 38, 0.78);
+		--glass-solid: #1a1b26;
+		--glass-bar: rgba(22, 22, 30, 0.55);
+		--glass-border: rgba(169, 177, 214, 0.14);
+		--glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+		--text: #c0caf5;
+		--muted: #a9b1d6;
+		--comment: #565f89;
+		--rule: #3b4261;
+		--link: #7dcfff; /* cyan */
+		--user: #9ece6a; /* green */
+		--heading: #7aa2f7; /* blue */
+		--mark: #bb9af7; /* magenta */
+		--status: #ff9e64; /* orange */
+		--code-bg: rgba(22, 22, 30, 0.7);
+		--selection: #33467c;
 	}
 }
 
@@ -70,12 +86,55 @@ html {
 
 body {
 	margin: 0;
-	background: var(--bg);
+	background: var(--wallpaper-base);
 	color: var(--text);
 	font-family: var(--font);
 	font-size: 1rem;
 	line-height: 1.75;
 	font-variant-ligatures: none; /* reading text, not code: keep -> and != as typed */
+}
+
+/* The wallpaper stays still while the glass scrolls over it. */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--wallpaper-base) var(--wallpaper) center bottom / cover no-repeat;
+}
+
+/* The glass window that holds the whole page. */
+.window {
+	max-width: calc(var(--measure) + 5rem);
+	margin: 2.5rem auto;
+	background: var(--glass);
+	-webkit-backdrop-filter: blur(18px) saturate(140%);
+	backdrop-filter: blur(18px) saturate(140%);
+	border: 1px solid var(--glass-border);
+	border-radius: 14px;
+	box-shadow: var(--glass-shadow);
+	overflow: hidden;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.window {
+		background: var(--glass-solid);
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.window {
+		background: var(--glass-solid);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+@media (max-width: 48rem) {
+	.window {
+		margin: 0.75rem;
+		border-radius: 10px;
+	}
 }
 
 ::selection {
@@ -85,18 +144,26 @@ body {
 .wrap {
 	max-width: var(--measure);
 	margin: 0 auto;
-	padding: 0 1.25rem;
+	padding: 0 2.5rem;
 }
 
 main.wrap {
-	padding: 2.5rem 1.25rem 4rem;
+	padding: 2.5rem 2.5rem 3.5rem;
+}
+
+@media (max-width: 48rem) {
+	.wrap,
+	main.wrap {
+		padding-left: 1.25rem;
+		padding-right: 1.25rem;
+	}
 }
 
 h1,
 h2,
 h3,
 h4 {
-	color: var(--purple);
+	color: var(--heading);
 	line-height: 1.35;
 	font-weight: 700;
 	margin: 2.4rem 0 0.8rem;
@@ -131,7 +198,7 @@ ul {
 }
 
 ul li::marker {
-	color: var(--pink);
+	color: var(--mark);
 }
 
 ol {
@@ -177,7 +244,7 @@ hr::after {
 blockquote {
 	margin-left: 0;
 	padding-left: 2ch;
-	border-left: 2px solid var(--comment);
+	border-left: 2px solid var(--mark);
 	color: var(--muted);
 }
 
@@ -251,7 +318,7 @@ th {
 }
 
 .cmd .ps1 {
-	color: var(--pink);
+	color: var(--mark);
 	margin-right: 1ch;
 	user-select: none;
 }
@@ -273,11 +340,11 @@ th {
 }
 
 .label.accent {
-	color: var(--orange);
+	color: var(--status);
 }
 
 .tag {
-	color: var(--pink);
+	color: var(--mark);
 	margin-right: 1.5ch;
 }
 

@@ -33,7 +33,8 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 
 <style>
 	.site-header {
-		border-bottom: 1px dashed var(--rule);
+		background: var(--glass-bar);
+		border-bottom: 1px solid var(--glass-border);
 	}
 	.bar {
 		display: flex;
@@ -49,10 +50,13 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 		font-weight: 700;
 	}
 	.user {
-		color: var(--green);
+		color: var(--user);
 	}
 	.path {
-		color: var(--purple);
+		color: var(--heading);
+	}
+	.prompt :global(.muted) {
+		color: var(--comment);
 	}
 	nav {
 		display: flex;
@@ -71,6 +75,6 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 	}
 	nav a[aria-current='page']::before {
 		content: '>';
-		color: var(--pink);
+		color: var(--mark);
 	}
 </style>

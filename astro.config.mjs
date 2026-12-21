@@ -11,7 +11,7 @@ export default defineConfig({
 	markdown: {
 		// Code blocks follow the reader's light or dark setting.
 		shikiConfig: {
-			themes: { light: 'github-light', dark: 'dracula' },
+			themes: { light: 'github-light', dark: 'tokyo-night' },
 		},
 	},
 });

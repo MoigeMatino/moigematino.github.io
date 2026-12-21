@@ -46,20 +46,26 @@ The article's URL is `/blog/<file name without .md>/`.
 
 ## Look and feel
 
-A terminal, made for reading. Everything is set in JetBrains Mono, about 70 characters a line. The
-header is a shell prompt (`agatha@makori:~/projects$`), each page opens with the command that
-"shows" it (`$ whoami`, `$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their
-`##`, lists use `-`, and labels sit in brackets (`[draft]`, `[merged]`).
+A terminal window made of frosted glass, floating over a city-at-night wallpaper. Everything is set
+in JetBrains Mono, about 70 characters a line. The window's title bar is a shell prompt
+(`agatha@makori:~/projects$`), each page opens with the command that "shows" it (`$ whoami`,
+`$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their `##`, lists use `-`, and
+labels sit in brackets (`[draft]`, `[merged]`). No fake window buttons and no blinking cursor:
+nothing pretends the page takes input.
 
-Colours come from the Dracula theme in dark mode and Alucard, Dracula's official light theme, in
-light mode; the reader's device setting picks. They follow Dracula's own roles: green for the user
-in the prompt, purple for the path and headings, pink for `$`, `#` and `##`, cyan for links, orange
-for statuses. Dracula's grey-blue "comment" colour is too faint for text (3.0:1 against the
-background), so it's used only for decorative lines; dates and summaries use a lighter tint
-(`#a1abcf`, 6.3:1). Code blocks use Shiki's `dracula` theme in dark mode and `github-light` in
-light mode (Shiki has no Alucard theme). No tracking, no JavaScript sent to the browser.
+**Colours:** Tokyo Night in dark mode and Tokyo Night Day in light mode; the reader's device setting
+picks. Roles follow the theme: green for the user in the prompt, blue for the path and headings,
+magenta for `$`, `#` and `##`, cyan for links, orange for statuses. Tokyo Night Day's accents are
+darkened (same hues), and each theme's "comment" grey is used only for decoration, so all text is
+at least 5:1 against the glass, measured over the brightest part of the wallpaper. Code blocks use
+Shiki's `tokyo-night` theme (dark) and `github-light` (light).
+
+**Wallpaper:** `public/wallpaper-night.svg` and `public/wallpaper-day.svg`, original artwork drawn by
+`node scripts/wallpaper.mjs` from a fixed seed (change the seed for a different skyline). The glass
+is `backdrop-filter: blur(18px)` over a fixed wallpaper. Readers who turn on "reduce transparency",
+and browsers without backdrop blur, get a solid panel.
 
 The shell command lines are decoration: screen readers skip them, because the heading or text after
-each one says the same thing in words.
+each one says the same thing in words. No tracking, no JavaScript sent to the browser.
 
 JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).

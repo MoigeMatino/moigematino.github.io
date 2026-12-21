@@ -22,10 +22,12 @@ const props = Astro.props;
 		<BaseHead {...props} />
 	</head>
 	<body>
-		<Header />
-		<main class="wrap">
-			<slot />
-		</main>
-		<Footer />
+		<div class="window">
+			<Header />
+			<main class="wrap">
+				<slot />
+			</main>
+			<Footer />
+		</div>
 	</body>
 </html>
