@@ -50,8 +50,19 @@ A terminal window made of frosted glass, floating over a city-at-night wallpaper
 in JetBrains Mono, about 70 characters a line. The window's title bar is a shell prompt
 (`agatha@makori:~/projects$`), each page opens with the command that "shows" it (`$ whoami`,
 `$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their `##`, lists use `-`, and
-labels sit in brackets (`[draft]`, `[merged]`). No fake window buttons and no blinking cursor:
-nothing pretends the page takes input.
+labels sit in brackets (`[draft]`, `[merged]`). No blinking cursor: nothing pretends the page takes
+input.
+
+**Window controls** (the three dots in the title bar) all do what their colour means on a Mac:
+
+| Dot | Does | Without JavaScript |
+|---|---|---|
+| red, close | goes back to the home page (greyed out on the home page) | works: it's a plain link |
+| yellow, minimise | hides the window so the wallpaper fills the screen; "restore window" or Esc brings it back | hidden |
+| green, zoom | reading mode: a solid, slightly wider window, remembered between pages | hidden |
+
+Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or
+tab to them. Their colours are at least 3.3:1 against the title bar.
 
 **Colours:** Tokyo Night in dark mode and Tokyo Night Day in light mode; the reader's device setting
 picks. Roles follow the theme: green for the user in the prompt, blue for the path and headings,
@@ -60,10 +71,12 @@ darkened (same hues), and each theme's "comment" grey is used only for decoratio
 at least 5:1 against the glass, measured over the brightest part of the wallpaper. Code blocks use
 Shiki's `tokyo-night` theme (dark) and `github-light` (light).
 
-**Wallpaper:** `public/wallpaper-night.svg` and `public/wallpaper-day.svg`, original artwork drawn by
-`node scripts/wallpaper.mjs` from a fixed seed (change the seed for a different skyline). The glass
-is `backdrop-filter: blur(18px)` over a fixed wallpaper. Readers who turn on "reduce transparency",
-and browsers without backdrop blur, get a solid panel.
+**Wallpaper:** an abstract "aurora": soft overlapping colour fields, two blurred light ribbons with
+fine highlight streaks, and a vignette, in Tokyo Night colours (`public/wallpaper-night.svg`) and
+Tokyo Night Day colours (`public/wallpaper-day.svg`), with a fine film grain on top
+(`public/grain.svg`). All three are original, drawn by `node scripts/wallpaper.mjs`, and about 3.5 KB
+each. The glass is `backdrop-filter: blur(18px)` over the fixed wallpaper. Readers who turn on
+"reduce transparency", and browsers without backdrop blur, get a solid panel.
 
 The shell command lines are decoration: screen readers skip them, because the heading or text after
 each one says the same thing in words. No tracking, no JavaScript sent to the browser.

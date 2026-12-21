@@ -1,24 +1,66 @@
 ---
-// The header is a shell prompt: agatha@makori:~/projects$ , with the site's sections beside it.
+// The window's title bar: three working window controls, the shell prompt, and the site's sections.
+//
+//   red    = close: a plain link back home (works without JavaScript; hidden on the home page)
+//   yellow = minimise: hides the window so the wallpaper fills the screen (WindowControls script)
+//   green  = zoom: reading mode, a solid and slightly wider window; remembered between pages
+//
+// The yellow and green buttons start hidden and are shown by their script, so a reader without
+// JavaScript never sees a button that does nothing.
 const links = [
 	{ href: '/', label: 'writing', path: '' },
 	{ href: '/projects/', label: 'projects', path: '/projects' },
 	{ href: '/about/', label: 'about', path: '/about' },
 ];
 const here = Astro.url.pathname;
+const isHome = here === '/';
 const current =
 	links.find((l) => l.href !== '/' && here.startsWith(l.href)) ??
-	(here === '/' || here.startsWith('/blog/') ? links[0] : undefined);
+	(isHome || here.startsWith('/blog/') ? links[0] : undefined);
 const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 ---
 
 <header class="site-header">
 	<div class="wrap bar">
-		<a class="prompt" href="/" aria-label="Agatha Makori, home">
-			<span class="user">agatha@makori</span><span class="muted">:</span><span class="path"
-				>~{path}</span
-			><span class="muted">$</span>
-		</a>
+		<div class="left">
+			<div class="controls" role="group" aria-label="Window">
+				{
+					isHome ? (
+						<span class="dot red off" aria-hidden="true" />
+					) : (
+						<a class="dot red" href="/" aria-label="Close: back to home" title="Close: back to home">
+							<span aria-hidden="true">×</span>
+						</a>
+					)
+				}
+				<button
+					type="button"
+					class="dot yellow"
+					data-control="minimise"
+					aria-label="Minimise: show the wallpaper"
+					title="Minimise: show the wallpaper"
+					hidden
+				>
+					<span aria-hidden="true">−</span>
+				</button>
+				<button
+					type="button"
+					class="dot green"
+					data-control="zoom"
+					aria-label="Zoom: reading mode"
+					title="Zoom: reading mode"
+					aria-pressed="false"
+					hidden
+				>
+					<span aria-hidden="true">+</span>
+				</button>
+			</div>
+			<a class="prompt" href="/" aria-label="Agatha Makori, home">
+				<span class="user">agatha@makori</span><span class="sep">:</span><span class="path"
+					>~{path}</span
+				><span class="sep">$</span>
+			</a>
+		</div>
 		<nav aria-label="Main">
 			{
 				links.map((l) => (
@@ -31,6 +73,43 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 	</div>
 </header>
 
+<script>
+	const root = document.documentElement;
+	const minimise = document.querySelector<HTMLButtonElement>('[data-control="minimise"]');
+	const zoom = document.querySelector<HTMLButtonElement>('[data-control="zoom"]');
+	const restore = document.querySelector<HTMLButtonElement>('[data-control="restore"]');
+
+	function setReading(on: boolean) {
+		root.classList.toggle('reading', on);
+		zoom?.setAttribute('aria-pressed', String(on));
+		zoom?.setAttribute('aria-label', on ? 'Zoom: leave reading mode' : 'Zoom: reading mode');
+		if (zoom) zoom.title = zoom.getAttribute('aria-label') ?? '';
+		try {
+			localStorage.setItem('reading', on ? '1' : '0');
+		} catch {
+			// Storage can be blocked; reading mode then lasts for this page only.
+		}
+	}
+
+	function setMinimised(on: boolean) {
+		root.classList.toggle('minimised', on);
+		if (restore) restore.hidden = !on;
+		(on ? restore : minimise)?.focus();
+	}
+
+	if (minimise && zoom && restore) {
+		minimise.hidden = false;
+		zoom.hidden = false;
+		setReading(root.classList.contains('reading'));
+		minimise.addEventListener('click', () => setMinimised(true));
+		restore.addEventListener('click', () => setMinimised(false));
+		zoom.addEventListener('click', () => setReading(!root.classList.contains('reading')));
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && root.classList.contains('minimised')) setMinimised(false);
+		});
+	}
+</script>
+
 <style>
 	.site-header {
 		background: var(--glass-bar);
@@ -38,16 +117,74 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 	}
 	.bar {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 0.4rem 2ch;
-		padding-top: 1rem;
-		padding-bottom: 1rem;
+		padding-top: 0.9rem;
+		padding-bottom: 0.9rem;
+	}
+	.left {
+		display: flex;
+		align-items: center;
+		gap: 2ch;
+		min-width: 0;
+	}
+	.controls {
+		display: flex;
+		gap: 8px;
+		flex: none;
+	}
+	.dot {
+		/* 14px dot with a larger invisible hit area around it. */
+		position: relative;
+		width: 14px;
+		height: 14px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		display: inline-grid;
+		place-items: center;
+		font: 700 11px/1 var(--font);
+		color: transparent;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.dot::after {
+		content: '';
+		position: absolute;
+		inset: -6px;
+	}
+	.dot[hidden] {
+		display: none;
+	}
+	.red {
+		background: var(--dot-red);
+	}
+	.yellow {
+		background: var(--dot-yellow);
+	}
+	.green {
+		background: var(--dot-green);
+	}
+	.dot.off {
+		background: var(--dot-off);
+		cursor: default;
+	}
+	/* Like a Mac: the symbols show when you point at or tab to the controls. */
+	.controls:hover .dot:not(.off),
+	.controls:focus-within .dot:not(.off) {
+		color: var(--dot-ink);
+	}
+	.green[aria-pressed='true'] {
+		box-shadow: 0 0 0 2px var(--glass-bar), 0 0 0 3px var(--dot-green);
 	}
 	.prompt {
 		text-decoration: none;
 		font-weight: 700;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.user {
 		color: var(--user);
@@ -55,7 +192,7 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 	.path {
 		color: var(--heading);
 	}
-	.prompt :global(.muted) {
+	.sep {
 		color: var(--comment);
 	}
 	nav {

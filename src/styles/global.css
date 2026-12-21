@@ -46,6 +46,12 @@
 	--status: #8f4a00; /* orange */
 	--code-bg: rgba(225, 226, 231, 0.75);
 	--selection: #c4cbe6;
+	--dot-red: #c8364f; /* window controls: 3.3:1 or better on the title bar */
+	--dot-yellow: #a8740c;
+	--dot-green: #4b7d2a;
+	--dot-off: #c4c8da;
+	--dot-ink: #ffffff;
+	--grain-opacity: 0.07;
 	--measure: 74ch;
 	--font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
@@ -71,6 +77,12 @@
 		--status: #ff9e64; /* orange */
 		--code-bg: rgba(22, 22, 30, 0.7);
 		--selection: #33467c;
+		--dot-red: #f7768e;
+		--dot-yellow: #e0af68;
+		--dot-green: #9ece6a;
+		--dot-off: #3b4261;
+		--dot-ink: #1a1b26;
+		--grain-opacity: 0.09;
 	}
 }
 
@@ -103,6 +115,18 @@ body::before {
 	background: var(--wallpaper-base) var(--wallpaper) center bottom / cover no-repeat;
 }
 
+/* Fine film grain over the wallpaper: what makes it look printed rather than flat. */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: url('/grain.svg') repeat;
+	opacity: var(--grain-opacity);
+	mix-blend-mode: overlay;
+	pointer-events: none;
+}
+
 /* The glass window that holds the whole page. */
 .window {
 	max-width: calc(var(--measure) + 5rem);
@@ -114,6 +138,66 @@ body::before {
 	border-radius: 14px;
 	box-shadow: var(--glass-shadow);
 	overflow: hidden;
+	transition:
+		opacity 0.25s ease,
+		transform 0.25s ease,
+		visibility 0s;
+}
+
+/* Green dot: reading mode. A solid, slightly wider window. */
+html.reading {
+	--measure: 82ch;
+}
+
+html.reading .window {
+	background: var(--glass-solid);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* Yellow dot: minimised. The window steps aside and the wallpaper fills the screen. */
+html.minimised .window {
+	opacity: 0;
+	transform: translateY(24px) scale(0.97);
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity 0.25s ease,
+		transform 0.25s ease,
+		visibility 0s 0.25s;
+}
+
+.restore {
+	position: fixed;
+	left: 50%;
+	bottom: 2rem;
+	transform: translateX(-50%);
+	padding: 0.55rem 1.1rem;
+	font: inherit;
+	font-size: 0.92rem;
+	color: var(--text);
+	background: var(--glass);
+	-webkit-backdrop-filter: blur(18px);
+	backdrop-filter: blur(18px);
+	border: 1px solid var(--glass-border);
+	border-radius: 999px;
+	box-shadow: var(--glass-shadow);
+	cursor: pointer;
+}
+
+.restore[hidden] {
+	display: none;
+}
+
+.restore:hover {
+	color: var(--link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.window,
+	html.minimised .window {
+		transition: none;
+	}
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
