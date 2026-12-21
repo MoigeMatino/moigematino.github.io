@@ -5,8 +5,8 @@ Date: 2026-12-21. Status: done on the laptop; not published.
 ## In plain words
 
 Before, the site picked light or dark to match each visitor's computer, and there was no switch.
-Now everyone sees the light version first, and a small "dark" button at the top right switches it
-(it then says "light" to switch back). The site remembers your choice the next time you visit.
+Now everyone sees the light version first, and a small command at the top, `$ theme --dark`,
+switches it (it then says `$ theme --light` to switch back). The site remembers your choice the next time you visit.
 
 ## Plan
 
@@ -47,11 +47,24 @@ the title bar, remember the choice, and avoid any flash of the wrong colours.
   saved its storage. Testing inside one session showed it works.)
 - Screenshots in both modes, and at phone width, where the chip sits beside the menu.
 
+## Follow-up: the switch as a command
+
+The owner asked for the switch to be a command, in keeping with the site. The rounded chip with a
+moon or sun became `$ theme --dark` (in light mode) and `$ theme --light` (in dark mode), in the
+same style as the page commands: `$` in the mark colour, the rest in secondary text, turning blue
+with the mode underlined on hover. It's still a real button with the same labels for screen
+readers, so it doesn't pretend to be a place to type.
+
+The title bar is now too wide for one line on a laptop, so the menu and the command sit on a second
+line under the prompt, which reads like a line typed under it. On phones it was two lines already.
+
 ## Learnings
 
-1. **Apply saved preferences in the head.** The same few lines now handle both reading mode and
+1. **A control can match the theme and still be honest.** Written as a command, it fits the
+   terminal look, and because it names exactly what it does, it doesn't mislead.
+2. **Apply saved preferences in the head.** The same few lines now handle both reading mode and
    dark mode before anything is drawn.
-2. **Name the destination, not the state.** A button that says "dark" when you're in light mode
+3. **Name the destination, not the state.** A button that says "dark" when you're in light mode
    is clear about what pressing it will do.
 
 ## Questions you could be asked

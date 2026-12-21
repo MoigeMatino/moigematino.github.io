@@ -64,8 +64,8 @@ input.
 Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or
 tab to them. Their colours are at least 3.3:1 against the title bar.
 
-**Colours:** Tokyo Night Day (light) is the default for everyone; the chip at the right of the title
-bar ("dark" / "light") switches to Tokyo Night (dark), and the choice is remembered in the browser.
+**Colours:** Tokyo Night Day (light) is the default for everyone; the command in the title bar,
+`$ theme --dark` (or `$ theme --light`), switches to Tokyo Night (dark), and the choice is remembered in the browser.
 Without JavaScript the site stays light. Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are
 the text colour, a step brighter or deeper; the `$`, `#` and `##` marks are a quiet grey-violet; the
 green `agatha@makori` is the one signature splash. All text is at least 5:1 against the glass,
@@ -83,8 +83,8 @@ measured over the brightest part of the wallpaper. Code blocks use Shiki's `toky
 Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or
 tab to them. Their colours are at least 3.3:1 against the title bar.
 
-**Colours:** Tokyo Night Day (light) is the default for everyone; the chip at the right of the title
-bar ("dark" / "light") switches to Tokyo Night (dark), and the choice is remembered in the browser.
+**Colours:** Tokyo Night Day (light) is the default for everyone; the command in the title bar,
+`$ theme --dark` (or `$ theme --light`), switches to Tokyo Night (dark), and the choice is remembered in the browser.
 Without JavaScript the site stays light. Roles follow the theme: green for the user in the prompt, blue for the path and headings,
 magenta for `$`, `#` and `##`, cyan for links, orange for statuses. Tokyo Night Day's accents are
 darkened (same hues), and each theme's "comment" grey is used only for decoration, so all text is
