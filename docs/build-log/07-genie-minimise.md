@@ -36,7 +36,7 @@ contents instead.
   finish the running animation first.
 - **"Reduce motion":** a 0.2s fade instead.
 - The old CSS slide-and-fade was removed; CSS now only describes the minimised end state.
-- 620ms to minimise, 560ms to restore: about the Mac's speed.
+- 420ms to minimise, 400ms to restore (see the follow-up below).
 
 ## Why
 
@@ -63,6 +63,17 @@ contents instead.
    frame gives smooth bends without any graphics library.
 3. **Pausing an animation at a set time makes motion testable.** Screenshots of frozen frames show
    what a quick glance can't.
+
+## Follow-up: tighter timing
+
+The owner found the first version slow. It was 620ms with a slow-starting curve, and the squash grew
+with the square of progress, so almost nothing happened in the first third: it read as a pause.
+Now: 420ms to minimise with a quick-start curve; the squash starts at once (progress to the power
+1.4); restore is 400ms, leaving the dock fast and settling gently; the dock's bounce is shorter and
+earlier to match.
+
+**Learning:** perceived speed is mostly about the *start*. A slow first 100ms makes the whole
+animation feel sluggish, however short it is.
 
 ## Open items
 
