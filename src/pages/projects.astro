@@ -4,10 +4,10 @@ import { groups } from '../data/projects';
 import Page from '../layouts/Page.astro';
 ---
 
-<Page title="Projects" description="Things Agatha Makori has built, and open-source fixes she has contributed.">
+<Page title="Projects" description="Things Agatha Makori has built, and the bug fixes and features she has contributed to open source.">
 	<Cmd run="ls projects/" />
 	<h1>Projects</h1>
-	<p>Things I've built, and fixes I've contributed to open source.</p>
+	<p>Things I've built, and the bug fixes and features I've contributed to open source.</p>
 
 	{
 		groups.map((group) => (

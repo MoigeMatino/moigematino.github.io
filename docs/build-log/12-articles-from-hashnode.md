@@ -42,9 +42,24 @@ under Technical Writing, all on Hashnode. She chose:
 - **"First published on Hashnode"** now shows in the meta line of any article with a
   `canonicalURL`, linking to the original. The page's canonical tag already pointed there.
 - **Projects:** cairo-vm-go under Open source (three pull requests, all merged in May and June
-  2024, checked on GitHub), and the caching proxy server under More projects. The Open source intro
-  now says "Fixes and features…", since cairo-vm-go was features and clean-ups.
+  2024, checked on GitHub), and the caching proxy server under More projects. (The Open source
+  section was then split; see the follow-up.)
 - **LinkedIn:** `LINKEDIN_URL` set from the CV: the About page sentence and the footer link.
+
+## Follow-up: bug fixes and contributions
+
+With cairo-vm-go added, the single Open source intro ("Bugs I found, reported and fixed…") was no
+longer true of every entry: the three cairo-vm-go pull requests were a feature, a refactor and docs,
+not bugs the owner found and reported. At first the intro was widened to "Fixes and features…"; the
+owner then chose to split the section so the bug-hunting story stays explicit:
+
+- **`# bug fixes`**: "Bugs I found, reported and fixed in libraries other people depend on."
+  (supabase-py, nats.py: each has the owner's issue and pull request).
+- **`# contributions`**: "Features and improvements merged into other people's projects."
+  (cairo-vm-go).
+
+The Projects page intro and description now say "the bug fixes and features I've contributed to
+open source".
 
 ## Why
 
