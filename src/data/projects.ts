@@ -32,7 +32,7 @@ export const groups: Group[] = [
 		],
 	},
 	{
-		title: 'Bug fixes',
+		title: 'Open source',
 		intro: 'Bugs I found, reported and fixed in libraries other people depend on.',
 		projects: [
 			{
@@ -57,12 +57,6 @@ export const groups: Group[] = [
 					{ label: 'Issue', href: 'https://github.com/nats-io/nats.py/issues/1162' },
 				],
 			},
-		],
-	},
-	{
-		title: 'Contributions',
-		intro: 'Features and improvements merged into other people\'s projects.',
-		projects: [
 			{
 				name: 'cairo-vm-go: three changes to a virtual machine in Go',
 				summary:

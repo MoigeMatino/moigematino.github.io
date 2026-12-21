@@ -46,20 +46,13 @@ under Technical Writing, all on Hashnode. She chose:
   section was then split; see the follow-up.)
 - **LinkedIn:** `LINKEDIN_URL` set from the CV: the About page sentence and the footer link.
 
-## Follow-up: bug fixes and contributions
+## Follow-up: one Open source section after all
 
-With cairo-vm-go added, the single Open source intro ("Bugs I found, reported and fixed…") was no
-longer true of every entry: the three cairo-vm-go pull requests were a feature, a refactor and docs,
-not bugs the owner found and reported. At first the intro was widened to "Fixes and features…"; the
-owner then chose to split the section so the bug-hunting story stays explicit:
-
-- **`# bug fixes`**: "Bugs I found, reported and fixed in libraries other people depend on."
-  (supabase-py, nats.py: each has the owner's issue and pull request).
-- **`# contributions`**: "Features and improvements merged into other people's projects."
-  (cairo-vm-go).
-
-The Projects page intro and description now say "the bug fixes and features I've contributed to
-open source".
+With cairo-vm-go added, the Open source intro ("Bugs I found, reported and fixed…") no longer
+describes every entry: the cairo-vm-go pull requests were a feature, a refactor and docs. The intro
+was briefly widened, then the section was split into `# bug fixes` and `# contributions`. The owner
+preferred the original: one Open source section with the original intro, cairo-vm-go included.
+Each entry's own text says what it was, so cairo-vm-go is still described accurately.
 
 ## Why
 
