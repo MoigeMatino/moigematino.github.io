@@ -2,6 +2,11 @@
 import Cmd from '../components/Cmd.astro';
 import { groups } from '../data/projects';
 import Page from '../layouts/Page.astro';
+import { allPosts } from '../lib/posts';
+
+// A link to one of this site's articles shows only once that article is published.
+const live = new Set((await allPosts()).map((post) => `/blog/${post.id}/`));
+const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 ---
 
 <Page title="Projects" description="Things Agatha Makori has built, and open-source fixes she has contributed.">
@@ -30,9 +35,9 @@ import Page from '../layouts/Page.astro';
 						</h3>
 						<p>{p.summary}</p>
 						<p class="stack muted">{p.stack.join(' · ')}</p>
-						{p.links.length > 0 && (
+						{p.links.some((l) => shown(l.href)) && (
 							<p class="links">
-								{p.links.map((l) => (
+								{p.links.filter((l) => shown(l.href)).map((l) => (
 									<a href={l.href}>[{l.label.toLowerCase()}]</a>
 								))}
 							</p>
