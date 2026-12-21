@@ -91,10 +91,129 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 		}
 	}
 
+	// ---- Minimise: the "genie" effect -------------------------------------------------------
+	//
+	// The window is poured into the "restore window" button, which acts as the dock. Two things
+	// happen together, frame by frame:
+	//   1. its outline is clipped into a funnel: the bottom pinches in towards the button first,
+	//      and the pinch travels up the window;
+	//   2. it's squashed vertically into the button (scaleY around the button's centre).
+	// Restoring plays the same frames backwards. With "reduce motion", it simply fades.
+
+	const win = document.querySelector<HTMLElement>('.window');
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	let running: Animation | null = null;
+
+	const clamp = (x: number) => Math.min(1, Math.max(0, x));
+	const smooth = (x: number) => x * x * (3 - 2 * x);
+
+	/** Keyframes from the open window (offset 0) to fully inside the button (offset 1). */
+	function genieFrames(): Keyframe[] {
+		const r = win!.getBoundingClientRect();
+		const dock = restore!.getBoundingClientRect();
+		// Everything is measured from the window's top-left corner.
+		const tx = dock.left + dock.width / 2 - r.left;
+		const ty = dock.top + dock.height / 2 - r.top;
+		const W = r.width;
+		// Only the part of the window on screen takes part; long pages are taller than the screen.
+		const top = Math.max(0, -r.top);
+		const bottom = Math.min(r.height, window.innerHeight - r.top);
+		const endHalf = dock.width / 2;
+		const pad = 70; // room for the shadow while the window is still mostly open
+		const ROWS = 28;
+		const STEPS = 36;
+
+		const frames: Keyframe[] = [];
+		for (let i = 0; i <= STEPS; i++) {
+			const p = i / STEPS;
+			const left: string[] = [];
+			const right: string[] = [];
+			for (let j = 0; j <= ROWS; j++) {
+				const f = j / ROWS; // 0 at the top of the window, 1 at the bottom
+				// How far this row has been pulled into the funnel: the bottom row goes first.
+				const n = smooth(clamp(p * 2 - (1 - f)));
+				const cx = W / 2 + (tx - W / 2) * n;
+				const half = W / 2 + (endHalf - W / 2) * n + pad * (1 - n);
+				let y = top + (bottom - top) * f;
+				if (j === 0) y -= pad * (1 - p);
+				if (j === ROWS) y += pad * (1 - p);
+				left.push(`${(cx - half).toFixed(1)}px ${y.toFixed(1)}px`);
+				right.unshift(`${(cx + half).toFixed(1)}px ${y.toFixed(1)}px`);
+			}
+			frames.push({
+				offset: p,
+				clipPath: `polygon(${left.concat(right).join(', ')})`,
+				transformOrigin: `${tx.toFixed(1)}px ${ty.toFixed(1)}px`,
+				transform: `scaleY(${(1 - 0.985 * p * p).toFixed(4)})`,
+				opacity: p < 0.82 ? 1 : 1 - (p - 0.82) / 0.18,
+			});
+		}
+		return frames;
+	}
+
+	/** The dock: the restore button appears as the window lands in it, with a small bounce. */
+	function dockIn(delay: number) {
+		restore!.animate(
+			[
+				{ opacity: 0, transform: 'translateX(-50%) scale(0.85)' },
+				{ opacity: 1, transform: 'translateX(-50%) scale(1.07)', offset: 0.7 },
+				{ opacity: 1, transform: 'translateX(-50%) scale(1)' },
+			],
+			{ duration: 320, delay, easing: 'ease-out', fill: 'backwards' },
+		);
+	}
+
 	function setMinimised(on: boolean) {
-		root.classList.toggle('minimised', on);
-		if (restore) restore.hidden = !on;
-		(on ? restore : minimise)?.focus();
+		if (!win || !restore) return;
+		running?.finish();
+		if (on) {
+			restore.hidden = false; // shown first so the funnel knows where to aim
+			if (calm.matches) {
+				running = win.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+				dockIn(0);
+			} else {
+				running = win.animate(genieFrames(), {
+					duration: 620,
+					easing: 'cubic-bezier(0.45, 0, 0.75, 1)',
+					fill: 'forwards',
+				});
+				dockIn(460);
+			}
+			const anim = running;
+			anim.onfinish = () => {
+				root.classList.add('minimised');
+				anim.cancel();
+				if (running === anim) running = null;
+			};
+			restore.focus();
+		} else {
+			const frames = calm.matches
+				? [{ opacity: 0 }, { opacity: 1 }]
+				: genieFrames()
+						.reverse()
+						.map((k) => ({ ...k, offset: 1 - (k.offset as number) }));
+			// Start the animation (fully inside the button) before showing the window: no flash.
+			const anim = win.animate(frames, {
+				duration: calm.matches ? 200 : 560,
+				easing: 'cubic-bezier(0.25, 0, 0.55, 1)',
+				fill: 'both',
+			});
+			running = anim;
+			root.classList.remove('minimised');
+			const leave = restore.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-50%) scale(0.85)' }], {
+				duration: 180,
+				fill: 'forwards',
+			});
+			leave.onfinish = () => {
+				restore.hidden = true;
+				leave.cancel();
+			};
+			anim.onfinish = () => {
+				anim.cancel();
+				if (running === anim) running = null;
+			};
+			minimise?.focus();
+		}
 	}
 
 	if (minimise && zoom && restore) {

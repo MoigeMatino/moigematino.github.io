@@ -58,7 +58,7 @@ input.
 | Dot | Does | Without JavaScript |
 |---|---|---|
 | red, close | goes back to the home page (greyed out on the home page) | works: it's a plain link |
-| yellow, minimise | hides the window so the wallpaper fills the screen; "restore window" or Esc brings it back | hidden |
+| yellow, minimise | the window is poured into the "restore window" button (a genie effect, like a Mac); the button or Esc pours it back out | hidden |
 | green, zoom | reading mode: a solid, slightly wider window, remembered between pages | hidden |
 
 Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or

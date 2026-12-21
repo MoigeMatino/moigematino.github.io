@@ -158,10 +158,6 @@ body::after {
 		inset 0 1px 0 var(--glass-edge),
 		inset 0 0 24px rgba(255, 255, 255, 0.04);
 	overflow: hidden;
-	transition:
-		opacity 0.25s ease,
-		transform 0.25s ease,
-		visibility 0s;
 }
 
 /*
@@ -222,16 +218,13 @@ html.reading .window {
 	backdrop-filter: none;
 }
 
-/* Yellow dot: minimised. The window steps aside and the wallpaper fills the screen. */
+/*
+  Yellow dot: minimised. The wallpaper fills the screen. The "genie" animation into the restore
+  button is in Header.astro; this is only the state it ends in.
+*/
 html.minimised .window {
-	opacity: 0;
-	transform: translateY(24px) scale(0.97);
 	visibility: hidden;
 	pointer-events: none;
-	transition:
-		opacity 0.25s ease,
-		transform 0.25s ease,
-		visibility 0s 0.25s;
 }
 
 .restore {
@@ -260,12 +253,6 @@ html.minimised .window {
 	color: var(--link);
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.window,
-	html.minimised .window {
-		transition: none;
-	}
-}
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	.window {
