@@ -74,8 +74,10 @@ From [PLAN.md](../../PLAN.md), with the owner's choices:
 
 - **For the owner:** rewrite the About page and check the intro in your own words; confirm the name
   shown on the site (it says "Agatha Makori"); add your LinkedIn address in `src/consts.ts`.
-- **For the owner:** check the project descriptions, especially Peak Performance (it's in another
-  account and private, so it has no links; say what your role was, or remove it).
+- ~~Peak Performance's role.~~ **Answered:** the owner was the sole developer; the entry says so
+  and is marked "Improvements in progress", since it's the next project to rework after tariff-rag.
+  No links yet: the repository is private and its old deploy address returns 404.
+- **For the owner:** check the other project descriptions.
 - Publishing (next milestone): create the `moigematino.github.io` repository, add a GitHub Actions
   workflow that builds and deploys to GitHub Pages, decide what happens to the Draft articles.
 - Later: an email list, comments, topic collections, once there's more writing.

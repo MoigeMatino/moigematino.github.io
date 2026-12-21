@@ -72,8 +72,9 @@ export const groups: Group[] = [
 			{
 				name: 'Peak Performance',
 				summary:
-					'Sixty-second daily check-ins that turn into insights tied to your own baseline, for people working under pressure.',
-				stack: ['FastAPI', 'HTMX', 'Postgres', 'Docker'],
+					'Sixty-second daily check-ins that turn into insights tied to your own baseline, for people working under pressure. I was the sole developer: design, backend, front end and deployment.',
+				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
+				status: 'Improvements in progress',
 				links: [],
 			},
 			{
