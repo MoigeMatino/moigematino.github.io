@@ -118,3 +118,10 @@ The shell command lines are decoration: screen readers skip them, because the he
 each one says the same thing in words. No tracking, no JavaScript sent to the browser.
 
 JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).
+
+## Publishing
+
+The site is live at https://moigematino.github.io. Every push to `main` runs
+`.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages (about a
+minute). Articles marked `draft: true` show in `npm run dev` but are left out of the published
+site; remove the line to publish one.
