@@ -1,9 +1,7 @@
 ---
 // One article: the command that "opened" it, title, date, reading time, tags, a contents list on
 // long articles, the text, a note about the author, and the previous and next articles.
-// "$ cd ../" goes up to the list of articles, at the top and at the end.
 import type { MarkdownHeading } from 'astro';
-import CdUp from '../components/CdUp.astro';
 import Cmd from '../components/Cmd.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { AUTHOR } from '../consts';
@@ -27,10 +25,7 @@ const showContents = sections.length >= 5;
 <Page title={title} description={description} image={image} canonicalURL={canonicalURL} type="article">
 	<article>
 		<header class="head">
-			<div class="head-top">
-				<Cmd run={`cat writing/${post.id}.md`} />
-				<CdUp href="/#writing" label="Back to all writing" />
-			</div>
+			<Cmd run={`cat writing/${post.id}.md`} />
 			<h1>
 				{title}
 				{draft && (
@@ -103,33 +98,12 @@ const showContents = sections.length >= 5;
 				</nav>
 			)
 		}
-
-		<div class="end">
-			<CdUp href="/#writing" label="Back to all writing" />
-		</div>
 	</article>
 </Page>
 
 <style>
 	.head {
 		margin-bottom: 2rem;
-	}
-	/* "$ cat writing/<slug>.md" on the left, "$ cd ../" on the right; stacked on narrow screens. */
-	.head-top {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-		flex-wrap: wrap;
-		gap: 0 2ch;
-		margin-bottom: 0.6rem;
-	}
-	.head-top :global(.cmd) {
-		margin: 0;
-	}
-	.end {
-		margin-top: 2.5rem;
-		padding-top: 1.25rem;
-		border-top: 1px dashed var(--rule);
 	}
 	.head h1 {
 		margin-bottom: 0.6rem;

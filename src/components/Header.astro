@@ -61,8 +61,11 @@ const crumb = here.startsWith('/blog/')
 					<span aria-hidden="true">+</span>
 				</button>
 			</div>
-			<nav class="prompt" aria-label="Breadcrumb">
-				<a class="user" href="/" title="Home">agatha@makori</a><span class="sep">:</span><a
+			<nav class="prompt" id="prompt" aria-label="Breadcrumb" data-path={crumb ? crumb.label : ''}>
+				<a class="user" href="/" title="Home">agatha@makori</a><span class="sep">:</span><span
+					class="was"
+					aria-hidden="true"></span
+				><span class="where"><a
 					class="crumb"
 					href="/"
 					aria-label="Home"
@@ -77,8 +80,52 @@ const crumb = here.startsWith('/blog/')
 							</a>
 						</>
 					)
-				}<span class="sep">$</span>
+				}</span
+				><span class="sep">$</span><span class="typing" aria-hidden="true"
+					><span class="typed"></span><span class="cursor"></span></span
+				>
 			</nav>
+			<!--
+				The prompt "types" the move to this page: it starts at the folder you came from, types the
+				real command (cd writing, cd ../projects, cd ~), "presses enter", and the cursor blinks
+				three times and stops. Inline, so it's set up before the title bar is drawn: no flash.
+				No cursor at all without JavaScript or with "reduce motion".
+			-->
+			<script is:inline>
+				(function () {
+					var prompt = document.getElementById('prompt');
+					if (!prompt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+					var here = prompt.getAttribute('data-path');
+					var from = '';
+					try {
+						from = sessionStorage.getItem('promptPath') || '';
+						sessionStorage.setItem('promptPath', here);
+					} catch (e) {}
+					var settle = function () {
+						prompt.classList.remove('is-typing');
+						prompt.classList.add('is-settling');
+					};
+					if (from === here) {
+						settle();
+						return;
+					}
+					var command = here === '' ? 'cd ~' : from === '' ? 'cd ' + here : 'cd ../' + here;
+					var typed = prompt.querySelector('.typed');
+					prompt.querySelector('.was').textContent = '~' + (from ? '/' + from : '');
+					prompt.classList.add('is-typing');
+					var i = 0;
+					var tick = function () {
+						typed.textContent = command.slice(0, ++i);
+						if (i < command.length) setTimeout(tick, 32);
+						else
+							setTimeout(function () {
+								typed.textContent = '';
+								settle();
+							}, 140);
+					};
+					setTimeout(tick, 120);
+				})();
+			</script>
 		</div>
 		<div class="right">
 			<nav class="menu" aria-label="Main">
@@ -362,6 +409,53 @@ const crumb = here.startsWith('/blog/')
 	}
 	.prompt a {
 		text-decoration: none;
+	}
+	/* While typing, the prompt shows the folder you came from; "enter" swaps in the real path. */
+	.was {
+		display: none;
+		color: var(--link);
+	}
+	.prompt.is-typing .was {
+		display: inline;
+	}
+	.prompt.is-typing .where {
+		display: none;
+	}
+	.typed {
+		margin-left: 1ch;
+		color: var(--text);
+		font-weight: 400;
+	}
+	.typed:empty {
+		margin-left: 0;
+	}
+	.typed:empty + .cursor {
+		margin-left: 1ch;
+	}
+	.cursor {
+		display: inline-block;
+		width: 0.55em;
+		height: 1.05em;
+		margin-left: 0.5ch;
+		vertical-align: -0.15em;
+		background: var(--text);
+		opacity: 0;
+	}
+	.prompt.is-typing .cursor {
+		opacity: 0.85;
+	}
+	/* After "enter": three blinks, then the cursor goes for good. */
+	.prompt.is-settling .cursor {
+		animation: blink 1s steps(1) 3 forwards;
+	}
+	@keyframes blink {
+		0% {
+			opacity: 0.85;
+		}
+		50%,
+		100% {
+			opacity: 0;
+		}
 	}
 	.crumb,
 	.slash {

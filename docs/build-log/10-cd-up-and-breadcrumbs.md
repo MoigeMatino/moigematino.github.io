@@ -1,6 +1,7 @@
 # 10: `cd ../` and clickable breadcrumbs
 
-Date: 2026-12-21. Status: done on the laptop; not published.
+Date: 2026-12-21. Status: the breadcrumbs stay; `$ cd ../` was removed at the owner's request
+(see 11).
 
 ## In plain words
 
