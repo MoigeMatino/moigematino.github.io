@@ -4,32 +4,53 @@ import { GITHUB_URL, LINKEDIN_URL } from '../consts';
 import Page from '../layouts/Page.astro';
 ---
 
-<Page title="About" description="About Agatha Makori, a software engineer who builds AI people can trust.">
+<Page
+	title="About"
+	description="About Agatha Makori, a software engineer working in Python, backend systems and APIs, and on the gap between an AI demo and something people can rely on."
+>
 	<Cmd run="cat about.md" />
 	<h1>About</h1>
 
-	<!-- DRAFT: written by Claude from the projects on this site. Agatha to rewrite in her own words. -->
 	<p class="lead">
-		I'm Agatha, a software engineer. I mostly work in Python, on backends, APIs and, more and more,
-		AI systems.
+		I'm Agatha, a software engineer working primarily in Python, backend systems and APIs. I enjoy
+		understanding how complex systems work, solving difficult engineering problems and turning ideas
+		into software people can depend on.
 	</p>
 	<p>
-		What interests me is the gap between an AI demo and something people can rely on. My latest
-		project answers questions about a Kenyan bank's fees: it shows the line of the bank's guide
-		behind every figure, refuses rather than guess, and is measured by a test set instead of
-		described with adjectives. The <a href="/projects/">projects page</a> has that and more,
-		including bugs I've found and fixed in open-source libraries.
+		I'm particularly interested in the gap between an AI demo and something people can actually rely
+		on.
 	</p>
 	<p>
-		I write here about what building these things teaches me, for readers with or without an AI
-		background: plain words first, the technical detail after.
+		For me, building useful AI systems means more than getting a model to produce convincing
+		answers. It means thinking about evidence, reliability, failure modes and how to measure whether
+		a system is doing what it's supposed to do.
+	</p>
+	<p>
+		One of my recent projects explores this through a question-answering system for Kenyan bank
+		fees. Every figure is backed by a specific line in the bank's published guide, unsupported
+		questions are met with refusals rather than guesses, and performance is measured against a test
+		set. The <a href="/projects/">projects page</a> includes this and other work, from practical AI
+		experiments to bugs I've identified and fixed in open-source libraries.
+	</p>
+	<p>
+		This site is where I document what I'm learning and building. I write about software
+		engineering, backend architecture, practical AI and the lessons that emerge from experimenting
+		with technology and solving real-world problems.
+	</p>
+	<p>
+		I try to make the technical accessible without losing the detail. You don't need a software
+		engineering background to follow along, but if you have one, there's plenty to dig into.
 	</p>
 
 	<h2>Get in touch</h2>
 	<p>
-		The best way to reach me is{' '}
-		{LINKEDIN_URL ? <a href={LINKEDIN_URL}>LinkedIn</a> : 'LinkedIn'}. My code is on{' '}
-		<a href={GITHUB_URL}>GitHub</a>.
+		I'm always interested in thoughtful conversations, interesting engineering problems and
+		opportunities to build useful things.
+	</p>
+	<p>
+		You can find me on <a href={LINKEDIN_URL}>LinkedIn</a> or explore my work on <a href={GITHUB_URL}
+			>GitHub</a
+		>.
 	</p>
 </Page>
 

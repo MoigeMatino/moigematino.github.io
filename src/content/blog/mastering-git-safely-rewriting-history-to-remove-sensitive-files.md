@@ -186,10 +186,11 @@ If this is a shared repository with other team members, they'll need to sync the
 - You may need to force push your rebased local branches.
 - When in doubt, create a backup branch first.
 
-### 🔍 Troubleshooting If you encounter issues:
+### 🔍 Troubleshooting
+
+If you encounter issues:
 
 1. Create a backup of your local work: `git branch backup-$(date +%Y%m%d)`
-
 2. Try the Quick Sync method.
 
 ## Conclusion

@@ -34,7 +34,8 @@ under Technical Writing, all on Hashnode. She chose:
   - "**Continuous Delivery (CD): i**nvolves": the bold now ends before "involves";
   - a credit, "Diagram: Semaphore", under the one third-party image.
 - **Left as written, for the owner to decide:** a "Troubleshooting If you encounter issues:"
-  heading; a link in the pre-commit article whose text is a pre-commit.com address but points to
+  heading (later fixed at her request: the heading is "Troubleshooting", followed by "If you
+  encounter issues:" and a two-step list); a link in the pre-commit article whose text is a pre-commit.com address but points to
   githooks.com; leading spaces inside some code blocks in the Git article. These are the same on
   Hashnode.
 - **Tags** chosen by topic (Hashnode's were mostly a writing-challenge tag): git, security, ci-cd,
@@ -53,6 +54,12 @@ describes every entry: the cairo-vm-go pull requests were a feature, a refactor 
 was briefly widened, then the section was split into `# bug fixes` and `# contributions`. The owner
 preferred the original: one Open source section with the original intro, cairo-vm-go included.
 Each entry's own text says what it was, so cairo-vm-go is still described accurately.
+
+## Follow-up: the About page in the owner's words
+
+The draft About text (written from the site's projects, marked for her to rewrite) was replaced
+with the owner's own text, word for word, with links on "projects page", "LinkedIn" and "GitHub".
+The page's search description now matches it.
 
 ## Why
 
