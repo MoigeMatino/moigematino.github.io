@@ -61,15 +61,21 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 				><span class="sep">$</span>
 			</a>
 		</div>
-		<nav aria-label="Main">
-			{
-				links.map((l) => (
-					<a href={l.href} aria-current={current === l ? 'page' : undefined}>
-						{l.label}/
-					</a>
-				))
-			}
-		</nav>
+		<div class="right">
+			<nav aria-label="Main">
+				{
+					links.map((l) => (
+						<a href={l.href} aria-current={current === l ? 'page' : undefined}>
+							{l.label}/
+						</a>
+					))
+				}
+			</nav>
+			<!-- Light is the default; this switches to dark and back. Shown by its script. -->
+			<button type="button" class="theme" data-control="theme" aria-pressed="false" hidden>
+				<span class="theme-icon" aria-hidden="true"></span><span class="theme-label">dark</span>
+			</button>
+		</div>
 	</div>
 </header>
 
@@ -216,6 +222,31 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 		}
 	}
 
+	// ---- Light and dark -------------------------------------------------------------------
+	const theme = document.querySelector<HTMLButtonElement>('[data-control="theme"]');
+
+	function setDark(on: boolean, remember = true) {
+		root.classList.toggle('dark', on);
+		if (!theme) return;
+		theme.setAttribute('aria-pressed', String(on));
+		theme.setAttribute('aria-label', on ? 'Dark mode on: switch to light' : 'Switch to dark mode');
+		theme.title = theme.getAttribute('aria-label') ?? '';
+		// The button names the mode it switches to.
+		theme.querySelector('.theme-label')!.textContent = on ? 'light' : 'dark';
+		if (!remember) return;
+		try {
+			localStorage.setItem('theme', on ? 'dark' : 'light');
+		} catch {
+			// Storage can be blocked; the choice then lasts for this page only.
+		}
+	}
+
+	if (theme) {
+		theme.hidden = false;
+		setDark(root.classList.contains('dark'), false);
+		theme.addEventListener('click', () => setDark(!root.classList.contains('dark')));
+	}
+
 	if (minimise && zoom && restore) {
 		minimise.hidden = false;
 		zoom.hidden = false;
@@ -314,9 +345,49 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 	.sep {
 		color: var(--comment);
 	}
+	.right {
+		display: flex;
+		align-items: center;
+		gap: 2.5ch;
+	}
 	nav {
 		display: flex;
 		gap: 2ch;
+	}
+	/* The theme switch: a small bordered chip with a sun or moon, naming the mode it switches to. */
+	.theme {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6ch;
+		padding: 0.15rem 0.7ch;
+		font: inherit;
+		font-size: 0.85rem;
+		color: var(--muted);
+		background: transparent;
+		border: 1px solid var(--rule);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+	.theme[hidden] {
+		display: none;
+	}
+	.theme:hover {
+		color: var(--link);
+		border-color: var(--link);
+	}
+	.theme-icon {
+		/* A moon in light mode (switch to dark), a sun in dark mode (switch to light). */
+		width: 0.8em;
+		height: 0.8em;
+		border-radius: 50%;
+		box-shadow: inset -0.28em -0.12em 0 0 currentColor;
+	}
+	:global(html.dark) .theme-icon {
+		background: currentColor;
+		box-shadow:
+			0 0 0 0.12em transparent,
+			0 0 0 0.22em color-mix(in srgb, currentColor 35%, transparent);
+		transform: scale(0.75);
 	}
 	nav a {
 		color: var(--muted);

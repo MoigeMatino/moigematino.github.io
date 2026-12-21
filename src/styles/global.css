@@ -3,7 +3,8 @@
   that answer the pointer.
   JetBrains Mono everywhere, about 70 characters a line.
 
-  Colours: Tokyo Night (dark) and Tokyo Night Day (light); the reader's device setting picks.
+  Colours: Tokyo Night Day (light, the default) and Tokyo Night (dark, when the reader picks it with
+  the toggle in the title bar; the choice is remembered).
   Contrast is checked against the glass over the brightest part of the wallpaper, not just a plain
   background. Each theme's "comment" grey is too faint for text, so it is only used for decoration.
   Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are the
@@ -29,7 +30,7 @@
 }
 
 :root {
-	color-scheme: light dark;
+	color-scheme: light;
 	/* Tokyo Night Day, accents darkened for contrast */
 	--wallpaper: url('/wallpaper-day.svg');
 	--wallpaper-base: #dfe1ec;
@@ -65,40 +66,39 @@
 	--font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		/* Tokyo Night */
-		--wallpaper: url('/wallpaper-night.svg');
-		--wallpaper-base: #1a1b26;
-		--glass: rgba(22, 22, 30, 0.6);
-		--glass-solid: #1a1b26;
-		--glass-bar: rgba(22, 22, 30, 0.55);
-		--glass-border: rgba(169, 177, 214, 0.14);
-		--glass-edge: rgba(192, 202, 245, 0.5);
-		--glass-edge-far: rgba(192, 202, 245, 0.08);
-		--glass-sheen: rgba(192, 202, 245, 0.06);
-		--field-dot: 169, 177, 214;
-		--field-hit: 125, 207, 255;
-		--field-alpha: 0.42;
-		--glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-		--text: #c0caf5;
-		--muted: #a9b1d6;
-		--comment: #565f89;
-		--rule: #3b4261;
-		--link: #7dcfff;
-		--user: #9ece6a;
-		--heading: #dfe5fb;
-		--mark: #828bb8;
-		--status: #a9b1d6;
-		--code-bg: rgba(22, 22, 30, 0.7);
-		--selection: #33467c;
-		--dot-red: #f7768e;
-		--dot-yellow: #e0af68;
-		--dot-green: #9ece6a;
-		--dot-off: #3b4261;
-		--dot-ink: #1a1b26;
-		--grain-opacity: 0.09;
-	}
+:root.dark {
+	color-scheme: dark;
+	/* Tokyo Night */
+	--wallpaper: url('/wallpaper-night.svg');
+	--wallpaper-base: #1a1b26;
+	--glass: rgba(22, 22, 30, 0.6);
+	--glass-solid: #1a1b26;
+	--glass-bar: rgba(22, 22, 30, 0.55);
+	--glass-border: rgba(169, 177, 214, 0.14);
+	--glass-edge: rgba(192, 202, 245, 0.5);
+	--glass-edge-far: rgba(192, 202, 245, 0.08);
+	--glass-sheen: rgba(192, 202, 245, 0.06);
+	--field-dot: 169, 177, 214;
+	--field-hit: 125, 207, 255;
+	--field-alpha: 0.42;
+	--glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+	--text: #c0caf5;
+	--muted: #a9b1d6;
+	--comment: #565f89;
+	--rule: #3b4261;
+	--link: #7dcfff;
+	--user: #9ece6a;
+	--heading: #dfe5fb;
+	--mark: #828bb8;
+	--status: #a9b1d6;
+	--code-bg: rgba(22, 22, 30, 0.7);
+	--selection: #33467c;
+	--dot-red: #f7768e;
+	--dot-yellow: #e0af68;
+	--dot-green: #9ece6a;
+	--dot-off: #3b4261;
+	--dot-ink: #1a1b26;
+	--grain-opacity: 0.09;
 }
 
 *,
@@ -417,13 +417,11 @@ pre code {
 	background-color: var(--code-bg) !important;
 }
 
-@media (prefers-color-scheme: dark) {
-	.astro-code,
-	.astro-code span {
-		color: var(--shiki-dark) !important;
-		font-style: var(--shiki-dark-font-style) !important;
-		font-weight: var(--shiki-dark-font-weight) !important;
-	}
+:root.dark .astro-code,
+:root.dark .astro-code span {
+	color: var(--shiki-dark) !important;
+	font-style: var(--shiki-dark-font-style) !important;
+	font-weight: var(--shiki-dark-font-weight) !important;
 }
 
 table {
