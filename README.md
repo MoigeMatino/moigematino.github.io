@@ -107,6 +107,12 @@ diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top lef
 the window. Readers who turn on "reduce transparency", and browsers without backdrop blur, get a
 solid panel.
 
+**Going up:** the path in the prompt is a breadcrumb: `~` goes home, and the folder after it goes
+to its section (`writing` goes to the list of articles on the home page). Articles also have
+`$ cd ../` at the top right and at the end, which goes up to that list, exactly what the command
+means. Previous and next articles stay in plain words (`<- previous`, `next ->`): no shell command
+means "the post before this one".
+
 The shell command lines are decoration: screen readers skip them, because the heading or text after
 each one says the same thing in words. No tracking, no JavaScript sent to the browser.
 

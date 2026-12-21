@@ -17,7 +17,13 @@ const isHome = here === '/';
 const current =
 	links.find((l) => l.href !== '/' && here.startsWith(l.href)) ??
 	(isHome || here.startsWith('/blog/') ? links[0] : undefined);
-const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
+// Breadcrumbs: the path in the prompt is clickable. "~" is home; the folder after it is its section.
+// The list of articles lives on the home page, so "writing" points at that list.
+const crumb = here.startsWith('/blog/')
+	? { label: 'writing', href: '/#writing', current: false }
+	: current && current.path
+		? { label: current.path.slice(1), href: current.href, current: true }
+		: undefined;
 ---
 
 <header class="site-header">
@@ -55,14 +61,27 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 					<span aria-hidden="true">+</span>
 				</button>
 			</div>
-			<a class="prompt" href="/" aria-label="Agatha Makori, home">
-				<span class="user">agatha@makori</span><span class="sep">:</span><span class="path"
-					>~{path}</span
-				><span class="sep">$</span>
-			</a>
+			<nav class="prompt" aria-label="Breadcrumb">
+				<a class="user" href="/" title="Home">agatha@makori</a><span class="sep">:</span><a
+					class="crumb"
+					href="/"
+					aria-label="Home"
+					title="Home"
+					aria-current={isHome ? 'page' : undefined}>~</a
+				>{
+					crumb && (
+						<>
+							<span class="slash">/</span>
+							<a class="crumb" href={crumb.href} aria-current={crumb.current ? 'page' : undefined}>
+								{crumb.label}
+							</a>
+						</>
+					)
+				}<span class="sep">$</span>
+			</nav>
 		</div>
 		<div class="right">
-			<nav aria-label="Main">
+			<nav class="menu" aria-label="Main">
 				{
 					links.map((l) => (
 						<a href={l.href} aria-current={current === l ? 'page' : undefined}>
@@ -333,7 +352,6 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 		box-shadow: 0 0 0 2px var(--glass-bar), 0 0 0 3px var(--dot-green);
 	}
 	.prompt {
-		text-decoration: none;
 		font-weight: 700;
 		white-space: nowrap;
 		overflow: hidden;
@@ -342,8 +360,16 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 	.user {
 		color: var(--user);
 	}
-	.path {
+	.prompt a {
+		text-decoration: none;
+	}
+	.crumb,
+	.slash {
 		color: var(--link);
+	}
+	.prompt a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 	.sep {
 		color: var(--comment);
@@ -353,7 +379,7 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 		align-items: center;
 		gap: 2.5ch;
 	}
-	nav {
+	.menu {
 		display: flex;
 		gap: 2ch;
 	}
@@ -381,18 +407,18 @@ const path = here.startsWith('/blog/') ? '/writing' : (current?.path ?? '');
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
-	nav a {
+	.menu a {
 		color: var(--muted);
 		text-decoration: none;
 	}
-	nav a:hover {
+	.menu a:hover {
 		color: var(--link);
 	}
-	nav a[aria-current='page'] {
+	.menu a[aria-current='page'] {
 		color: var(--text);
 		font-weight: 700;
 	}
-	nav a[aria-current='page']::before {
+	.menu a[aria-current='page']::before {
 		content: '>';
 		color: var(--mark);
 	}
