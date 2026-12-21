@@ -1,0 +1,88 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Page from '../layouts/Page.astro';
+import { allPosts } from '../lib/posts';
+
+const posts = await allPosts();
+---
+
+<Page title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<section class="intro">
+		<h1>Hi, I'm Agatha.</h1>
+		<p>
+			I'm a software engineer who builds AI that people can trust with real questions: answers
+			that show where they came from, and say "I don't know" when they should. I write about what
+			building these things teaches me, in plain words first and the technical detail after.
+		</p>
+		<p class="muted">
+			<a href="/projects/">See what I've built</a> or <a href="/about/">read more about me</a>.
+		</p>
+	</section>
+
+	<section aria-labelledby="writing">
+		<h2 id="writing">Writing</h2>
+		<ul class="posts">
+			{
+				posts.map((post) => (
+					<li>
+						<a class="title" href={`/blog/${post.id}/`}>
+							{post.data.title}
+						</a>
+						{post.data.draft && <span class="draft">Draft</span>}
+						<p class="summary">{post.data.description}</p>
+						<p class="date muted">
+							<FormattedDate date={post.data.pubDate} />
+						</p>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Page>
+
+<style>
+	.intro {
+		margin-bottom: 3rem;
+	}
+	.intro h1 {
+		font-size: 2.4rem;
+		margin-bottom: 1rem;
+	}
+	.intro p {
+		font-size: 1.2rem;
+	}
+	h2 {
+		font-size: 0.95rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+		margin: 0 0 1.25rem;
+	}
+	.posts {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.posts li {
+		padding: 1.4rem 0;
+		border-top: 1px solid var(--rule);
+	}
+	.title {
+		font-size: 1.3rem;
+		font-weight: 700;
+		line-height: 1.35;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.title:hover {
+		color: var(--accent);
+	}
+	.summary {
+		margin: 0.45rem 0 0.35rem;
+	}
+	.date {
+		margin: 0;
+		font-size: 0.95rem;
+	}
+</style>

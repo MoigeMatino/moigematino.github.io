@@ -1,0 +1,78 @@
+---
+import { groups } from '../data/projects';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Projects" description="Things Agatha Makori has built, and open-source fixes she has contributed.">
+	<h1>Projects</h1>
+	<p class="lead">Things I've built, and fixes I've contributed to open source.</p>
+
+	{
+		groups.map((group) => (
+			<section aria-labelledby={group.title}>
+				<h2 id={group.title}>{group.title}</h2>
+				{group.intro && <p class="muted">{group.intro}</p>}
+				{group.projects.map((p) => (
+					<article class="project">
+						<h3>
+							{p.name}
+							{p.status && <span class="status">{p.status}</span>}
+						</h3>
+						<p>{p.summary}</p>
+						<p class="stack muted">{p.stack.join(' · ')}</p>
+						{p.links.length > 0 && (
+							<p class="links">
+								{p.links.map((l) => (
+									<a href={l.href}>{l.label}</a>
+								))}
+							</p>
+						)}
+					</article>
+				))}
+			</section>
+		))
+	}
+</Page>
+
+<style>
+	.lead {
+		font-size: 1.2rem;
+		margin-bottom: 2.5rem;
+	}
+	h2 {
+		font-size: 0.95rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+		margin: 2.75rem 0 0.75rem;
+	}
+	.project {
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--rule);
+	}
+	.project h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.25rem;
+	}
+	.project p {
+		margin: 0 0 0.5rem;
+	}
+	.stack {
+		font-size: 0.92rem;
+	}
+	.links a {
+		margin-right: 1.1rem;
+		font-weight: 600;
+	}
+	.status {
+		display: inline-block;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--accent);
+		background: var(--accent-soft);
+		padding: 0.05rem 0.55rem;
+		border-radius: 999px;
+		margin-left: 0.5rem;
+		vertical-align: 0.2em;
+	}
+</style>

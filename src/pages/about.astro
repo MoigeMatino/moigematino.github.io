@@ -1,0 +1,38 @@
+---
+import { GITHUB_URL, LINKEDIN_URL } from '../consts';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="About" description="About Agatha Makori, a software engineer who builds AI people can trust.">
+	<h1>About</h1>
+
+	<!-- DRAFT: written by Claude from the projects on this site. Agatha to rewrite in her own words. -->
+	<p class="lead">
+		I'm Agatha, a software engineer. I mostly work in Python, on backends, APIs and, more and more,
+		AI systems.
+	</p>
+	<p>
+		What interests me is the gap between an AI demo and something people can rely on. My latest
+		project answers questions about a Kenyan bank's fees: it shows the line of the bank's guide
+		behind every figure, refuses rather than guess, and is measured by a test set instead of
+		described with adjectives. The <a href="/projects/">projects page</a> has that and more,
+		including bugs I've found and fixed in open-source libraries.
+	</p>
+	<p>
+		I write here about what building these things teaches me, for readers with or without an AI
+		background: plain words first, the technical detail after.
+	</p>
+
+	<h2>Get in touch</h2>
+	<p>
+		The best way to reach me is
+		{LINKEDIN_URL ? <a href={LINKEDIN_URL}>LinkedIn</a> : 'LinkedIn'}. My code is on
+		<a href={GITHUB_URL}>GitHub</a>.
+	</p>
+</Page>
+
+<style>
+	.lead {
+		font-size: 1.2rem;
+	}
+</style>

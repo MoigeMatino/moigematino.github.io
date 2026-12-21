@@ -1,0 +1,31 @@
+---
+// The frame every page shares: head, header, the page's own content, footer.
+import type { ImageMetadata } from 'astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	image?: ImageMetadata;
+	canonicalURL?: string;
+	type?: 'website' | 'article';
+}
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead {...props} />
+	</head>
+	<body>
+		<Header />
+		<main class="wrap">
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>
