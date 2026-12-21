@@ -1,5 +1,6 @@
 /*
-  A terminal window made of frosted glass, floating over a Tokyo Night city wallpaper.
+  A terminal window made of frosted glass, floating over a Tokyo Night aurora and a field of dots
+  that answer the pointer.
   JetBrains Mono everywhere, about 70 characters a line.
 
   Colours: Tokyo Night (dark) and Tokyo Night Day (light); the reader's device setting picks.
@@ -30,10 +31,16 @@
 	/* Tokyo Night Day, accents darkened for contrast */
 	--wallpaper: url('/wallpaper-day.svg');
 	--wallpaper-base: #dfe1ec;
-	--glass: rgba(244, 245, 249, 0.8);
+	--glass: rgba(244, 245, 249, 0.62);
 	--glass-solid: #f4f5f9;
 	--glass-bar: rgba(225, 226, 231, 0.55);
 	--glass-border: rgba(255, 255, 255, 0.7);
+	--glass-edge: rgba(255, 255, 255, 0.95); /* the lit rim along the top-left edge */
+	--glass-edge-far: rgba(255, 255, 255, 0.35);
+	--glass-sheen: rgba(255, 255, 255, 0.35);
+	--field-dot: 52, 59, 88; /* retrieval field, as r, g, b */
+	--field-hit: 41, 89, 170;
+	--field-alpha: 0.3;
 	--glass-shadow: 0 24px 70px rgba(52, 59, 88, 0.22);
 	--text: #343b58;
 	--muted: #4f5779; /* readable secondary text */
@@ -61,10 +68,16 @@
 		/* Tokyo Night */
 		--wallpaper: url('/wallpaper-night.svg');
 		--wallpaper-base: #1a1b26;
-		--glass: rgba(26, 27, 38, 0.78);
+		--glass: rgba(22, 22, 30, 0.6);
 		--glass-solid: #1a1b26;
 		--glass-bar: rgba(22, 22, 30, 0.55);
 		--glass-border: rgba(169, 177, 214, 0.14);
+		--glass-edge: rgba(192, 202, 245, 0.5);
+		--glass-edge-far: rgba(192, 202, 245, 0.08);
+		--glass-sheen: rgba(192, 202, 245, 0.06);
+		--field-dot: 169, 177, 214;
+		--field-hit: 125, 207, 255;
+		--field-alpha: 0.42;
 		--glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 		--text: #c0caf5;
 		--muted: #a9b1d6;
@@ -131,17 +144,71 @@ body::after {
 .window {
 	max-width: calc(var(--measure) + 5rem);
 	margin: 2.5rem auto;
-	background: var(--glass);
-	-webkit-backdrop-filter: blur(18px) saturate(140%);
-	backdrop-filter: blur(18px) saturate(140%);
+	position: relative;
+	/* A faint diagonal sheen over the tint, like light catching a pane. */
+	background:
+		linear-gradient(135deg, var(--glass-sheen), transparent 32%),
+		var(--glass);
+	-webkit-backdrop-filter: blur(22px) saturate(170%);
+	backdrop-filter: blur(22px) saturate(170%);
 	border: 1px solid var(--glass-border);
 	border-radius: 14px;
-	box-shadow: var(--glass-shadow);
+	box-shadow:
+		var(--glass-shadow),
+		inset 0 1px 0 var(--glass-edge),
+		inset 0 0 24px rgba(255, 255, 255, 0.04);
 	overflow: hidden;
 	transition:
 		opacity 0.25s ease,
 		transform 0.25s ease,
 		visibility 0s;
+}
+
+/*
+  The lit rim, as on iOS: a 1px ring that's bright where light hits (top left) and fades to almost
+  nothing at the far corner. Drawn by a gradient masked down to the border.
+*/
+.window::after,
+.restore::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	background: linear-gradient(
+		150deg,
+		var(--glass-edge) 0%,
+		var(--glass-edge-far) 28%,
+		transparent 55%,
+		var(--glass-edge-far) 100%
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+	pointer-events: none;
+}
+
+/* The retrieval field: dots behind the glass that answer the pointer (RetrievalField.astro). */
+.field {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	width: 100%;
+	height: 100%;
+	opacity: 0.6;
+	transition: opacity 0.4s ease;
+}
+
+html.minimised .field {
+	opacity: 1;
+}
+
+html.reading .field {
+	opacity: 0.35;
 }
 
 /* Green dot: reading mode. A solid, slightly wider window. */
@@ -177,8 +244,8 @@ html.minimised .window {
 	font-size: 0.92rem;
 	color: var(--text);
 	background: var(--glass);
-	-webkit-backdrop-filter: blur(18px);
-	backdrop-filter: blur(18px);
+	-webkit-backdrop-filter: blur(22px) saturate(170%);
+	backdrop-filter: blur(22px) saturate(170%);
 	border: 1px solid var(--glass-border);
 	border-radius: 999px;
 	box-shadow: var(--glass-shadow);

@@ -71,12 +71,21 @@ darkened (same hues), and each theme's "comment" grey is used only for decoratio
 at least 5:1 against the glass, measured over the brightest part of the wallpaper. Code blocks use
 Shiki's `tokyo-night` theme (dark) and `github-light` (light).
 
-**Wallpaper:** an abstract "aurora": soft overlapping colour fields, two blurred light ribbons with
-fine highlight streaks, and a vignette, in Tokyo Night colours (`public/wallpaper-night.svg`) and
-Tokyo Night Day colours (`public/wallpaper-day.svg`), with a fine film grain on top
-(`public/grain.svg`). All three are original, drawn by `node scripts/wallpaper.mjs`, and about 3.5 KB
-each. The glass is `backdrop-filter: blur(18px)` over the fixed wallpaper. Readers who turn on
-"reduce transparency", and browsers without backdrop blur, get a solid panel.
+**Wallpaper:** an abstract "aurora" (soft colour fields, two blurred light ribbons, a vignette and
+fine film grain), drawn by `node scripts/wallpaper.mjs` into `public/wallpaper-night.svg`,
+`public/wallpaper-day.svg` and `public/grain.svg`. Original artwork, about 3.5 KB each.
+
+**Retrieval field** (`src/components/RetrievalField.astro`): a field of faint dots over the
+wallpaper. The pointer is a question: its 8 nearest dots within reach light up and draw a line to
+it, brighter the closer they are, the way the tariff assistant picks its top 8 matches; far away,
+nothing answers. Clicking or tapping the wallpaper sends a ping, a ring that nudges the dots as it
+passes. It's dimmer behind the window and full strength when the window is minimised. Still dots
+for "reduce motion"; it pauses when the tab is hidden.
+
+**Glass:** 40% see-through (dark) and 38% (light), blurred 22px with extra saturation, with a faint
+diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top left and fades round
+the window. Readers who turn on "reduce transparency", and browsers without backdrop blur, get a
+solid panel.
 
 The shell command lines are decoration: screen readers skip them, because the heading or text after
 each one says the same thing in words. No tracking, no JavaScript sent to the browser.

@@ -54,7 +54,7 @@ const ribbonPaths = [
 	'M -150 780 C 300 700, 640 900, 1020 760 S 1500 600, 1800 690',
 ];
 
-// Night: Tokyo Night.
+// Night: Tokyo Night. The blue glows are capped so blue headings stay 4.5:1 on the clear glass.
 writeFileSync(
 	new URL('../public/wallpaper-night.svg', import.meta.url),
 	aurora({
@@ -64,15 +64,15 @@ writeFileSync(
 			[1, '#1a1b26'],
 		],
 		fields: [
-			{ x: 260, y: 240, rx: 760, ry: 520, rotate: -12, colour: '#3d59a1', opacity: 0.85 },
-			{ x: 560, y: 420, rx: 460, ry: 260, rotate: -22, colour: '#7aa2f7', opacity: 0.5 },
+			{ x: 260, y: 240, rx: 760, ry: 520, rotate: -12, colour: '#3d59a1', opacity: 0.65 },
+			{ x: 560, y: 420, rx: 460, ry: 260, rotate: -22, colour: '#7aa2f7', opacity: 0.3 },
 			{ x: 1260, y: 260, rx: 560, ry: 360, rotate: 10, colour: '#bb9af7', opacity: 0.42 },
 			{ x: 1080, y: 760, rx: 640, ry: 300, rotate: 14, colour: '#9d7cd8', opacity: 0.32 },
 			{ x: 720, y: 860, rx: 560, ry: 230, rotate: -8, colour: '#2ac3de', opacity: 0.24 },
 			{ x: 1480, y: 920, rx: 340, ry: 220, rotate: 0, colour: '#f7768e', opacity: 0.12 },
 		],
 		ribbons: [
-			{ d: ribbonPaths[0], colour: '#7aa2f7', width: 130, opacity: 0.3, streak: '#c0caf5', streakOpacity: 0.22 },
+			{ d: ribbonPaths[0], colour: '#7aa2f7', width: 130, opacity: 0.18, streak: '#c0caf5', streakOpacity: 0.22 },
 			{ d: ribbonPaths[1], colour: '#bb9af7', width: 110, opacity: 0.22, streak: '#c0caf5', streakOpacity: 0.14 },
 		],
 		vignette: { colour: '#07080d', opacity: 0.7 },
