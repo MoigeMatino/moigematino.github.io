@@ -23,8 +23,8 @@ From #24: the seven commands in the issue's table, each counting in the hunt, wi
 - **`sl`**: a small steam train (drawn for this site, not copied from the real `sl`) crosses the
   drawer, then "Choo choo. You meant **ls**, didn't you?". With reduced motion the train is shown
   standing still.
-- **`ping agatha`**: three ping lines, "64 bytes from agatha: icmp_seq=1 ttl=64 time=within a day
-  (fastest on LinkedIn)", the statistics, then "Say hello: LinkedIn". `ping` alone shows the usage;
+- **`ping agatha`**: three ping lines whose times are jokes, not promises: "time=soon-ish", "time=after
+  this cake comes out of the oven", "time=worth the wait"; then the statistics, then "Say hello: LinkedIn". `ping` alone shows the usage;
   `ping google` says "unknown host".
 - **`fortune`**: a famous line from computing, with who said it and when: Linus Torvalds ("Talk is
   cheap. Show me the code."), Steve Jobs ("Real artists ship."), Knuth, Dijkstra, Kernighan, Fowler,
@@ -40,8 +40,8 @@ From #24: the seven commands in the issue's table, each counting in the hunt, wi
 
 - The first `fortune` list (engineering one-liners written for her) was replaced at her request
   with famous quotes.
-- **"time=within a day (fastest on LinkedIn)"** is a promise about how fast she replies; it stays
-  only if it's true.
+- The first `ping` times promised a reply "within a day"; Agatha asked to soften it, so the times
+  became jokes.
 - **"It was me. It's always me."**
 
 ## How it was checked
