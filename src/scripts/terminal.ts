@@ -655,9 +655,11 @@ const HIDDEN: Record<string, Command> = {
 				return void print(args.length ? `ping: ${args.join(' ')}: unknown host` : ['ping: usage: ', runs('ping agatha')]);
 			}
 			print('PING agatha (LinkedIn): 56 data bytes');
-			for (let seq = 1; seq <= 3; seq++) {
+			// No promises about reply times: the times are jokes.
+			const times = ['soon-ish', 'after this cake comes out of the oven', 'worth the wait'];
+			for (const [i, time] of times.entries()) {
 				await pause(420);
-				print(`64 bytes from agatha: icmp_seq=${seq} ttl=64 time=within a day (fastest on LinkedIn)`);
+				print(`64 bytes from agatha: icmp_seq=${i + 1} ttl=64 time=${time}`);
 			}
 			print(
 				'',
