@@ -6,6 +6,8 @@
 //   harder the faster it goes.
 //   Click or tap the wallpaper: a gust ripples outwards, and the nearest leaf snaps off, tumbles
 //   down the screen and grows back a few seconds later. Now and then a leaf falls on its own.
+//   Minimise or restore the window: it pushes air as it lands in the dock or springs out, and a
+//   gust from the dock rustles the leaves in a wave up the screen.
 //
 // Decoration only (aria-hidden). Still for "reduce motion"; paused when the tab is hidden, and
 // held still while the window's genie animation plays, so the glass has less to redraw.
@@ -382,6 +384,11 @@
 				if (dist < best) [nearest, best] = [l, dist];
 			}
 			if (nearest) drop(nearest, performance.now(), Math.sign(centre(nearest).x - e.clientX) * 1.2);
+		});
+		// The window landing in the dock, or springing out of it (Header.astro): a gust from the dock.
+		window.addEventListener('window-whoosh', (e) => {
+			const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+			if (!still.matches) gusts.push({ x, y, r: 0, life: 1 });
 		});
 		window.addEventListener('resize', () => {
 			layout();

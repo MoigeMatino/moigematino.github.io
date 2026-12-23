@@ -85,6 +85,17 @@ Checked: minimise and restore both complete, the `genie` class is cleared afterw
 print is unchanged. The test browser has no graphics card, so it can't show real frame rates;
 the owner confirms on her laptop.
 
+## Follow-up: the window rustles the leaves
+
+The owner's idea: minimising or restoring the window should rustle the leaves. When the genie
+finishes, the header sends a `window-whoosh` event with the dock's position (the restore button,
+bottom centre), and the wallpaper starts a gust there: the same ripple a click makes, rolling up
+the screen. The leaves stay still during the genie itself (see above), so the window moves first
+and the air follows. No gust for readers who ask for less motion.
+
+Checked: one gust per minimise and per restore, both from the dock (720, 845 on a 1440×900
+screen), and both moves still complete.
+
 ## Learnings
 
 1. **Pick decorative colours by measuring text over them.** The prettiest palette failed in two
