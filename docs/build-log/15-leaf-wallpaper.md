@@ -96,6 +96,15 @@ and the air follows. No gust for readers who ask for less motion.
 Checked: one gust per minimise and per restore, both from the dock (720, 845 on a 1440×900
 screen), and both moves still complete.
 
+The first version reused a click's gust, which fades after about 640px: from the dock at the
+bottom, only the bottom leaves rustled. The window's gust now has its own settings, chosen by
+simulating one leaf's swing at 60 frames a second:
+
+| Gust | 150px away | 500px | 800px | 1,100px (far corner) |
+|---|---|---|---|---|
+| First version (a click's gust, then 16 px/frame, ×1.8) | 38° | 32° | 26° | 21° |
+| Now (14 px/frame, ×2.4, 120px band, ⅔ strength left at the far corner) | 63° (the limit) | 63° | 58° | 51° |
+
 ## Learnings
 
 1. **Pick decorative colours by measuring text over them.** The prettiest palette failed in two
