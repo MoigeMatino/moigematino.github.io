@@ -114,7 +114,10 @@ command as a button. That's **the trail**, seven steps (`whoami` → `stack` →
 `ls writing` → `uptime` → `coffee` → `sudo hire agatha`), shown as seven leaves that fill in;
 clicking a filled leaf replays its scene. `trail` shows where you are; coming back, or at the end,
 you can carry on or start over (`trail --restart`), which regrows the leaves and keeps whatever you
-earned along the way. Finishing it unlocks `rustle`: a gale that snaps the
+earned along the way. Hidden commands are an **easter-egg hunt**: `help` hints that some files
+are hidden too, `ls -a` shows `.easter-eggs`, and `cat .easter-eggs` shows how many have been found,
+with a hint for each one still missing. Finds are kept across visits; the list (and so the total)
+is `EGGS` in `terminal.ts`. Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
 The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
 runs it (never `rustle`: the gale only runs when you mean it). A typo gets a correction, as zsh
