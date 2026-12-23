@@ -1,0 +1,412 @@
+---
+// The wallpaper behind the glass: a botanical print of leafy stems growing in from the edges.
+//
+//   Idle: a slow breeze rolls across it.
+//   Move the pointer: you brush the leaves. They swing away from it and follow the way it moves,
+//   harder the faster it goes.
+//   Click or tap the wallpaper: a gust ripples outwards, and the nearest leaf snaps off, tumbles
+//   down the screen and grows back a few seconds later. Now and then a leaf falls on its own.
+//   Minimise or restore the window: it pushes air as it lands in the dock or springs out, and a
+//   gust from the dock rustles the leaves in a wave up the screen.
+//
+// Decoration only (aria-hidden). Still for "reduce motion"; paused when the tab is hidden, and
+// held still while the window's genie animation plays, so the glass has less to redraw.
+//
+// Drawing: the back layer (pale leaves and every stem) is painted once into an offscreen canvas
+// and copied each frame; only the front leaves and falling leaves are drawn live.
+---
+
+<canvas class="field" aria-hidden="true"></canvas>
+
+<script>
+	const REACH = 150; // px: how far the pointer brushes
+	const REGROW_AFTER = 7000; // ms before a fallen leaf grows back
+	const REGROW_FOR = 900; // ms the regrowth takes
+
+	type Shape = 'lance' | 'oval' | 'round';
+	type Leaf = {
+		x: number; // base, where the leaf joins its stem
+		y: number;
+		rest: number; // angle at rest, radians
+		len: number;
+		shape: Shape;
+		tone: number; // index into the palette
+		back: boolean; // pale leaf in the layer behind
+		phase: number;
+		swing: number; // current angle away from rest
+		spin: number; // angular velocity
+		grown: number; // 0..1, for regrowth
+		fellAt: number; // time it fell, or 0
+	};
+	type Stem = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; back: boolean };
+	type Falling = Omit<Leaf, 'rest' | 'swing' | 'spin'> & { angle: number; vx: number; vy: number; turn: number; age: number };
+	type Gust = { x: number; y: number; r: number; life: number };
+
+	const canvas = document.querySelector<HTMLCanvasElement>('canvas.field');
+	const ctx = canvas?.getContext('2d');
+	const print = document.createElement('canvas'); // the still back layer, painted once
+	const pctx = print.getContext('2d');
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+	// Leaf outlines in leaf units: the base at (0, 0), the tip at (1, 0).
+	function outline(shape: Shape) {
+		const p = new Path2D();
+		const [a, b] = shape === 'lance' ? [0.2, 0.15] : shape === 'oval' ? [0.32, 0.26] : [0.46, 0.4];
+		p.moveTo(0, 0);
+		p.bezierCurveTo(0.28, -a, 0.72, -b, 1, 0);
+		p.bezierCurveTo(0.72, b, 0.28, a, 0, 0);
+		return p;
+	}
+	function upperHalf(shape: Shape) {
+		const p = new Path2D();
+		const [a, b] = shape === 'lance' ? [0.2, 0.15] : shape === 'oval' ? [0.32, 0.26] : [0.46, 0.4];
+		p.moveTo(0, 0);
+		p.bezierCurveTo(0.28, -a, 0.72, -b, 1, 0);
+		p.closePath();
+		return p;
+	}
+	const SHAPES: Shape[] = ['lance', 'oval', 'round'];
+	const OUTLINE = Object.fromEntries(SHAPES.map((s) => [s, outline(s)])) as Record<Shape, Path2D>;
+	const HALF = Object.fromEntries(SHAPES.map((s) => [s, upperHalf(s)])) as Record<Shape, Path2D>;
+
+	// Same print every visit: a fixed-seed random generator.
+	function seeded(seed: number) {
+		return () => {
+			seed = (seed + 0x6d2b79f5) | 0;
+			let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+		};
+	}
+
+	if (canvas && ctx && pctx) {
+		let w = 0;
+		let h = 0;
+		let stems: Stem[] = [];
+		let leaves: Leaf[] = [];
+		let falling: Falling[] = [];
+		let gusts: Gust[] = [];
+		let pointer: { x: number; y: number } | null = null;
+		let moved = { x: 0, y: 0 }; // pointer movement since the last frame
+		let last = 0;
+		let nextDrop = 0; // when a leaf next falls on its own
+		let frame = 0;
+		let running = false;
+		let colours = { tones: ['143, 176, 154'], stem: '120, 150, 130', light: '255, 255, 255', vein: '255, 255, 255', back: 0.45 };
+
+		function readColours() {
+			const css = getComputedStyle(document.documentElement);
+			const get = (name: string) => css.getPropertyValue(name).trim();
+			colours = {
+				tones: get('--leaf-tones').split('|').map((t) => t.trim()).filter(Boolean),
+				stem: get('--leaf-stem'),
+				light: get('--leaf-light'),
+				vein: get('--leaf-vein'),
+				back: parseFloat(get('--leaf-back')) || 0.45,
+			};
+		}
+
+		/** A point and the direction of travel along a stem's curve, at t in 0..1. */
+		function along(s: Stem, t: number) {
+			const u = 1 - t;
+			const x = u * u * s.x0 + 2 * u * t * s.cx + t * t * s.x1;
+			const y = u * u * s.y0 + 2 * u * t * s.cy + t * t * s.y1;
+			const dx = 2 * u * (s.cx - s.x0) + 2 * t * (s.x1 - s.cx);
+			const dy = 2 * u * (s.cy - s.y0) + 2 * t * (s.y1 - s.cy);
+			return { x, y, dir: Math.atan2(dy, dx) };
+		}
+
+		function layout() {
+			const ratio = Math.min(window.devicePixelRatio || 1, 2);
+			w = window.innerWidth;
+			h = window.innerHeight;
+			for (const c of [canvas!, print]) {
+				c.width = Math.round(w * ratio);
+				c.height = Math.round(h * ratio);
+			}
+			ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+			pctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+			const rand = seeded(20261223);
+			const scale = Math.min(1, Math.max(0.6, Math.min(w, h) / 800));
+			stems = [];
+			leaves = [];
+			falling = [];
+			// Stems enter from every edge, spaced along it, pointing inwards with a lazy curve.
+			const edges = [
+				{ len: h, at: (p: number) => [-10, p], into: 0 },
+				{ len: h, at: (p: number) => [w + 10, p], into: Math.PI },
+				{ len: w, at: (p: number) => [p, -10], into: Math.PI / 2 },
+				{ len: w, at: (p: number) => [p, h + 10], into: -Math.PI / 2 },
+			];
+			for (const back of [true, false]) {
+				for (const edge of edges) {
+					const gap = (back ? 260 : 190) * scale;
+					for (let p = gap * (0.3 + rand() * 0.5); p < edge.len; p += gap * (0.7 + rand() * 0.6)) {
+						const [x0, y0] = edge.at(p);
+						const dir = edge.into + (rand() - 0.5) * 1.1;
+						const reach = (back ? 300 : 200 + rand() * 170) * scale;
+						const bend = (rand() - 0.5) * 1.4;
+						const x1 = x0 + Math.cos(dir) * reach;
+						const y1 = y0 + Math.sin(dir) * reach;
+						const cx = x0 + Math.cos(dir + bend) * reach * 0.55;
+						const cy = y0 + Math.sin(dir + bend) * reach * 0.55;
+						const stem: Stem = { x0, y0, cx, cy, x1, y1, back };
+						stems.push(stem);
+						const shape = SHAPES[Math.floor(rand() * SHAPES.length)];
+						// Leaves alternate sides along the stem, smaller towards the tip, one at the tip.
+						const count = Math.max(3, Math.round(reach / ((back ? 44 : 30) * scale)));
+						for (let i = 1; i <= count; i++) {
+							const t = i / count;
+							const at = along(stem, Math.min(t, 0.98));
+							const side = i === count ? 0 : i % 2 ? 1 : -1;
+							const size = (back ? 70 : 34 + rand() * 22) * scale * (1.1 - t * 0.45);
+							// One leaf in about twenty is a warm accent: the quirk in the print.
+							const accent = !back && rand() < 0.07;
+							leaves.push({
+								x: at.x,
+								y: at.y,
+								rest: at.dir + side * (0.6 + rand() * 0.45),
+								len: size,
+								shape,
+								tone: accent ? 4 + Math.floor(rand() * 2) : Math.floor(rand() * 4),
+								back,
+								phase: rand() * Math.PI * 2,
+								swing: 0,
+								spin: 0,
+								grown: 1,
+								fellAt: 0,
+							});
+						}
+					}
+				}
+			}
+		}
+
+		function centre(l: Leaf) {
+			const a = l.rest + l.swing;
+			return { x: l.x + Math.cos(a) * l.len * 0.55, y: l.y + Math.sin(a) * l.len * 0.55 };
+		}
+
+		/** Snap a leaf off: it starts tumbling from where it hung. */
+		function drop(l: Leaf, t: number, push = 0) {
+			l.fellAt = t;
+			l.grown = 0;
+			falling.push({
+				...l,
+				angle: l.rest + l.swing,
+				vx: push + (Math.random() - 0.5) * 0.6,
+				vy: -0.6,
+				turn: (Math.random() - 0.5) * 0.08,
+				age: 0,
+			});
+		}
+
+		function step(t: number) {
+			const moving = !still.matches;
+			const dt = Math.min(Math.max(t - last, 1), 50) / 16.7; // in 60ths of a second
+			last = t;
+			if (!moving) {
+				moved = { x: 0, y: 0 };
+				return;
+			}
+			for (const g of gusts) {
+				g.r += 9 * dt;
+				g.life -= 0.014 * dt;
+			}
+			gusts = gusts.filter((g) => g.life > 0);
+
+			for (const l of leaves) {
+				if (l.back) continue; // the back layer is part of the still print
+				// Regrowth, with a little overshoot so it pops back in.
+				if (l.fellAt) {
+					const since = t - l.fellAt - REGROW_AFTER;
+					if (since > 0) {
+						const k = Math.min(1, since / REGROW_FOR);
+						l.grown = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+						if (k === 1) Object.assign(l, { fellAt: 0, grown: 1 });
+					}
+					continue;
+				}
+				// The breeze: a slow wave travelling across the screen, plus each leaf's own flutter.
+				const breeze =
+					Math.sin(t / 1900 - l.x * 0.004 - l.y * 0.002) * 0.07 + Math.sin(t / 760 + l.phase) * 0.025;
+				let torque = 0;
+				const dirX = Math.cos(l.rest + l.swing);
+				const dirY = Math.sin(l.rest + l.swing);
+				if (pointer && !l.back) {
+					const c = centre(l);
+					const dist = Math.hypot(pointer.x - c.x, pointer.y - c.y);
+					if (dist < REACH) {
+						const near = Math.pow(1 - dist / REACH, 2);
+						// Swing away from the pointer...
+						const side = dirX * (pointer.y - l.y) - dirY * (pointer.x - l.x);
+						torque -= Math.sign(side) * 0.006 * near;
+						// ...and get dragged along the way it's moving.
+						torque += (dirX * moved.y - dirY * moved.x) * 0.0028 * near;
+					}
+				}
+				for (const g of gusts) {
+					const c = centre(l);
+					const dx = c.x - g.x;
+					const dy = c.y - g.y;
+					const dist = Math.hypot(dx, dy) || 1;
+					const edge = Math.abs(dist - g.r);
+					if (edge < 40) {
+						const side = dirX * dy - dirY * dx;
+						torque += Math.sign(side) * 0.03 * (1 - edge / 40) * g.life * (l.back ? 0.4 : 1);
+					}
+				}
+				// A spring back to rest under the breeze, with damping: leaves settle, they don't wobble forever.
+				l.spin += (torque + (breeze - l.swing) * 0.05) * dt;
+				l.spin *= Math.pow(0.88, dt);
+				l.swing = Math.max(-1.1, Math.min(1.1, l.swing + l.spin * dt));
+			}
+
+			// Fallen leaves tumble: a swaying, spinning drop, like paper rather than a stone.
+			for (const f of falling) {
+				f.age += dt;
+				f.vy = Math.min(f.vy + 0.05 * dt, 1.6);
+				f.x += (f.vx + Math.sin(f.age / 22 + f.phase) * 1.1) * dt;
+				f.y += f.vy * dt;
+				f.vx *= Math.pow(0.985, dt);
+				f.angle += (f.turn + Math.cos(f.age / 22 + f.phase) * 0.025) * dt;
+			}
+			falling = falling.filter((f) => f.y < h + 80);
+
+			// Now and then a leaf falls by itself.
+			if (!nextDrop) nextDrop = t + 9000 + Math.random() * 9000;
+			if (t > nextDrop) {
+				const front = leaves.filter((l) => !l.back && !l.fellAt && l.y > 0 && l.y < h * 0.7);
+				if (front.length) drop(front[Math.floor(Math.random() * front.length)], t);
+				nextDrop = t + 18000 + Math.random() * 20000;
+			}
+			moved = { x: 0, y: 0 };
+		}
+
+		function paintLeaf(c: CanvasRenderingContext2D, l: { x: number; y: number; len: number; shape: Shape; tone: number; back: boolean }, angle: number, grown: number, alpha = 1) {
+			if (grown <= 0.01) return;
+			const tone = colours.tones[l.tone] ?? colours.tones[0];
+			const len = l.len * grown;
+			c.save();
+			c.translate(l.x, l.y);
+			c.rotate(angle);
+			c.scale(len, len);
+			c.globalAlpha = alpha * (l.back ? colours.back : 1);
+			c.fillStyle = `rgb(${tone})`;
+			c.fill(OUTLINE[l.shape]);
+			// Two-tone, like a printed leaf: the upper half catches the light.
+			c.fillStyle = `rgba(${colours.light}, 0.16)`;
+			c.fill(HALF[l.shape]);
+			if (!l.back) {
+				c.strokeStyle = `rgba(${colours.vein}, 0.5)`;
+				c.lineWidth = 1.1 / len;
+				c.beginPath();
+				c.moveTo(0.04, 0);
+				c.lineTo(0.9, 0);
+				c.stroke();
+			}
+			c.restore();
+		}
+
+		/** Paint the back layer (pale leaves and all the stems) once; redone on resize or theme change. */
+		function paintPrint() {
+			pctx!.clearRect(0, 0, w, h);
+			pctx!.lineCap = 'round';
+			for (const back of [true, false]) {
+				pctx!.strokeStyle = `rgba(${colours.stem}, ${back ? colours.back : 0.9})`;
+				pctx!.lineWidth = back ? 2.4 : 1.6;
+				for (const s of stems) {
+					if (s.back !== back) continue;
+					pctx!.beginPath();
+					pctx!.moveTo(s.x0, s.y0);
+					pctx!.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1);
+					pctx!.stroke();
+				}
+				if (back) for (const l of leaves) if (l.back) paintLeaf(pctx!, l, l.rest, 1);
+			}
+		}
+
+		function draw() {
+			ctx!.clearRect(0, 0, w, h);
+			ctx!.drawImage(print, 0, 0, w, h);
+			for (const l of leaves) if (!l.back) paintLeaf(ctx!, l, l.rest + l.swing, l.grown);
+			for (const f of falling) paintLeaf(ctx!, f, f.angle, 1, Math.min(1, (h + 80 - f.y) / 120));
+		}
+
+		function loop(t: number) {
+			// Hold still while the window minimises or restores (the genie): one less thing to redraw
+			// under the glass during the animation.
+			if (document.documentElement.classList.contains('genie')) last = t;
+			else {
+				step(t);
+				draw();
+			}
+			frame = requestAnimationFrame(loop);
+		}
+
+		/** Animate when motion is allowed and the tab is visible; otherwise draw the still print. */
+		function sync() {
+			const shouldRun = !still.matches && document.visibilityState === 'visible';
+			if (shouldRun && !running) {
+				last = performance.now();
+				frame = requestAnimationFrame(loop);
+			}
+			if (!shouldRun && running) cancelAnimationFrame(frame);
+			running = shouldRun;
+			if (!running) draw();
+		}
+
+		window.addEventListener('pointermove', (e) => {
+			if (e.pointerType === 'touch') return;
+			if (pointer) {
+				moved.x += e.clientX - pointer.x;
+				moved.y += e.clientY - pointer.y;
+				moved.x = Math.max(-60, Math.min(60, moved.x));
+				moved.y = Math.max(-60, Math.min(60, moved.y));
+			}
+			pointer = { x: e.clientX, y: e.clientY };
+		});
+		document.documentElement.addEventListener('pointerleave', () => {
+			pointer = null;
+		});
+		// A gust only for clicks on the wallpaper itself, never on the window or its controls.
+		window.addEventListener('pointerdown', (e) => {
+			const target = e.target as Element | null;
+			if (target?.closest('.window, .restore, a, button') || still.matches) return;
+			gusts.push({ x: e.clientX, y: e.clientY, r: 0, life: 1 });
+			let nearest: Leaf | undefined;
+			let best = 110;
+			for (const l of leaves) {
+				if (l.back || l.fellAt) continue;
+				const c = centre(l);
+				const dist = Math.hypot(c.x - e.clientX, c.y - e.clientY);
+				if (dist < best) [nearest, best] = [l, dist];
+			}
+			if (nearest) drop(nearest, performance.now(), Math.sign(centre(nearest).x - e.clientX) * 1.2);
+		});
+		// The window landing in the dock, or springing out of it (Header.astro): a gust from the dock.
+		window.addEventListener('window-whoosh', (e) => {
+			const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+			if (!still.matches) gusts.push({ x, y, r: 0, life: 1 });
+		});
+		window.addEventListener('resize', () => {
+			layout();
+			paintPrint();
+			draw();
+		});
+		document.addEventListener('visibilitychange', sync);
+		still.addEventListener('change', sync);
+		// Re-read the colours when the reader switches between light and dark.
+		new MutationObserver(() => {
+			readColours();
+			paintPrint();
+			draw();
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+		readColours();
+		layout();
+		paintPrint();
+		sync();
+	}
+</script>

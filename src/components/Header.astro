@@ -238,11 +238,23 @@ const crumb = here.startsWith('/blog/')
 		);
 	}
 
+	/**
+	 * The window has landed in the dock, or sprung out of it: tell the wallpaper, which sends a gust
+	 * from the dock so the leaves rustle (LeafWallpaper.astro).
+	 */
+	function whoosh(dock: DOMRect) {
+		if (calm.matches) return;
+		const detail = { x: dock.left + dock.width / 2, y: dock.top + dock.height / 2 };
+		window.dispatchEvent(new CustomEvent('window-whoosh', { detail }));
+	}
+
 	function setMinimised(on: boolean) {
 		if (!win || !restore) return;
 		running?.finish();
+		root.classList.add('genie'); // the wallpaper holds still while the window moves
 		if (on) {
 			restore.hidden = false; // shown first so the funnel knows where to aim
+			const dock = restore.getBoundingClientRect();
 			if (calm.matches) {
 				running = win.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
 				dockIn(0);
@@ -257,11 +269,14 @@ const crumb = here.startsWith('/blog/')
 			const anim = running;
 			anim.onfinish = () => {
 				root.classList.add('minimised');
+				root.classList.remove('genie');
+				whoosh(dock);
 				anim.cancel();
 				if (running === anim) running = null;
 			};
 			restore.focus();
 		} else {
+			const dock = restore.getBoundingClientRect(); // measured now: the button hides as the window leaves
 			const frames = calm.matches
 				? [{ opacity: 0 }, { opacity: 1 }]
 				: genieFrames()
@@ -284,6 +299,8 @@ const crumb = here.startsWith('/blog/')
 				leave.cancel();
 			};
 			anim.onfinish = () => {
+				root.classList.remove('genie');
+				whoosh(dock);
 				anim.cancel();
 				if (running === anim) running = null;
 			};

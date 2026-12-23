@@ -1,15 +1,15 @@
 /*
-  A terminal window made of frosted glass, floating over a Tokyo Night aurora and a field of dots
-  that answer the pointer.
+  A terminal window made of frosted glass, floating over a leaf wallpaper that rustles under the
+  pointer.
   JetBrains Mono everywhere, about 70 characters a line.
 
   Colours: Tokyo Night Day (light, the default) and Tokyo Night (dark, when the reader picks it with
   the toggle in the title bar; the choice is remembered).
-  Contrast is checked against the glass over the brightest part of the wallpaper, not just a plain
+  Contrast is checked against the glass over every leaf colour of the wallpaper, not just a plain
   background. Each theme's "comment" grey is too faint for text, so it is only used for decoration.
   Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are the
   text colour, a step brighter or deeper; the Markdown and shell marks are a quiet grey-violet; the
-  prompt's green user is the one signature splash. All text is 5:1 or better in the worst spot.
+  prompt's green user is the one signature splash. All text is 4.5:1 or better in the worst spot.
   Readers who ask their device to reduce transparency get a solid panel.
 */
 
@@ -32,8 +32,14 @@
 :root {
 	color-scheme: light;
 	/* Tokyo Night Day, accents darkened for contrast */
-	--wallpaper: url('/wallpaper-day.svg');
-	--wallpaper-base: #dfe1ec;
+	/* The leaf wallpaper (LeafWallpaper.astro): paper, then sage and eucalyptus with two warm accents.
+	   Leaves stay light enough that text on the glass passes contrast even over the darkest one. */
+	--wallpaper-base: #eceee5;
+	--leaf-tones: 156, 188, 171 | 169, 196, 166 | 185, 205, 184 | 158, 190, 176 | 226, 180, 128 | 222, 168, 148;
+	--leaf-stem: 128, 160, 140;
+	--leaf-light: 255, 255, 255;
+	--leaf-vein: 255, 255, 255;
+	--leaf-back: 0.4;
 	--glass: rgba(244, 245, 249, 0.5);
 	--glass-solid: #f4f5f9;
 	--glass-bar: rgba(225, 226, 231, 0.55);
@@ -41,9 +47,6 @@
 	--glass-edge: rgba(255, 255, 255, 0.95); /* the lit rim along the top-left edge */
 	--glass-edge-far: rgba(255, 255, 255, 0.35);
 	--glass-sheen: rgba(255, 255, 255, 0.35);
-	--field-dot: 52, 59, 88; /* retrieval field, as r, g, b */
-	--field-hit: 41, 89, 170;
-	--field-alpha: 0.3;
 	--glass-shadow: 0 24px 70px rgba(52, 59, 88, 0.22);
 	--text: #343b58;
 	--muted: #4f5779; /* readable secondary text */
@@ -69,8 +72,13 @@
 :root.dark {
 	color-scheme: dark;
 	/* Tokyo Night */
-	--wallpaper: url('/wallpaper-night.svg');
-	--wallpaper-base: #1a1b26;
+	/* A forest at night: deep greens, two muted warm accents, dark enough for the light text. */
+	--wallpaper-base: #161a20;
+	--leaf-tones: 44, 74, 68 | 54, 89, 79 | 36, 64, 61 | 62, 100, 88 | 112, 84, 50 | 102, 70, 70;
+	--leaf-stem: 52, 82, 72;
+	--leaf-light: 140, 185, 165;
+	--leaf-vein: 150, 200, 175;
+	--leaf-back: 0.45;
 	--glass: rgba(22, 22, 30, 0.5);
 	--glass-solid: #1a1b26;
 	--glass-bar: rgba(22, 22, 30, 0.55);
@@ -78,9 +86,6 @@
 	--glass-edge: rgba(192, 202, 245, 0.5);
 	--glass-edge-far: rgba(192, 202, 245, 0.08);
 	--glass-sheen: rgba(192, 202, 245, 0.06);
-	--field-dot: 169, 177, 214;
-	--field-hit: 125, 207, 255;
-	--field-alpha: 0.42;
 	--glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 	--text: #c0caf5;
 	--muted: #a9b1d6;
@@ -127,7 +132,7 @@ body::before {
 	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: var(--wallpaper-base) var(--wallpaper) center bottom / cover no-repeat;
+	background: var(--wallpaper-base);
 }
 
 /* Fine film grain over the wallpaper: what makes it look printed rather than flat. */
@@ -190,14 +195,14 @@ body::after {
 	pointer-events: none;
 }
 
-/* The retrieval field: dots behind the glass that answer the pointer (RetrievalField.astro). */
+/* The leaf wallpaper behind the glass (LeafWallpaper.astro). */
 .field {
 	position: fixed;
 	inset: 0;
 	z-index: -1;
 	width: 100%;
 	height: 100%;
-	opacity: 0.6;
+	opacity: 1;
 	transition: opacity 0.4s ease;
 }
 
@@ -206,7 +211,7 @@ html.minimised .field {
 }
 
 html.reading .field {
-	opacity: 0.35;
+	opacity: 0.5;
 }
 
 /* Green dot: reading mode. A solid, slightly wider window. */
