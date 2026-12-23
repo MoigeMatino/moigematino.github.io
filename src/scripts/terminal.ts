@@ -75,6 +75,28 @@ function store(key: string, value: unknown) {
 	}
 }
 
+// ---- The coffee story --------------------------------------------------------------------------
+//
+// Agatha drinks coffee, but it doesn't keep her up: hibiscus tea and yerba mate are more her. So
+// "coffee" sets up the stereotype over seven cups, then confesses, earns the barista badge and
+// unlocks "tea". Cups count for the visit; the badge is kept across visits, so the secret is only
+// revealed once.
+
+const CUPS_TO_CONFESS = 7;
+
+function cups(): number {
+	return stored<number>('termCups', 0);
+}
+
+/** Whether the coffee confession has happened (on this visit or an earlier one). */
+function barista(): boolean {
+	try {
+		return localStorage.getItem('barista') === '1';
+	} catch {
+		return cups() >= CUPS_TO_CONFESS;
+	}
+}
+
 // ---- The trail ---------------------------------------------------------------------------------
 
 /** The story, in order: each command, and the line that leads to it. */
@@ -139,7 +161,7 @@ function drawProgress(fresh?: string, regrow = false) {
 			return li;
 		}),
 	);
-	count.textContent = `${done.length}/${TRAIL.length}`;
+	count.textContent = `${done.length}/${TRAIL.length}${cups() ? ` · ☕×${cups()}` : ''}`;
 }
 
 // ---- Places you can cd into --------------------------------------------------------------------
@@ -270,26 +292,42 @@ const COMMANDS: Record<string, Command> = {
 			const rest = months % 12;
 			print(
 				`up ${years} years${rest ? `, ${rest} month${rest === 1 ? '' : 's'}` : ''}: writing software professionally since November 2019.`,
-				[dim('load average: '), 'curiosity 0.98, coffee 0.71, open tabs 1.42'],
+				// After the confession, the load average tells the truth.
+				[dim('load average: '), `curiosity 0.98, ${barista() ? 'hibiscus' : 'coffee'} 0.71, open tabs 1.42`],
 			);
 		},
 	},
 	coffee: {
 		about: 'brew a cup',
 		run: async ({ print, pause }) => {
-			const cups = stored<number>('termCups', 0) + 1;
-			store('termCups', cups);
+			const cup = cups() + 1;
+			const knew = barista(); // revealed on an earlier visit
+			store('termCups', cup);
 			const bar = print('☕ brewing [          ]');
 			for (let filled = 1; filled <= 10; filled++) {
 				await pause(70);
 				if (bar) bar.textContent = `☕ brewing [${'#'.repeat(filled)}${' '.repeat(10 - filled)}]`;
 			}
+			if (knew) return void print(`Cup #${cup}. You know my secret now.`);
 			const said: Record<number, string> = {
-				1: 'Cup #1 served. Focus +20%, typos −20%.',
+				1: "Cup #1 served. Focus +20%. (Between us: coffee isn't really my drink. Keep refilling.)",
 				2: 'Cup #2. Debugging at full speed.',
 				3: 'Cup #3. Hands slightly shaking. Maybe switch to water?',
+				4: 'Cup #4. The coffee machine has filed a complaint.',
+				5: 'Cup #5. The machine has formed a union. Demands: weekends.',
+				6: 'Cup #6. Someone swapped the beans for decaf. Trust no one.',
 			};
-			print(said[cups] ?? `Cup #${cups}. The coffee machine has filed a complaint.`);
+			if (cup < CUPS_TO_CONFESS) return void print(said[cup]);
+			print(
+				`Cup #${cup}. Confession: coffee doesn't actually keep me up. Never has. I've been holding this cup for show.`,
+				'',
+				[{ text: '☕ Barista badge unlocked.', tone: 'warn' }],
+			);
+			try {
+				localStorage.setItem('barista', '1');
+			} catch {
+				// Storage blocked: the badge lasts for this visit (see barista()).
+			}
 		},
 	},
 	'sudo hire agatha': {
@@ -392,6 +430,24 @@ const HIDDEN: Record<string, Command> = {
 	writing: { about: '', run: (t) => COMMANDS.ls.run({ ...t, args: ['writing'] }) },
 	about: { about: '', run: ({ go }) => go(PLACES.about) },
 	'make coffee': { about: '', run: (t) => COMMANDS.coffee.run(t) },
+	// The real fuel, unlocked by the coffee confession.
+	tea: {
+		about: '',
+		run: async ({ print, pause }) => {
+			if (!barista()) return void print('Not yet. Finish your coffee first.');
+			const cup = stored<number>('termTeas', 0) + 1;
+			store('termTeas', cup);
+			const hibiscus = cup % 2 === 1;
+			const bar = print(`${hibiscus ? '🌺' : '🧉'} steeping [          ]`);
+			for (let filled = 1; filled <= 10; filled++) {
+				await pause(70);
+				if (bar) bar.textContent = `${hibiscus ? '🌺' : '🧉'} steeping [${'#'.repeat(filled)}${' '.repeat(10 - filled)}]`;
+			}
+			if (cup === 1) print('Hibiscus. Deep red, a little tart. Now this is more like me.');
+			else if (cup === 2) print('Yerba mate. The actual fuel. Ask me about it.');
+			else print(hibiscus ? `Hibiscus, cup #${cup}. Good choice.` : `Yerba mate, cup #${cup}. Good choice.`);
+		},
+	},
 };
 HIDDEN.hi = HIDDEN.hello;
 
@@ -410,11 +466,13 @@ const EGGS: Array<[command: string, hint: string]> = [
 	['hire agatha', 'hiring, without the magic word'],
 	['pwd', 'where am I?'],
 	['hello', 'just say it'],
+	['tea', 'the real fuel'],
 ];
 
 /** Which egg a command finds, if any. */
 function eggFor(name: string): string | undefined {
 	const egg = name === 'hi' ? 'hello' : name;
+	if (egg === 'tea' && !barista()) return undefined; // locked: trying it isn't finding it
 	return EGGS.some(([c]) => c === egg) ? egg : undefined;
 }
 
@@ -493,7 +551,11 @@ function find(line: string): { name: string; command: Command; args: string[] } 
  * trail has announced it. Other hidden commands are never suggested, so typos don't give them away.
  */
 function correctable(): string[] {
-	return [...Object.keys(COMMANDS), ...(done.length === TRAIL.length ? ['rustle'] : [])];
+	return [
+		...Object.keys(COMMANDS),
+		...(done.length === TRAIL.length ? ['rustle'] : []),
+		...(barista() ? ['tea'] : []),
+	];
 }
 
 /**
@@ -520,19 +582,21 @@ function correction(line: string): string | undefined {
 	return fixed && fixed !== lower ? fixed : undefined;
 }
 
-/** How many single-letter edits turn one word into another (Levenshtein distance). */
+/**
+ * How many single-letter edits turn one word into another, counting two neighbouring letters
+ * swapped as one edit ("tae" → "tea"), since that's the most common typo of all (optimal string
+ * alignment distance).
+ */
 function distance(a: string, b: string): number {
-	const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
 	for (let i = 1; i <= a.length; i++) {
-		let prev = row[0];
-		row[0] = i;
 		for (let j = 1; j <= b.length; j++) {
-			const keep = row[j];
-			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-			prev = keep;
+			const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+			d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
 		}
 	}
-	return row[b.length];
+	return d[a.length][b.length];
 }
 
 // ---- The screen --------------------------------------------------------------------------------
@@ -794,7 +858,21 @@ async function run(raw: string, { focusAfter = true } = {}) {
 	if (focusAfter && !drawer?.hidden) field?.focus({ preventScroll: true });
 
 	const upcoming = next();
-	if (name === 'help') {
+	// Coffee and tea tell their own story: refill until the confession, then the real fuel.
+	const back: Piece[] = upcoming && !fresh ? [dim(' · back to the trail: '), runs(upcoming)] : [];
+	const refill: Piece[] =
+		name === 'coffee' ? (barista() ? [dim(' · '), runs('tea', true)] : [dim(' · '), runs('coffee', false, '☕ refill?')]) : [];
+	if (name === 'coffee' || name === 'make coffee') drawProgress();
+	if (name === 'coffee' && !fresh) {
+		telling = barista()
+			? tell(cups() === CUPS_TO_CONFESS ? 'The real fuel is something else. Try:' : 'You know where the real fuel is:', [
+					runs('tea', true),
+					...back,
+				])
+			: tell('Another?', [runs('coffee', false, '☕ refill?'), ...back]);
+	} else if (name === 'tea' && barista()) {
+		telling = tell('Steep another?', [runs('tea', true), ...back]);
+	} else if (name === 'help') {
 		helped = true;
 		store('termHelped', true);
 		telling = tell(
@@ -802,12 +880,13 @@ async function run(raw: string, { focusAfter = true } = {}) {
 			upcoming ? [runs(upcoming)] : [],
 		);
 	} else if (fresh && upcoming) {
-		telling = tell(TRAIL.find(([c]) => c === upcoming)![1], [runs(upcoming)]);
+		telling = tell(TRAIL.find(([c]) => c === upcoming)![1], [runs(upcoming), ...refill]);
 	} else if (fresh) {
 		telling = tell("That's the whole trail. You've earned something. Brace yourself, then:", [
 			runs('rustle', true),
 			dim(' · or walk it again: '),
 			runs('trail --restart'),
+			...refill,
 		]);
 	} else if (TRAIL.some(([c]) => c === name) && upcoming) {
 		telling = tell('A rerun. Back to the trail:', [runs(upcoming)]);
