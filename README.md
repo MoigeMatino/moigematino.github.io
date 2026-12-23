@@ -103,7 +103,9 @@ night. The same print every visit (a fixed seed), scaled to the screen.
   harder the faster it goes.
 - **Click or tap the wallpaper:** a gust ripples outwards, and the nearest leaf snaps off, tumbles
   down the screen and grows back seven seconds later. Now and then a leaf falls on its own.
-- Still for "reduce motion"; it pauses when the tab is hidden.
+- Still for "reduce motion"; it pauses when the tab is hidden and while the window's genie
+  animation plays. The pale back layer and the stems are painted once and reused; only the front
+  leaves are drawn each frame.
 
 The leaf colours are chosen so every kind of text on the glass passes 4.5:1 even over the
 darkest leaf (by day) or the lightest (by night).

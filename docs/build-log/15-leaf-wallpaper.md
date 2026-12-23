@@ -64,10 +64,33 @@ dots, a background that looks like a wallpaper, and interactive.
 ![Window minimised: the whole print](images/15-leaves-minimised.png)
 ![A corner before and after three clicks](images/15-leaves-gust.png)
 
+## Follow-up: the genie stopped animating
+
+In review, the owner found the minimise "genie" no longer animated: the window seemed to vanish.
+The genie code was unchanged, and in a test browser it still reached the minimised state, only
+slowly. The cause was load. The leaves were redrawn every frame, and every redraw makes the browser
+re-blur the glass, while the genie reshapes that same glass for 0.3 seconds. On a laptop's built-in
+graphics that can leave the animation a frame or two, so it looks like a jump.
+
+Two changes, both making the page lighter all the time:
+
+- **The back layer is painted once.** The pale leaves and every stem go into an offscreen canvas
+  when the page loads (and on resize or theme change), and each frame just copies it. Only the
+  front leaves and falling leaves are drawn live, roughly half the work. The pale leaves now hold
+  still, like the printed background of a wallpaper.
+- **The leaves hold still during the genie.** The header adds a `genie` class to the page while
+  the window minimises or restores, and the wallpaper skips its frames until it's removed.
+
+Checked: minimise and restore both complete, the `genie` class is cleared afterwards, and the
+print is unchanged. The test browser has no graphics card, so it can't show real frame rates;
+the owner confirms on her laptop.
+
 ## Learnings
 
 1. **Pick decorative colours by measuring text over them.** The prettiest palette failed in two
    places; the fix was small once it was measured.
+3. **Every frame behind the glass costs twice:** once to draw, once to blur. Paint what doesn't
+   move once, and pause the rest when something else needs the frames.
 2. **Physics makes it feel real.** A spring with damping, driven by the pointer's movement, feels
    like brushing leaves; setting angles directly would feel mechanical.
 
