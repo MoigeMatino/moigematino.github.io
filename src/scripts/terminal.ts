@@ -198,6 +198,12 @@ const STATUS_TONE: Record<string, 'ok' | 'warn' | 'dim'> = {
 	'revamp next': 'warn',
 };
 
+/** Who Agatha is, in two lines: shared by whoami and man agatha. */
+const INTRO = [
+	'Agatha Makori, software engineer, in Kenya.',
+	'Mostly Python, backend systems and APIs. Increasingly, AI that people can rely on: answers that show where they came from, and say "I don\'t know" when they should.',
+];
+
 const COMMANDS: Record<string, Command> = {
 	help: {
 		about: 'what you can type here',
@@ -212,11 +218,7 @@ const COMMANDS: Record<string, Command> = {
 	},
 	whoami: {
 		about: 'who I am, briefly',
-		run: ({ print }) =>
-			print(
-				'Agatha Makori, software engineer, in Kenya.',
-				'Mostly Python, backend systems and APIs. Increasingly, AI that people can rely on: answers that show where they came from, and say "I don\'t know" when they should.',
-			),
+		run: ({ print }) => print(...INTRO),
 	},
 	stack: {
 		about: 'what I work with',
@@ -430,6 +432,96 @@ const HIDDEN: Record<string, Command> = {
 	writing: { about: '', run: (t) => COMMANDS.ls.run({ ...t, args: ['writing'] }) },
 	about: { about: '', run: ({ go }) => go(PLACES.about) },
 	'make coffee': { about: '', run: (t) => COMMANDS.coffee.run(t) },
+	// ---- Eggs about Agatha (#23): every detail here is hers; nothing is invented. ----
+	bake: {
+		about: '',
+		run: async ({ args, print, pause }) => {
+			const asked = args.join(' ').toLowerCase();
+			const rolls = asked ? /roll|cinnamon/.test(asked) : Math.random() < 0.25;
+			if (asked && !rolls && !/cake/.test(asked)) {
+				return void print(["I bake cakes, and I'm learning cinnamon rolls. Try: ", runs('bake cake'), ' or ', runs('bake cinnamon rolls')]);
+			}
+			const bar = print('🔥 preheating [          ]');
+			for (let filled = 1; filled <= 10; filled++) {
+				await pause(70);
+				if (bar) bar.textContent = `🔥 preheating [${'#'.repeat(filled)}${' '.repeat(10 - filled)}]`;
+			}
+			print(
+				rolls
+					? '🌀 Cinnamon rolls. Still perfecting these; the swirl gets better every batch.'
+					: "🎂 Cake's out. Tip: if it sinks, someone opened the oven too early. Same with deploys.",
+			);
+		},
+	},
+	hike: {
+		about: '',
+		run: async ({ print, pause }) => {
+			// A two-tiered waterfall, drawn top down as if climbing past it.
+			const falls = [
+				'  _____/\\/\\_____',
+				'  |    ||||    |      upper tier',
+				'  |____||||____|',
+				'       ||||',
+				'   ____||||____',
+				'   |   ||||   |       lower tier',
+				'   |   ||||   |',
+				' ~~~~~~~~~~~~~~~~~',
+			];
+			for (const line of falls) {
+				print(dim(line));
+				await pause(110);
+			}
+			print('', 'Kimakia Falls, Gatanga. A two-tiered cascade, and worth every step.');
+		},
+	},
+	roadtrip: {
+		about: '',
+		run: async ({ print, pause }) => {
+			const trip = stored<number>('termTrips', 0) + 1;
+			store('termTrips', trip);
+			const road = print('');
+			if (road && !quiet()) {
+				for (let i = 0; i <= 28; i += 2) {
+					road.textContent = `${' '.repeat(28 - i)}🚗💨`;
+					await pause(45);
+				}
+			} else if (road) road.textContent = '🚗💨';
+			const said: Record<number, string> = {
+				1: 'Are we there yet?',
+				2: 'Are we there YET?',
+				3: 'ARE. WE. THERE. YET?',
+			};
+			print(said[trip] ?? "We're here. (We were never going anywhere. It's a website.)");
+		},
+	},
+	man: {
+		about: '',
+		run: ({ args, print }) => {
+			if (args.join(' ').toLowerCase() !== 'agatha') {
+				return void print(args.length ? `No manual entry for ${args.join(' ')}` : ['What manual page do you want? Try: ', runs('man agatha')]);
+			}
+			print(
+				dim('AGATHA(1)                 User Commands                 AGATHA(1)'),
+				'',
+				'NAME',
+				'    agatha - software engineer, in Kenya',
+				'',
+				'SYNOPSIS',
+				['    ', runs('sudo hire agatha')],
+				'',
+				'DESCRIPTION',
+				...INTRO.map((line) => `    ${line}`),
+				'',
+				'BUGS',
+				barista()
+					? '    Claims to run on coffee. Actually runs on hibiscus tea and yerba mate.'
+					: ['    Documentation claims a coffee dependency. Under investigation (see ', runs('coffee'), ').'],
+				'',
+				'SEE ALSO',
+				['    ', runs('projects', false, 'projects(1)'), ', ', runs('ls writing', false, 'writing(1)')],
+			);
+		},
+	},
 	// The real fuel, unlocked by the coffee confession.
 	tea: {
 		about: '',
@@ -467,11 +559,16 @@ const EGGS: Array<[command: string, hint: string]> = [
 	['pwd', 'where am I?'],
 	['hello', 'just say it'],
 	['tea', 'the real fuel'],
+	['bake', 'something warm from the oven'],
+	['hike', 'a walk to the water'],
+	['roadtrip', 'a long drive, and a question'],
+	['man agatha', 'read the manual'],
 ];
 
 /** Which egg a command finds, if any. */
 function eggFor(name: string): string | undefined {
 	const egg = name === 'hi' ? 'hello' : name;
+	if (egg === 'man') return undefined; // only "man agatha" counts; see run()
 	if (egg === 'tea' && !barista()) return undefined; // locked: trying it isn't finding it
 	return EGGS.some(([c]) => c === egg) ? egg : undefined;
 }
@@ -531,7 +628,7 @@ function chapter(name: string, args: string[]): string {
 }
 
 /** Commands that take something after their name ("cd projects"). Others must be typed exactly. */
-const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat']);
+const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat', 'bake', 'man']);
 
 /**
  * The command a line means: an exact match, or a command that takes arguments followed by them.
@@ -848,7 +945,7 @@ async function run(raw: string, { focusAfter = true } = {}) {
 		busy = false;
 	}
 
-	discover(eggFor(found.name));
+	discover(found.name === 'man' && found.args.join(' ').toLowerCase() === 'agatha' ? 'man agatha' : eggFor(found.name));
 
 	// The story: after help or a step, say what comes next.
 	const name = chapter(found.name, found.args);
