@@ -118,7 +118,7 @@
 		function readColours() {
 			const css = getComputedStyle(document.documentElement);
 			const get = (name: string) => css.getPropertyValue(name).trim();
-			colours = {
+			return {
 				tones: get('--leaf-tones').split('|').map((t) => t.trim()).filter(Boolean),
 				stem: get('--leaf-stem'),
 				light: get('--leaf-light'),
@@ -378,7 +378,8 @@
 			if (t > nextDrop) {
 				const front = leaves.filter((l) => !l.back && !l.fellAt && l.y > 0 && l.y < h * 0.7);
 				if (front.length) drop(front[Math.floor(Math.random() * front.length)], t);
-				nextDrop = t + 18000 + Math.random() * 20000;
+				// In autumn (#25) leaves fall every few seconds instead of every half minute or so.
+				nextDrop = autumn ? t + 1500 + Math.random() * 2500 : t + 18000 + Math.random() * 20000;
 			}
 			moved = { x: 0, y: 0 };
 		}
@@ -516,14 +517,42 @@
 		});
 		document.addEventListener('visibilitychange', sync);
 		still.addEventListener('change', sync);
-		// Re-read the colours when the reader switches between light and dark.
+		// Re-read the colours when the reader switches between light and dark (at once, as the page
+		// does), or into or out of autumn (a fade over about a second and a half).
+		let autumn = document.documentElement.classList.contains('autumn');
+		let fading = 0;
 		new MutationObserver(() => {
-			readColours();
-			paintPrint();
-			draw();
+			const target = readColours();
+			const nowAutumn = document.documentElement.classList.contains('autumn');
+			const turning = nowAutumn !== autumn && target.tones.length === colours.tones.length;
+			autumn = nowAutumn;
+			if (nowAutumn && !still.matches) nextDrop = performance.now() + 400; // the first leaf falls soon
+			window.clearInterval(fading);
+			if (!turning) {
+				colours = target;
+				paintPrint();
+				draw();
+				return;
+			}
+			const from = colours;
+			const mix = (a: string, b: string, k: number) => {
+				const x = a.split(',').map(Number);
+				const y = b.split(',').map(Number);
+				return x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(', ');
+			};
+			let step = 0;
+			const steps = 12;
+			fading = window.setInterval(() => {
+				step++;
+				const k = step / steps;
+				colours = { ...target, tones: from.tones.map((tone, i) => mix(tone, target.tones[i], k)), stem: mix(from.stem, target.stem, k) };
+				paintPrint();
+				draw();
+				if (step >= steps) window.clearInterval(fading);
+			}, 120);
 		}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-		readColours();
+		colours = readColours();
 		layout();
 		paintPrint();
 		sync();

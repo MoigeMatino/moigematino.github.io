@@ -29,12 +29,14 @@ const preview = image ? await getImage({ src: image, format: 'png', width: 1200 
 <meta name="color-scheme" content="light" />
 <!--
 	Apply remembered choices before the page draws, so nothing flashes between pages:
-	dark mode (light is the default), reading mode, and whether it's fairy-lights season.
+	dark mode (light is the default), reading mode, a kept autumn, and whether it's fairy-lights
+	season.
 -->
 <script is:inline>
 	try {
 		if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
 		if (localStorage.getItem('reading') === '1') document.documentElement.classList.add('reading');
+		if (localStorage.getItem('autumn') === '1') document.documentElement.classList.add('autumn');
 		// Fairy lights season, 1 December to 6 January (FairyLights.astro): room for them above the page.
 		var d = new Date();
 		if (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) document.documentElement.classList.add('lights');
