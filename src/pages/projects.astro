@@ -9,7 +9,7 @@ const live = new Set((await allPosts()).map((post) => `/blog/${post.id}/`));
 const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 ---
 
-<Page title="Projects" description="Things Agatha Makori has built, and open-source fixes she has contributed.">
+<Page title="Projects" description="Things Agatha Makori has built, and open-source fixes she has contributed: the problem, the approach and the outcome for each.">
 	<Cmd run="ls projects/" />
 	<h1>Projects</h1>
 	<p>Things I've built, and fixes I've contributed to open source.</p>
@@ -23,17 +23,27 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 				</h2>
 				{group.intro && <p class="muted">{group.intro}</p>}
 				{group.projects.map((p) => (
-					<article class="project">
+					<article class:list={['project', { featured: group.title === 'Featured' }]}>
 						<h3>
 							{p.name}
 							{p.status && (
 								<>
 									{' '}
-									<span class="label accent">{p.status.toLowerCase()}</span>
+									<span class={`status status-${p.status.replace(' ', '-')}`}>{p.status}</span>
 								</>
 							)}
 						</h3>
 						<p>{p.summary}</p>
+						{p.facts && (
+							<dl class="facts">
+								{p.facts.map(([label, text]) => (
+									<div>
+										<dt>{label}</dt>
+										<dd>{text}</dd>
+									</div>
+								))}
+							</dl>
+						)}
 						<p class="stack muted">{p.stack.join(' · ')}</p>
 						{p.links.some((l) => shown(l.href)) && (
 							<p class="links">
@@ -58,15 +68,82 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 		margin: 2.75rem 0 0.6rem;
 	}
 	.project {
+		position: relative;
 		padding: 1.1rem 0;
 		border-top: 1px dashed var(--rule);
+	}
+	/* A thin accent rule in the margin marks the card you're reading. */
+	.project::before {
+		content: '';
+		position: absolute;
+		left: -1.25rem;
+		top: 1.1rem;
+		bottom: 1.1rem;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--link);
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+	.project:hover::before,
+	.project:focus-within::before {
+		opacity: 0.6;
+	}
+	.featured::before {
+		opacity: 0.6;
 	}
 	.project h3 {
 		margin: 0 0 0.5rem;
 		font-size: 1rem;
 	}
+	.featured h3 {
+		font-size: 1.1rem;
+	}
 	.project p {
 		margin: 0 0 0.45rem;
+	}
+	/* Labelled facts, like a command's key: value output. */
+	.facts {
+		margin: 0.7rem 0 0.8rem;
+		font-size: 0.92rem;
+	}
+	.facts div {
+		display: grid;
+		grid-template-columns: 9ch 1fr;
+		gap: 0 1.5ch;
+		margin: 0 0 0.45rem;
+	}
+	.facts dt {
+		color: var(--user); /* labels carry meaning, so the 4.5:1 orange, not the decorative one */
+	}
+	.facts dd {
+		margin: 0;
+	}
+	@media (max-width: 560px) {
+		.facts div {
+			grid-template-columns: 1fr;
+		}
+	}
+	/* Status: a small indicator light and the state, as a terminal would print it. */
+	.status {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+	.status::before {
+		content: '●';
+		margin-right: 0.5ch;
+	}
+	.status-merged,
+	.status-deployed {
+		color: var(--link);
+	}
+	.status-in-review,
+	.status-building {
+		color: var(--user);
 	}
 	.stack {
 		font-size: 0.85rem;
