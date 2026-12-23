@@ -7,6 +7,13 @@
 //
 // The yellow and green buttons start hidden and are shown by their script, so a reader without
 // JavaScript never sees a button that does nothing.
+//
+// The prompt also opens a terminal: click after the "$" (or press "/") and a drawer opens under the
+// bar, with its own prompt line ready for typing. The commands live in src/scripts/terminal.ts;
+// without JavaScript none of it shows.
+import { allPosts } from '../lib/posts';
+
+const posts = (await allPosts()).map((p) => ({ title: p.data.title, href: `/blog/${p.id}/` }));
 const links = [
 	{ href: '/', label: 'writing', path: '' },
 	{ href: '/projects/', label: 'projects', path: '/projects' },
@@ -83,7 +90,19 @@ const crumb = here.startsWith('/blog/')
 				}</span
 				><span class="sep">$</span><span class="typing" aria-hidden="true"
 					><span class="typed"></span><span class="cursor"></span></span
-				>
+				><input
+					class="term-input"
+					type="text"
+					aria-label="Terminal: type a command and press Enter. Try help."
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+					enterkeyhint="go"
+					hidden
+				/><span class="term-cursor" aria-hidden="true"></span><span
+					class="term-ghost"
+					aria-hidden="true"></span
+				><span class="term-hint" aria-hidden="true">← try typing here</span>
 			</nav>
 			<!--
 				The prompt "types" the move to this page: it starts at the folder you came from, types the
@@ -146,8 +165,36 @@ const crumb = here.startsWith('/blog/')
 			</button>
 		</div>
 	</div>
+	<!--
+		The terminal drawer: the trail's progress, one scene (the latest command and its answer), and
+		the prompt line to type at. Opened by its script; Esc or × closes it, keeping the progress.
+	-->
+	<div class="wrap term" id="term" data-posts={JSON.stringify(posts)} hidden>
+		<div class="term-top">
+			<span class="term-title">the trail</span>
+			<ol class="term-progress" aria-label="Trail progress"></ol>
+			<span class="term-count"></span>
+			<button type="button" class="term-close" aria-label="Close the terminal" title="Close (Esc)">×</button>
+		</div>
+		<div class="term-screen" role="log" aria-live="polite" aria-label="Terminal output"></div>
+		<label class="term-entry">
+			<span class="term-ps1" aria-hidden="true"
+				><span class="term-who">agatha@makori<span class="term-sep">:</span></span><span class="term-path">~</span>$</span
+			><input
+				class="term-field"
+				type="text"
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+				enterkeyhint="go"
+			/><span class="term-suggest" aria-hidden="true"></span>
+		</label>
+	</div>
 </header>
 
+<script>
+	import '../scripts/terminal';
+</script>
 <script>
 	const root = document.documentElement;
 	const minimise = document.querySelector<HTMLButtonElement>('[data-control="minimise"]');
@@ -474,6 +521,310 @@ const crumb = here.startsWith('/blog/')
 			opacity: 0;
 		}
 	}
+	/* ---- The terminal: an input after the "$", and its output under the bar ---- */
+	.term-input {
+		margin: 0 0 0 1ch;
+		padding: 0;
+		width: 1ch;
+		min-width: 0;
+		max-width: 40ch;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		font-weight: 400;
+		caret-color: var(--user);
+	}
+	/* Phones zoom into inputs under 16px; this keeps the page still. */
+	@media (pointer: coarse) {
+		.term-input {
+			font-size: max(16px, 1em);
+		}
+	}
+	.term-cursor {
+		display: none;
+		width: 0.55em;
+		height: 1.05em;
+		vertical-align: -0.15em;
+		background: var(--text);
+		opacity: 0.85;
+		cursor: text;
+	}
+	/* Once the terminal is ready, its own cursor takes over from the typing one: it blinks after
+	   the "$" until you click there, then the input's real caret shows instead. */
+	.prompt.is-ready:not(.is-typing) .typing .cursor {
+		display: none;
+	}
+	.prompt.is-ready:not(.is-typing) .term-cursor {
+		display: inline-block;
+	}
+	.prompt.is-ready .term-input:focus + .term-cursor,
+	.prompt.is-typing .term-input {
+		display: none;
+	}
+	.prompt.is-ready:not(.is-typing) {
+		cursor: text;
+	}
+	/* The suggested next command, faded after the cursor (as the fish shell does), and on a first
+	   visit a hint that the prompt takes typing. Both fade in once the page has settled. */
+	.term-ghost,
+	.term-hint {
+		display: none;
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.prompt.is-ready:not(.is-typing) .term-ghost {
+		display: inline;
+	}
+	.prompt.is-ready.is-new:not(.is-typing) .term-hint {
+		display: inline;
+		margin-left: 1.5ch;
+		font-size: 0.85em;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.term-ghost,
+		.term-hint {
+			animation: ghost-in 0.6s ease 2.2s both;
+		}
+	}
+	@keyframes ghost-in {
+		from {
+			opacity: 0;
+		}
+	}
+	/* No room for the hint on narrow screens: the suggestion alone does the nudging there. */
+	@media (max-width: 40rem) {
+		.prompt.is-ready.is-new:not(.is-typing) .term-hint {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.prompt.is-ready .term-cursor {
+			animation: blink 1s steps(1) infinite;
+		}
+	}
+	.prompt:focus-within {
+		overflow: visible;
+	}
+	/* ---- The drawer ---- */
+	.term {
+		border-top: 1px dashed var(--rule);
+		padding-top: 0.6rem;
+		padding-bottom: 0.9rem;
+	}
+	/* Smaller type goes on the contents, not the container: its width is measured in characters. */
+	.term-top,
+	.term-screen,
+	.term-entry {
+		font-size: 0.9rem;
+	}
+	.term-top {
+		display: flex;
+		align-items: center;
+		gap: 1.5ch;
+		color: var(--muted);
+	}
+	.term-title::before {
+		content: '# ';
+		color: var(--mark);
+	}
+	/* Seven leaves, one per step: outlined until done, then filled; the next one breathes. */
+	.term-progress {
+		display: flex;
+		gap: 0.6ch;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.term-progress :global(button) {
+		display: block;
+		width: 0.85rem;
+		height: 0.85rem;
+		padding: 0;
+		border: 1.5px solid var(--rule);
+		border-radius: 0 100% 0 100%;
+		background: transparent;
+		cursor: default;
+		transition:
+			background 0.3s ease,
+			border-color 0.3s ease,
+			transform 0.3s ease;
+	}
+	.term-progress :global(button.done) {
+		border-color: var(--link);
+		background: var(--link);
+		cursor: pointer;
+	}
+	.term-progress :global(button.done:hover),
+	.term-progress :global(button.done:focus-visible) {
+		transform: rotate(-20deg) scale(1.15);
+	}
+	.term-progress :global(button.current) {
+		border-color: var(--link);
+		cursor: pointer;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.term-progress :global(button.current) {
+			animation: breathe 1.6s ease-in-out infinite;
+		}
+		.term-progress :global(button.fresh) {
+			animation: pop 0.5s ease;
+		}
+	}
+	@keyframes breathe {
+		50% {
+			transform: rotate(-12deg) scale(1.15);
+		}
+	}
+	@keyframes pop {
+		40% {
+			transform: rotate(-30deg) scale(1.5);
+		}
+	}
+	.term-count {
+		font-variant-numeric: tabular-nums;
+	}
+	.term-close {
+		margin-left: auto;
+		padding: 0 0.5ch;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		font-size: 1.1rem;
+		cursor: pointer;
+	}
+	.term-close:hover,
+	.term-close:focus-visible {
+		color: var(--text);
+	}
+	/* One scene at a time: the latest command and its answer, starting at the top. */
+	.term-screen {
+		max-height: min(46vh, 20rem);
+		overflow-y: auto;
+		margin: 0.6rem 0;
+		padding-right: 1ch;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 40rem) {
+		.term-screen {
+			max-height: 58vh; /* phones: room for a whole answer and the next step */
+		}
+	}
+	.term-screen:empty {
+		display: none;
+	}
+	.term-screen :global(.term-out) {
+		min-height: 1.5em;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.term-screen :global(.term-out) {
+			animation: line-in 0.22s ease both;
+			animation-delay: calc(var(--i, 0) * 45ms);
+		}
+	}
+	@keyframes line-in {
+		from {
+			opacity: 0;
+			transform: translateX(-0.4ch);
+		}
+	}
+	.term-screen :global(.term-dim) {
+		color: var(--muted);
+	}
+	.term-screen :global(.term-ok) {
+		color: var(--link);
+	}
+	.term-screen :global(.term-warn) {
+		color: var(--user);
+		font-weight: 700;
+	}
+	/* What comes next: set apart from the answer, so it's easy to find. */
+	.term-screen :global(.term-next) {
+		margin-top: 0.8rem;
+		padding-top: 0.6rem;
+		border-top: 1px dashed var(--rule);
+	}
+	/* A command you can click instead of typing. */
+	.term-screen :global(.term-run) {
+		padding: 0.05rem 0.6ch;
+		border: 1px solid var(--link);
+		border-radius: 3px;
+		background: none;
+		color: var(--link);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.term-screen :global(.term-run:hover),
+	.term-screen :global(.term-run:focus-visible) {
+		background: var(--selection);
+	}
+	.term-screen :global(.term-run.reward) {
+		border-color: var(--user);
+		color: var(--user);
+	}
+	/* The line you type at: always at the bottom, always obviously the place to type. */
+	.term-entry {
+		display: flex;
+		align-items: baseline;
+		padding: 0.35rem 0.8ch;
+		border: 1px solid var(--rule);
+		border-radius: 4px;
+		background: var(--glass-solid);
+		cursor: text;
+	}
+	.term-entry:focus-within {
+		border-color: var(--link);
+	}
+	.term-ps1 {
+		flex: none;
+		margin-right: 1ch;
+		color: var(--muted);
+		font-weight: 700;
+	}
+	.term-who {
+		color: var(--user);
+	}
+	.term-sep {
+		color: var(--muted);
+	}
+	.term-path {
+		color: var(--link);
+	}
+	.term-field {
+		flex: none;
+		min-width: 1ch;
+		max-width: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		caret-color: var(--user);
+	}
+	@media (pointer: coarse) {
+		.term-field {
+			font-size: max(16px, 1em);
+		}
+	}
+	.term-suggest {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--muted);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	@media (max-width: 40rem) {
+		.term-who {
+			display: none;
+		}
+	}
 	.crumb,
 	.slash {
 		color: var(--link);
@@ -488,7 +839,8 @@ const crumb = here.startsWith('/blog/')
 	.right {
 		display: flex;
 		align-items: center;
-		gap: 2.5ch;
+		flex-wrap: wrap; /* on narrow phones the theme switch drops below instead of being cut off */
+		gap: 0.4rem 2.5ch;
 	}
 	.menu {
 		display: flex;

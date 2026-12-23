@@ -8,6 +8,9 @@
 //   down the screen and grows back a few seconds later. Now and then a leaf falls on its own.
 //   Minimise or restore the window: it pushes air as it lands in the dock or springs out, and a
 //   gust from the dock rustles the leaves in a wave up the screen.
+//   The terminal's "rustle" (the trail's reward): a gale. Leaves snap off in a wave from left to
+//   right, more blow in from the edge, and they stream across the whole screen, over the window
+//   too, on a second canvas above the page. They grow back once it passes.
 //
 // Decoration only (aria-hidden). Still for "reduce motion"; paused when the tab is hidden, and
 // held still while the window's genie animation plays, so the glass has less to redraw.
@@ -17,6 +20,7 @@
 ---
 
 <canvas class="field" aria-hidden="true"></canvas>
+<canvas class="gale" aria-hidden="true"></canvas>
 
 <script>
 	const REACH = 150; // px: how far the pointer brushes
@@ -39,7 +43,17 @@
 		fellAt: number; // time it fell, or 0
 	};
 	type Stem = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; back: boolean };
-	type Falling = Omit<Leaf, 'rest' | 'swing' | 'spin'> & { angle: number; vx: number; vy: number; turn: number; age: number };
+	type Falling = Omit<Leaf, 'rest' | 'swing' | 'spin'> & {
+		angle: number;
+		vx: number;
+		vy: number;
+		turn: number;
+		age: number;
+		over?: boolean; // carried by the gale, drawn above the page
+	};
+	/** The gale: when it started and ends, the leaves it will snap off, and leaves still to blow in. */
+	type Gale = { start: number; end: number; drops: Array<{ leaf: Leaf; at: number }>; arrivals: number[] };
+	const GALE_FOR = 3600; // ms
 	/** A ring of wind spreading from a point: speed in px per frame, how fast it fades, how hard it pushes. */
 	type Gust = { x: number; y: number; r: number; life: number; speed: number; fade: number; power: number; band: number };
 	/** A click's gust: local, gone after about 640px. */
@@ -47,6 +61,8 @@
 
 	const canvas = document.querySelector<HTMLCanvasElement>('canvas.field');
 	const ctx = canvas?.getContext('2d');
+	const galeCanvas = document.querySelector<HTMLCanvasElement>('canvas.gale');
+	const gctx = galeCanvas?.getContext('2d');
 	const print = document.createElement('canvas'); // the still back layer, painted once
 	const pctx = print.getContext('2d');
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -82,7 +98,7 @@
 		};
 	}
 
-	if (canvas && ctx && pctx) {
+	if (canvas && ctx && pctx && galeCanvas && gctx) {
 		let w = 0;
 		let h = 0;
 		let stems: Stem[] = [];
@@ -95,6 +111,8 @@
 		let nextDrop = 0; // when a leaf next falls on its own
 		let frame = 0;
 		let running = false;
+		let gale: Gale | null = null;
+		let galeDrawn = false; // whether the gale canvas has anything on it
 		let colours = { tones: ['143, 176, 154'], stem: '120, 150, 130', light: '255, 255, 255', vein: '255, 255, 255', back: 0.45 };
 
 		function readColours() {
@@ -123,11 +141,12 @@
 			const ratio = Math.min(window.devicePixelRatio || 1, 2);
 			w = window.innerWidth;
 			h = window.innerHeight;
-			for (const c of [canvas!, print]) {
+			for (const c of [canvas!, print, galeCanvas!]) {
 				c.width = Math.round(w * ratio);
 				c.height = Math.round(h * ratio);
 			}
 			ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+			gctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
 			pctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
 
 			const rand = seeded(20261223);
@@ -205,6 +224,50 @@
 			});
 		}
 
+		/** The gale's strength at time t, 0..1: it builds for half a second, holds, then dies down. */
+		function wind(t: number) {
+			if (!gale) return 0;
+			const k = t - gale.start;
+			if (k < 0 || t > gale.end) return 0;
+			return Math.min(1, k / 500, (gale.end - t) / 1100);
+		}
+
+		function startGale(t: number) {
+			const front = leaves.filter((l) => !l.back && !l.fellAt);
+			// About six in ten leaves go, at most 170, each as the wave front passes it (left to right).
+			const going = front.filter(() => Math.random() < 0.6).slice(0, 170);
+			gale = {
+				start: t,
+				end: t + GALE_FOR,
+				drops: going
+					.map((leaf) => ({ leaf, at: t + 150 + (leaf.x / w) * 1000 + Math.random() * 350 }))
+					.sort((a, b) => a.at - b.at),
+				// Strangers from off screen, so the stream fills the whole screen, not just where stems are.
+				arrivals: Array.from({ length: 80 }, () => t + Math.random() * 2400).sort((a, b) => a - b),
+			};
+		}
+
+		/** A leaf blown in from the left edge, borrowing a real leaf's shape and colour. */
+		function arrive(t: number) {
+			const like = leaves[Math.floor(Math.random() * leaves.length)];
+			if (!like) return;
+			falling.push({
+				...like,
+				back: false,
+				x: -30 - Math.random() * 60,
+				y: Math.random() * h,
+				grown: 1,
+				fellAt: t,
+				angle: Math.random() * Math.PI * 2,
+				vx: 7 + Math.random() * 5,
+				vy: (Math.random() - 0.5) * 2,
+				turn: (Math.random() - 0.5) * 0.25,
+				age: 0,
+				phase: Math.random() * 6.3,
+				over: true,
+			});
+		}
+
 		function step(t: number) {
 			const moving = !still.matches;
 			const dt = Math.min(Math.max(t - last, 1), 50) / 16.7; // in 60ths of a second
@@ -218,6 +281,22 @@
 				g.life -= g.fade * dt;
 			}
 			gusts = gusts.filter((g) => g.life > 0);
+
+			const gust = wind(t);
+			if (gale) {
+				while (gale.drops.length && gale.drops[0].at <= t) {
+					const { leaf } = gale.drops.shift()!;
+					if (!leaf.fellAt) {
+						drop(leaf, t, 3 + Math.random() * 3);
+						falling[falling.length - 1].over = true;
+						falling[falling.length - 1].vy = -1 - Math.random() * 2;
+					}
+				}
+				while (gale.arrivals.length && gale.arrivals[0] <= t) {
+					gale.arrivals.shift();
+					arrive(t);
+				}
+			}
 
 			for (const l of leaves) {
 				if (l.back) continue; // the back layer is part of the still print
@@ -260,6 +339,11 @@
 						torque += Math.sign(side) * 0.03 * g.power * (1 - edge / g.band) * g.life;
 					}
 				}
+				// The gale bends every leaf still on its stem towards the right, fluttering.
+				if (gust) {
+					const a = l.rest + l.swing;
+					torque += gust * (0.05 * Math.sin(-a) + Math.sin(t / 90 + l.phase) * 0.02);
+				}
 				// A spring back to rest under the breeze, with damping: leaves settle, they don't wobble forever.
 				l.spin += (torque + (breeze - l.swing) * 0.05) * dt;
 				l.spin *= Math.pow(0.88, dt);
@@ -269,13 +353,25 @@
 			// Fallen leaves tumble: a swaying, spinning drop, like paper rather than a stone.
 			for (const f of falling) {
 				f.age += dt;
+				if (f.over) {
+					// In the gale: pushed to the right in gusts, looping up and down in eddies; as it dies
+					// down they slow and start to sink, like the ordinary fallen ones.
+					const eddy = Math.cos(f.x / 130 + f.age / 25 + f.phase);
+					f.vx += (gust * (10 + 4 * Math.sin(f.age / 9 + f.phase)) + (1 - gust) * 1.2 - f.vx) * 0.05 * dt;
+					f.vy += ((eddy * 2.2 - 0.3) * gust + (1 - gust) * 1.4 - f.vy) * 0.05 * dt;
+					f.x += f.vx * dt;
+					f.y += f.vy * dt;
+					f.angle += f.turn * (1 + gust * 2.5) * dt;
+					continue;
+				}
 				f.vy = Math.min(f.vy + 0.05 * dt, 1.6);
 				f.x += (f.vx + Math.sin(f.age / 22 + f.phase) * 1.1) * dt;
 				f.y += f.vy * dt;
 				f.vx *= Math.pow(0.985, dt);
 				f.angle += (f.turn + Math.cos(f.age / 22 + f.phase) * 0.025) * dt;
 			}
-			falling = falling.filter((f) => f.y < h + 80);
+			falling = falling.filter((f) => f.y < h + 80 && f.y > -200 && f.x < w + 120);
+			if (gale && t > gale.end + 4000 && !gale.drops.length) gale = null;
 
 			// Now and then a leaf falls by itself.
 			if (!nextDrop) nextDrop = t + 9000 + Math.random() * 9000;
@@ -334,7 +430,15 @@
 			ctx!.clearRect(0, 0, w, h);
 			ctx!.drawImage(print, 0, 0, w, h);
 			for (const l of leaves) if (!l.back) paintLeaf(ctx!, l, l.rest + l.swing, l.grown);
-			for (const f of falling) paintLeaf(ctx!, f, f.angle, 1, Math.min(1, (h + 80 - f.y) / 120));
+			let over = false;
+			for (const f of falling) {
+				if (f.over) over = true;
+				else paintLeaf(ctx!, f, f.angle, 1, Math.min(1, (h + 80 - f.y) / 120));
+			}
+			// The gale's leaves fly over the page, on their own canvas.
+			if (over || galeDrawn) gctx!.clearRect(0, 0, w, h);
+			if (over) for (const f of falling) if (f.over) paintLeaf(gctx!, f, f.angle, 1, Math.min(1, (h + 80 - f.y) / 120));
+			galeDrawn = over;
 		}
 
 		function loop(t: number) {
@@ -399,6 +503,11 @@
 			// window rustle about as it lands; a minimise's starts as the window reaches the dock.
 			const speed = restoring ? 20 : 14;
 			gusts.push({ x, y, r: 0, life: 1, speed, fade: 0.35 / (far / speed), power: 2.4, band: 120 });
+		});
+		// The terminal's "rustle".
+		window.addEventListener('leaf-gale', () => {
+			if (still.matches || !running) return;
+			startGale(performance.now());
 		});
 		window.addEventListener('resize', () => {
 			layout();

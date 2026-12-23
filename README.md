@@ -106,6 +106,24 @@ the path updates; the cursor then keeps blinking, like an idle terminal. Within 
 blinks. No cursor without JavaScript or with "reduce motion". The path is also a breadcrumb: `~`
 goes home and the folder after it goes to its section.
 
+**The prompt opens a terminal:** click after the `$` (or press `/`) and a drawer opens under the
+title bar, with its own prompt line and the cursor already in it. On a first visit the title bar
+suggests `help` in faded text, with "← try typing here". Each command is one scene: the screen
+clears, the answer arrives line by line, and a line of story types itself out, ending with the next
+command as a button. That's **the trail**, seven steps (`whoami` → `stack` → `projects` →
+`ls writing` → `uptime` → `coffee` → `sudo hire agatha`), shown as seven leaves that fill in;
+clicking a filled leaf replays its scene. Finishing it unlocks `rustle`: a gale that snaps the
+leaves off and streams them across the whole screen, over the window too, before they grow back.
+The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
+runs it. `sudo hire agatha` ends by asking `Open LinkedIn in a new tab to say hello? [Y/n]`. ↑ and ↓
+go through history, Esc closes. It's optional: every page is reachable by the normal links, and
+without JavaScript none of it shows. Commands live in `src/scripts/terminal.ts`; the story is its
+`TRAIL` list; the gale is in `LeafWallpaper.astro`.
+
+**A 404 that answers like a shell:** `cd: no such file or directory: ~/the/address`, then `ls ~`
+with the real folders. The footer ends with a different line on each page, like a shell's message
+of the day; every one is true of the site.
+
 **The greeting types itself:** the first time the home page opens in a visit, `whoami` is typed
 after the `$`, then its answer, "Hi, I'm Agatha.", types out letter by letter with a block cursor,
 which blinks twice and fades. About 1.7 seconds in all. Screen readers get the whole heading at
@@ -115,7 +133,7 @@ motion" and no JavaScript show it at once.
 
 The shell command lines are decoration: screen readers skip them, because the heading or text after
 each one says the same thing in words. No tracking, and only small scripts: the wallpaper, the
-window controls, the theme command and the typing.
+window controls, the theme command, the typing and the terminal.
 
 JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).
 

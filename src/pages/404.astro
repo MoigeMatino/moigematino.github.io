@@ -1,0 +1,60 @@
+---
+// Shown for any address that doesn't exist (GitHub Pages serves 404.html). It answers the way a
+// shell would, then offers the real folders.
+import Cmd from '../components/Cmd.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Not found" description="This page doesn't exist.">
+	<section class="lost">
+		<Cmd run="cd ~/" />
+		<p class="error" aria-hidden="true">
+			cd: no such file or directory: <span class="asked">this page</span>
+		</p>
+		<h1>Nothing lives here.</h1>
+		<p>
+			The page may have moved, or the address has a typo. Everything that exists is in one of
+			these:
+		</p>
+		<Cmd run="ls ~" />
+		<ul class="places">
+			<li><a href="/#writing">writing/</a> <span class="muted">articles</span></li>
+			<li><a href="/projects/">projects/</a> <span class="muted">what I've built and fixed</span></li>
+			<li><a href="/about/">about/</a> <span class="muted">who I am</span></li>
+		</ul>
+		<p class="muted hint">Or type <code>help</code> after the <code>$</code> in the title bar.</p>
+	</section>
+	<script is:inline>
+		// Show the address that was asked for, as the shell would ("cd ~/blog/old-post").
+		(function () {
+			var path = decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '');
+			if (!path) return;
+			var section = document.currentScript.previousElementSibling;
+			var cmd = section.querySelector('.cmd');
+			if (cmd && cmd.lastChild) cmd.lastChild.nodeValue = 'cd ~/' + path;
+			section.querySelector('.asked').textContent = '~/' + path;
+		})();
+	</script>
+</Page>
+
+<style>
+	.error {
+		margin-top: -0.4rem;
+		color: var(--user);
+		overflow-wrap: anywhere;
+	}
+	.places {
+		list-style: none;
+		padding: 0;
+	}
+	.places li {
+		margin: 0.2rem 0;
+	}
+	.places a {
+		display: inline-block;
+		min-width: 11ch;
+	}
+	.hint {
+		margin-top: 1.5rem;
+	}
+</style>
