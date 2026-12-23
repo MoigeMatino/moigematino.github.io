@@ -676,6 +676,21 @@ const HIDDEN: Record<string, Command> = {
 			print(quote, dim(`  — ${source}`));
 		},
 	},
+	// A tweet Agatha liked (#39), credited to its author.
+	'train agatha': {
+		about: '',
+		run: async ({ print, pause }) => {
+			const bar = print('Epoch 1/1 [          ]');
+			for (let filled = 1; filled <= 10; filled++) {
+				await pause(90);
+				if (bar) bar.textContent = `Epoch 1/1 [${'#'.repeat(filled)}${' '.repeat(10 - filled)}]${filled === 10 ? ' done' : ''}`;
+			}
+			print(
+				'unfortunately for the machines, i was also trained on the internet unsupervised',
+				dim('  — @basedsaraconnor, on X'),
+			);
+		},
+	},
 	// The real fuel, unlocked by the coffee confession.
 	tea: {
 		about: '',
@@ -723,6 +738,7 @@ const EGGS: Array<[command: string, hint: string]> = [
 	['sl', 'a typo with a whistle'],
 	['ping agatha', 'is she there?'],
 	['fortune', 'a cookie with advice'],
+	['train agatha', 'what they do to models'],
 	['konami', 'an old cheat code, typed anywhere but here'],
 ];
 
