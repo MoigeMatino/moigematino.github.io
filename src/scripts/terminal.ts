@@ -253,6 +253,49 @@ function pick<T>(list: T[]): T {
 	return list[i];
 }
 
+// ---- Autumn (#25) ----------------------------------------------------------------------------------
+//
+// The Konami code (↑ ↑ ↓ ↓ ← → ← → B A), typed anywhere but a text field, turns the wallpaper to
+// autumn for a minute. Finding every egg unlocks "theme --autumn", which keeps it on.
+
+const AUTUMN_FOR = 60_000;
+let autumnEnds = 0;
+
+function setAutumn(on: boolean, keep = false) {
+	window.clearTimeout(autumnEnds);
+	document.documentElement.classList.toggle('autumn', on);
+	try {
+		if (keep && on) localStorage.setItem('autumn', '1');
+		else localStorage.removeItem('autumn');
+	} catch {
+		// Storage blocked: it lasts for this page.
+	}
+	if (on && !keep) autumnEnds = window.setTimeout(() => setAutumn(false), AUTUMN_FOR);
+}
+
+const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+let konami = 0;
+document.addEventListener('keydown', (e) => {
+	const target = e.target as HTMLElement | null;
+	if (target?.closest('input, textarea, select, [contenteditable]')) return;
+	const key = e.key.toLowerCase();
+	// A wrong key starts over, but an extra ↑ ("↑ ↑ ↑ ↓ …") still counts as the code's start.
+	if (key === KONAMI[konami]) konami++;
+	else if (key === 'arrowup') konami = konami === 2 ? 2 : 1;
+	else konami = 0;
+	if (konami < KONAMI.length) return;
+	konami = 0;
+	const kept = (() => {
+		try {
+			return localStorage.getItem('autumn') === '1';
+		} catch {
+			return false;
+		}
+	})();
+	if (!kept) setAutumn(true);
+	discover('konami', !drawer?.hidden);
+});
+
 /** Who Agatha is, in two lines: shared by whoami and man agatha. */
 const INTRO = [
 	'Agatha Makori, software engineer, in Kenya.',
@@ -422,6 +465,14 @@ const COMMANDS: Record<string, Command> = {
 		about: 'switch colours: theme --dark or theme --light',
 		run: ({ args, print }) => {
 			const want = args[0]?.replace(/^-+/, '');
+			// Autumn: a reward for finding every easter egg; "--green" turns it off.
+			if (want === 'autumn' || want === 'green') {
+				if (eggsFound().length < EGGS.length) {
+					return void print(['theme: autumn is locked. Find every easter egg first: ', runs('cat .easter-eggs', false, '.easter-eggs')]);
+				}
+				setAutumn(want === 'autumn', true);
+				return void print(want === 'autumn' ? 'theme: autumn, until you type theme --green' : 'theme: green again');
+			}
 			if (want !== 'dark' && want !== 'light') return void print('usage: theme --dark | theme --light');
 			const isDark = root.classList.contains('dark');
 			if ((want === 'dark') !== isDark) document.querySelector<HTMLButtonElement>('[data-control="theme"]')?.click();
@@ -672,6 +723,7 @@ const EGGS: Array<[command: string, hint: string]> = [
 	['sl', 'a typo with a whistle'],
 	['ping agatha', 'is she there?'],
 	['fortune', 'a cookie with advice'],
+	['konami', 'an old cheat code, typed anywhere but here'],
 ];
 
 /** Which egg a command finds, if any. */
@@ -691,8 +743,8 @@ function eggsFound(): string[] {
 	}
 }
 
-/** Mark an egg found; the first time, say so. */
-function discover(egg: string | undefined) {
+/** Mark an egg found; the first time, say so (in the terminal, unless it's closed). */
+function discover(egg: string | undefined, announce = true) {
 	if (!egg) return;
 	const found = eggsFound();
 	if (found.includes(egg)) return;
@@ -703,6 +755,7 @@ function discover(egg: string | undefined) {
 		// Storage blocked: the find still counts for this page.
 	}
 	const all = found.length >= EGGS.length;
+	if (!announce) return;
 	print('', [
 		{ text: '🥚 Easter egg found ', tone: 'warn' },
 		dim(`(${found.length}/${EGGS.length})`),

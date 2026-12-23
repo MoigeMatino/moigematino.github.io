@@ -95,6 +95,11 @@ night. The same print every visit (a fixed seed), scaled to the screen.
 The leaf colours are chosen so every kind of text on the glass passes 4.5:1 even over the
 darkest leaf (by day) or the lightest (by night).
 
+**Fairy lights** (`src/components/FairyLights.astro`), from 1 December to 6 January: a dotted wire
+hung inside the window under the folders, with pixel-glow bulbs that swing like pendulums when the
+pointer passes over them (or a finger taps them), and all together on `rustle`. They hang still for
+"reduce motion", and the animation only runs while a bulb is moving.
+
 **Glass:** a 20% tint blurred 4px by day (the text colours are tuned so they pass over any leaf),
 a 50% tint blurred 10px by night, both with extra saturation, with a faint
 diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top left and fades round
@@ -123,7 +128,9 @@ seventh is a confession (coffee doesn't keep Agatha up), earns a barista badge a
 which alternates hibiscus and yerba mate. The badge is kept across visits. Three eggs are about Agatha herself: `bake` (cakes, or
 cinnamon rolls), `hike` (Kimakia Falls) and `man agatha`, whose BUGS section changes
 once the coffee secret is out. Seven are for developers: `git blame`, `import this`,
-`make sandwich` (and `sudo make sandwich`), `sl`, `ping agatha` and `fortune` (famous lines from computing, with their sources). Finishing it unlocks `rustle`: a gale that snaps the
+`make sandwich` (and `sudo make sandwich`), `sl`, `ping agatha` and `fortune` (famous lines from computing, with their sources). The last egg isn't in the terminal: the Konami
+code (↑ ↑ ↓ ↓ ← → ← → B A), typed anywhere outside a text field, turns the wallpaper to autumn for a
+minute, and finding every egg unlocks `theme --autumn` (off again with `theme --green`). Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
 The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
 runs it (never `rustle`: the gale only runs when you mean it). A typo gets a correction, as zsh
