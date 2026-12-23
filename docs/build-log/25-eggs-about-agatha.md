@@ -40,8 +40,7 @@ coffee joke. Nothing else (distances, heights, recipes) is added.
 ## Waiting on Agatha
 
 Every line above is a draft until she approves it, in particular the cake tip, the cinnamon rolls
-line, "worth every step", and whether road trips belong at all (the issue listed `roadtrip`, but she
-hasn't said she road-trips; if not, it comes out).
+line, "worth every step", and whether `roadtrip` belongs (she decided it doesn't; see Later).
 
 ## How it was checked
 
