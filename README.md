@@ -125,7 +125,7 @@ motion" and no JavaScript show it at once.
 
 The shell command lines are decoration: screen readers skip them, because the heading or text after
 each one says the same thing in words. No tracking, and only small scripts: the wallpaper, the
-window controls, the theme command and the typing.
+window controls, the theme command, the typing and the terminal.
 
 JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).
 
