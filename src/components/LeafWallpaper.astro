@@ -40,7 +40,10 @@
 	};
 	type Stem = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; back: boolean };
 	type Falling = Omit<Leaf, 'rest' | 'swing' | 'spin'> & { angle: number; vx: number; vy: number; turn: number; age: number };
-	type Gust = { x: number; y: number; r: number; life: number };
+	/** A ring of wind spreading from a point: speed in px per frame, how fast it fades, how hard it pushes. */
+	type Gust = { x: number; y: number; r: number; life: number; speed: number; fade: number; power: number; band: number };
+	/** A click's gust: local, gone after about 640px. */
+	const puff = (x: number, y: number): Gust => ({ x, y, r: 0, life: 1, speed: 9, fade: 0.014, power: 1, band: 40 });
 
 	const canvas = document.querySelector<HTMLCanvasElement>('canvas.field');
 	const ctx = canvas?.getContext('2d');
@@ -211,8 +214,8 @@
 				return;
 			}
 			for (const g of gusts) {
-				g.r += 9 * dt;
-				g.life -= 0.014 * dt;
+				g.r += g.speed * dt;
+				g.life -= g.fade * dt;
 			}
 			gusts = gusts.filter((g) => g.life > 0);
 
@@ -252,9 +255,9 @@
 					const dy = c.y - g.y;
 					const dist = Math.hypot(dx, dy) || 1;
 					const edge = Math.abs(dist - g.r);
-					if (edge < 40) {
+					if (edge < g.band) {
 						const side = dirX * dy - dirY * dx;
-						torque += Math.sign(side) * 0.03 * (1 - edge / 40) * g.life * (l.back ? 0.4 : 1);
+						torque += Math.sign(side) * 0.03 * g.power * (1 - edge / g.band) * g.life;
 					}
 				}
 				// A spring back to rest under the breeze, with damping: leaves settle, they don't wobble forever.
@@ -374,7 +377,7 @@
 		window.addEventListener('pointerdown', (e) => {
 			const target = e.target as Element | null;
 			if (target?.closest('.window, .restore, a, button') || still.matches) return;
-			gusts.push({ x: e.clientX, y: e.clientY, r: 0, life: 1 });
+			gusts.push(puff(e.clientX, e.clientY));
 			let nearest: Leaf | undefined;
 			let best = 110;
 			for (const l of leaves) {
@@ -388,7 +391,14 @@
 		// The window landing in the dock, or springing out of it (Header.astro): a gust from the dock.
 		window.addEventListener('window-whoosh', (e) => {
 			const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
-			if (!still.matches) gusts.push({ x, y, r: 0, life: 1 });
+			if (still.matches) return;
+			// Strong and wide enough that every side rustles, not just the leaves near the dock: it keeps
+			// about two thirds of its strength at the farthest corner. Simulated at 60 frames a second, a
+			// leaf swings to its limit (63°) near the dock and about 50° in the farthest corner; a click's
+			// gust gives about 18°.
+			const far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y));
+			const speed = 14;
+			gusts.push({ x, y, r: 0, life: 1, speed, fade: 0.35 / (far / speed), power: 2.4, band: 120 });
 		});
 		window.addEventListener('resize', () => {
 			layout();
