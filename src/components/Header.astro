@@ -241,6 +241,7 @@ const crumb = here.startsWith('/blog/')
 	function setMinimised(on: boolean) {
 		if (!win || !restore) return;
 		running?.finish();
+		root.classList.add('genie'); // the wallpaper holds still while the window moves
 		if (on) {
 			restore.hidden = false; // shown first so the funnel knows where to aim
 			if (calm.matches) {
@@ -257,6 +258,7 @@ const crumb = here.startsWith('/blog/')
 			const anim = running;
 			anim.onfinish = () => {
 				root.classList.add('minimised');
+				root.classList.remove('genie');
 				anim.cancel();
 				if (running === anim) running = null;
 			};
@@ -284,6 +286,7 @@ const crumb = here.startsWith('/blog/')
 				leave.cancel();
 			};
 			anim.onfinish = () => {
+				root.classList.remove('genie');
 				anim.cancel();
 				if (running === anim) running = null;
 			};

@@ -7,7 +7,11 @@
 //   Click or tap the wallpaper: a gust ripples outwards, and the nearest leaf snaps off, tumbles
 //   down the screen and grows back a few seconds later. Now and then a leaf falls on its own.
 //
-// Decoration only (aria-hidden). Still for "reduce motion"; paused when the tab is hidden.
+// Decoration only (aria-hidden). Still for "reduce motion"; paused when the tab is hidden, and
+// held still while the window's genie animation plays, so the glass has less to redraw.
+//
+// Drawing: the back layer (pale leaves and every stem) is painted once into an offscreen canvas
+// and copied each frame; only the front leaves and falling leaves are drawn live.
 ---
 
 <canvas class="field" aria-hidden="true"></canvas>
@@ -38,6 +42,8 @@
 
 	const canvas = document.querySelector<HTMLCanvasElement>('canvas.field');
 	const ctx = canvas?.getContext('2d');
+	const print = document.createElement('canvas'); // the still back layer, painted once
+	const pctx = print.getContext('2d');
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 	// Leaf outlines in leaf units: the base at (0, 0), the tip at (1, 0).
@@ -71,7 +77,7 @@
 		};
 	}
 
-	if (canvas && ctx) {
+	if (canvas && ctx && pctx) {
 		let w = 0;
 		let h = 0;
 		let stems: Stem[] = [];
@@ -112,9 +118,12 @@
 			const ratio = Math.min(window.devicePixelRatio || 1, 2);
 			w = window.innerWidth;
 			h = window.innerHeight;
-			canvas!.width = Math.round(w * ratio);
-			canvas!.height = Math.round(h * ratio);
+			for (const c of [canvas!, print]) {
+				c.width = Math.round(w * ratio);
+				c.height = Math.round(h * ratio);
+			}
 			ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+			pctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
 
 			const rand = seeded(20261223);
 			const scale = Math.min(1, Math.max(0.6, Math.min(w, h) / 800));
@@ -206,6 +215,7 @@
 			gusts = gusts.filter((g) => g.life > 0);
 
 			for (const l of leaves) {
+				if (l.back) continue; // the back layer is part of the still print
 				// Regrowth, with a little overshoot so it pops back in.
 				if (l.fellAt) {
 					const since = t - l.fellAt - REGROW_AFTER;
@@ -272,52 +282,64 @@
 			moved = { x: 0, y: 0 };
 		}
 
-		function paintLeaf(l: { x: number; y: number; len: number; shape: Shape; tone: number; back: boolean }, angle: number, grown: number, alpha = 1) {
+		function paintLeaf(c: CanvasRenderingContext2D, l: { x: number; y: number; len: number; shape: Shape; tone: number; back: boolean }, angle: number, grown: number, alpha = 1) {
 			if (grown <= 0.01) return;
 			const tone = colours.tones[l.tone] ?? colours.tones[0];
 			const len = l.len * grown;
-			ctx!.save();
-			ctx!.translate(l.x, l.y);
-			ctx!.rotate(angle);
-			ctx!.scale(len, len);
-			ctx!.globalAlpha = alpha * (l.back ? colours.back : 1);
-			ctx!.fillStyle = `rgb(${tone})`;
-			ctx!.fill(OUTLINE[l.shape]);
+			c.save();
+			c.translate(l.x, l.y);
+			c.rotate(angle);
+			c.scale(len, len);
+			c.globalAlpha = alpha * (l.back ? colours.back : 1);
+			c.fillStyle = `rgb(${tone})`;
+			c.fill(OUTLINE[l.shape]);
 			// Two-tone, like a printed leaf: the upper half catches the light.
-			ctx!.fillStyle = `rgba(${colours.light}, 0.16)`;
-			ctx!.fill(HALF[l.shape]);
+			c.fillStyle = `rgba(${colours.light}, 0.16)`;
+			c.fill(HALF[l.shape]);
 			if (!l.back) {
-				ctx!.strokeStyle = `rgba(${colours.vein}, 0.5)`;
-				ctx!.lineWidth = 1.1 / len;
-				ctx!.beginPath();
-				ctx!.moveTo(0.04, 0);
-				ctx!.lineTo(0.9, 0);
-				ctx!.stroke();
+				c.strokeStyle = `rgba(${colours.vein}, 0.5)`;
+				c.lineWidth = 1.1 / len;
+				c.beginPath();
+				c.moveTo(0.04, 0);
+				c.lineTo(0.9, 0);
+				c.stroke();
 			}
-			ctx!.restore();
+			c.restore();
+		}
+
+		/** Paint the back layer (pale leaves and all the stems) once; redone on resize or theme change. */
+		function paintPrint() {
+			pctx!.clearRect(0, 0, w, h);
+			pctx!.lineCap = 'round';
+			for (const back of [true, false]) {
+				pctx!.strokeStyle = `rgba(${colours.stem}, ${back ? colours.back : 0.9})`;
+				pctx!.lineWidth = back ? 2.4 : 1.6;
+				for (const s of stems) {
+					if (s.back !== back) continue;
+					pctx!.beginPath();
+					pctx!.moveTo(s.x0, s.y0);
+					pctx!.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1);
+					pctx!.stroke();
+				}
+				if (back) for (const l of leaves) if (l.back) paintLeaf(pctx!, l, l.rest, 1);
+			}
 		}
 
 		function draw() {
 			ctx!.clearRect(0, 0, w, h);
-			for (const back of [true, false]) {
-				ctx!.lineCap = 'round';
-				ctx!.strokeStyle = `rgba(${colours.stem}, ${back ? colours.back : 0.9})`;
-				ctx!.lineWidth = back ? 2.4 : 1.6;
-				for (const s of stems) {
-					if (s.back !== back) continue;
-					ctx!.beginPath();
-					ctx!.moveTo(s.x0, s.y0);
-					ctx!.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1);
-					ctx!.stroke();
-				}
-				for (const l of leaves) if (l.back === back) paintLeaf(l, l.rest + l.swing, l.grown);
-			}
-			for (const f of falling) paintLeaf(f, f.angle, 1, Math.min(1, (h + 80 - f.y) / 120));
+			ctx!.drawImage(print, 0, 0, w, h);
+			for (const l of leaves) if (!l.back) paintLeaf(ctx!, l, l.rest + l.swing, l.grown);
+			for (const f of falling) paintLeaf(ctx!, f, f.angle, 1, Math.min(1, (h + 80 - f.y) / 120));
 		}
 
 		function loop(t: number) {
-			step(t);
-			draw();
+			// Hold still while the window minimises or restores (the genie): one less thing to redraw
+			// under the glass during the animation.
+			if (document.documentElement.classList.contains('genie')) last = t;
+			else {
+				step(t);
+				draw();
+			}
 			frame = requestAnimationFrame(loop);
 		}
 
@@ -363,6 +385,7 @@
 		});
 		window.addEventListener('resize', () => {
 			layout();
+			paintPrint();
 			draw();
 		});
 		document.addEventListener('visibilitychange', sync);
@@ -370,11 +393,13 @@
 		// Re-read the colours when the reader switches between light and dark.
 		new MutationObserver(() => {
 			readColours();
+			paintPrint();
 			draw();
 		}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 		readColours();
 		layout();
+		paintPrint();
 		sync();
 	}
 </script>
