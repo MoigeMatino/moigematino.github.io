@@ -198,6 +198,50 @@ const STATUS_TONE: Record<string, 'ok' | 'warn' | 'dim'> = {
 	'revamp next': 'warn',
 };
 
+/** The Zen of Python (PEP 20), one line per "import this". */
+const ZEN = [
+	'Beautiful is better than ugly.',
+	'Explicit is better than implicit.',
+	'Simple is better than complex.',
+	'Complex is better than complicated.',
+	'Flat is better than nested.',
+	'Sparse is better than dense.',
+	'Readability counts.',
+	"Special cases aren't special enough to break the rules.",
+	'Although practicality beats purity.',
+	'Errors should never pass silently.',
+	'Unless explicitly silenced.',
+	'In the face of ambiguity, refuse the temptation to guess.',
+	'There should be one-- and preferably only one --obvious way to do it.',
+	"Although that way may not be obvious at first unless you're Dutch.",
+	'Now is better than never.',
+	'Although never is often better than *right* now.',
+	"If the implementation is hard to explain, it's a bad idea.",
+	'If the implementation is easy to explain, it may be a good idea.',
+	"Namespaces are one honking great idea -- let's do more of those!",
+];
+
+/** "fortune": engineering one-liners. Drafts until Agatha approves the list. */
+const FORTUNES = [
+	'There are two hard problems in computer science: cache invalidation, naming things, and off-by-one errors.',
+	'It works on my machine. Then we ship the machine.',
+	'The best code is the code you never had to write.',
+	'Read the error message. Then read it again. It usually told you.',
+	'Every log line you skipped is the one you will need at 2 a.m.',
+	"An AI that says \"I don't know\" is worth more than one that guesses well.",
+	'Measure twice, deploy once.',
+	'A test you never saw fail is a test you can’t trust.',
+];
+
+/** A random line from a list, never the same one twice in a row. */
+const lastPicked = new Map<string[], number>();
+function pick(list: string[]): string {
+	let i = Math.floor(Math.random() * list.length);
+	if (list.length > 1 && i === lastPicked.get(list)) i = (i + 1) % list.length;
+	lastPicked.set(list, i);
+	return list[i];
+}
+
 /** Who Agatha is, in two lines: shared by whoami and man agatha. */
 const INTRO = [
 	'Agatha Makori, software engineer, in Kenya.',
@@ -522,6 +566,69 @@ const HIDDEN: Record<string, Command> = {
 			);
 		},
 	},
+	// ---- Developer jokes (#24) ----
+	'git blame': { about: '', run: ({ print }) => void print("It was me. It's always me.") },
+	'import this': {
+		about: '',
+		run: ({ print }) => {
+			print(pick(ZEN), dim('  (The Zen of Python, by Tim Peters. Run it again for another line.)'));
+		},
+	},
+	'make sandwich': { about: '', run: ({ print }) => void print('What? Make it yourself.') },
+	'sudo make sandwich': { about: '', run: ({ print }) => void print('Okay. 🥪') },
+	sl: {
+		about: '',
+		run: async ({ print, pause }) => {
+			// A real terminal's joke: mistype "ls" as "sl" and a steam train crosses the screen.
+			const train = [
+				'      o O °     ',
+				'   ____||___ _______ ',
+				'  |[]  ||   |       |',
+				' _|_____||__|_______|',
+				'   (o)(o)    (o)  (o) ',
+			];
+			const rows = train.map(() => print(''));
+			const width = Math.max(24, Math.floor((screen?.clientWidth ?? 400) / 8.5) - 4);
+			const frame = (offset: number) =>
+				rows.forEach((row, i) => {
+					if (!row) return;
+					const art = train[i];
+					row.textContent = (offset >= 0 ? ' '.repeat(offset) + art : art.slice(-offset)).slice(0, width);
+				});
+			if (quiet()) frame(2);
+			else {
+				for (let offset = width; offset > -train[1].length; offset -= 2) {
+					frame(offset);
+					await pause(40);
+				}
+				rows.forEach((row) => row?.remove());
+			}
+			print(['Choo choo. You meant ', runs('ls'), ", didn't you?"]);
+		},
+	},
+	ping: {
+		about: '',
+		run: async ({ args, print, pause }) => {
+			if (args.join(' ').toLowerCase() !== 'agatha') {
+				return void print(args.length ? `ping: ${args.join(' ')}: unknown host` : ['ping: usage: ', runs('ping agatha')]);
+			}
+			print('PING agatha (LinkedIn): 56 data bytes');
+			for (let seq = 1; seq <= 3; seq++) {
+				await pause(420);
+				print(`64 bytes from agatha: icmp_seq=${seq} ttl=64 time=within a day (fastest on LinkedIn)`);
+			}
+			print(
+				'',
+				dim('--- agatha ping statistics ---'),
+				'3 packets transmitted, 3 received, 0% packet loss',
+				['Say hello: ', link('LinkedIn', LINKEDIN_URL)],
+			);
+		},
+	},
+	fortune: {
+		about: '',
+		run: ({ print }) => void print(pick(FORTUNES)),
+	},
 	// The real fuel, unlocked by the coffee confession.
 	tea: {
 		about: '',
@@ -563,12 +670,19 @@ const EGGS: Array<[command: string, hint: string]> = [
 	['hike', 'a walk to the water'],
 	['roadtrip', 'a long drive, and a question'],
 	['man agatha', 'read the manual'],
+	['git blame', 'who broke it?'],
+	['import this', 'a poem hidden in a language'],
+	['make sandwich', 'ask for lunch'],
+	['sudo make sandwich', 'ask for lunch, with authority'],
+	['sl', 'a typo with a whistle'],
+	['ping agatha', 'is she there?'],
+	['fortune', 'a cookie with advice'],
 ];
 
 /** Which egg a command finds, if any. */
 function eggFor(name: string): string | undefined {
 	const egg = name === 'hi' ? 'hello' : name;
-	if (egg === 'man') return undefined; // only "man agatha" counts; see run()
+	if (egg === 'man' || egg === 'ping') return undefined; // only "man agatha" and "ping agatha" count; see run()
 	if (egg === 'tea' && !barista()) return undefined; // locked: trying it isn't finding it
 	return EGGS.some(([c]) => c === egg) ? egg : undefined;
 }
@@ -628,7 +742,7 @@ function chapter(name: string, args: string[]): string {
 }
 
 /** Commands that take something after their name ("cd projects"). Others must be typed exactly. */
-const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat', 'bake', 'man']);
+const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat', 'bake', 'man', 'ping']);
 
 /**
  * The command a line means: an exact match, or a command that takes arguments followed by them.
@@ -945,7 +1059,8 @@ async function run(raw: string, { focusAfter = true } = {}) {
 		busy = false;
 	}
 
-	discover(found.name === 'man' && found.args.join(' ').toLowerCase() === 'agatha' ? 'man agatha' : eggFor(found.name));
+	const withAgatha = (found.name === 'man' || found.name === 'ping') && found.args.join(' ').toLowerCase() === 'agatha';
+	discover(withAgatha ? `${found.name} agatha` : eggFor(found.name));
 
 	// The story: after help or a step, say what comes next.
 	const name = chapter(found.name, found.args);

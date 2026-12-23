@@ -121,7 +121,8 @@ is `EGGS` in `terminal.ts`. `coffee` is a running joke: each cup offers a **☕ 
 seventh is a confession (coffee doesn't keep Agatha up), earns a barista badge and unlocks `tea`,
 which alternates hibiscus and yerba mate. The badge is kept across visits. Four eggs are about Agatha herself: `bake` (cakes, or
 cinnamon rolls), `hike` (Kimakia Falls), `roadtrip` and `man agatha`, whose BUGS section changes
-once the coffee secret is out. Finishing it unlocks `rustle`: a gale that snaps the
+once the coffee secret is out. Seven are for developers: `git blame`, `import this`,
+`make sandwich` (and `sudo make sandwich`), `sl`, `ping agatha` and `fortune`. Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
 The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
 runs it (never `rustle`: the gale only runs when you mean it). A typo gets a correction, as zsh
