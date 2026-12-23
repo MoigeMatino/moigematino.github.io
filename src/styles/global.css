@@ -204,6 +204,28 @@ body::after {
 	pointer-events: none;
 }
 
+/* Autumn (the Konami code, or "theme --autumn" once every easter egg is found): the leaves turn
+   amber, rust and gold. Each light autumn leaf is no darker than the darkest normal light leaf, and
+   each dark one no lighter than the lightest normal dark leaf, so text over the glass keeps at
+   least the contrast it was checked at (build log 27). */
+:root.autumn {
+	--leaf-tones: 226, 180, 128 | 222, 168, 148 | 232, 198, 120 | 224, 170, 118 | 236, 208, 160 | 218, 182, 146;
+	--leaf-stem: 176, 142, 104;
+}
+:root.dark.autumn {
+	--leaf-tones: 124, 78, 30 | 114, 56, 44 | 114, 86, 22 | 106, 60, 38 | 118, 84, 36 | 98, 60, 44;
+	--leaf-stem: 92, 70, 48;
+	--leaf-light: 214, 160, 100;
+	--leaf-vein: 224, 176, 112;
+}
+/* The footer's note while it lasts. */
+.autumn-note {
+	display: none;
+}
+:root.autumn .autumn-note {
+	display: inline;
+}
+
 /* The leaf wallpaper behind the glass (LeafWallpaper.astro). */
 /* The gale's leaves (the terminal's "rustle"): over everything, never in the way of a click. */
 .gale {
