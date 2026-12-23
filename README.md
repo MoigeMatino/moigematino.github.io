@@ -106,11 +106,16 @@ the path updates; the cursor then keeps blinking, like an idle terminal. Within 
 blinks. No cursor without JavaScript or with "reduce motion". The path is also a breadcrumb: `~`
 goes home and the folder after it goes to its section.
 
-**The prompt is a terminal:** click after the `$` (or press `/`), type, press Enter. `help` lists
-the commands: `whoami`, `stack`, `ls`, `cd`, `uptime`, `coffee`, `sudo hire agatha`, `theme`,
-`clear`, `exit`, plus a few hidden ones. ↑ and ↓ go through history, Tab completes, Esc closes the
-output. It's optional: every page is reachable by the normal links, and without JavaScript the
-input is hidden. Commands live in `src/scripts/terminal.ts`, one entry each.
+**The prompt is a terminal:** click after the `$` (or press `/`), type, press Enter. On a first
+visit the prompt suggests `help` in faded text, with "← try typing here"; Tab or → takes a
+suggestion and Enter on an empty line runs it. `help` starts **the trail**: seven commands that tell
+a short story (`whoami` → `stack` → `projects` → `ls writing` → `uptime` → `coffee` →
+`sudo hire agatha`). Each answer ends with a line of story and the next command, which can be
+clicked (handy on phones), and the prompt suggests it too. `sudo hire agatha` ends by asking
+`Open LinkedIn in a new tab to say hello? [Y/n]`. There are hidden commands too. ↑ and ↓ go
+through history, Esc closes the output. It's optional: every page is reachable by the normal links,
+and without JavaScript the input is hidden. Commands live in `src/scripts/terminal.ts`, one entry
+each; the story is the `TRAIL` list.
 
 **A 404 that answers like a shell:** `cd: no such file or directory: ~/the/address`, then `ls ~`
 with the real folders. The footer ends with a different line on each page, like a shell's message

@@ -43,6 +43,40 @@ on its own.
 - **Footer message of the day**: one of seven true lines ("tip: click a leaf. It grows back.",
   "no tracking, no cookies", ...), picked on each page view.
 
+## Follow-up: a nudge, a trail, and a clearer coffee
+
+The owner's review: visitors need a reason to try the terminal, then a reason to keep typing, like
+a story that unlocks the next part; `coffee` didn't make sense; `sudo hire agatha` should lead to a
+new tab.
+
+- **The nudge.** Shells like fish suggest the next command in faded text after the cursor. The
+  prompt does the same: on a first visit, `help` fades in after about two seconds with "← try
+  typing here" (the hint is left out on narrow screens; the suggestion alone does it there). Tab or
+  → takes the suggestion; Enter on an empty line runs it, since it's what's on screen. The home
+  intro also says: "Or, if you like terminals, type help after the $ at the top."
+- **The trail.** `help` ends with "New here? Follow the trail". Each of seven commands ends with a
+  line of story and the next command, as a button that types itself into the prompt and runs (so
+  it works on phones without typing), and the faded suggestion moves on with it:
+  `[2/7] Every engineer has a toolbox. Open mine: stack`. The order is whoami → stack → projects →
+  ls writing → uptime → coffee → sudo hire agatha; doing them out of order is fine, the next
+  suggestion is always the first one not done. Progress lasts for the visit, across pages. The end:
+  "That's the whole trail. A few commands are still hidden; rustle is a good place to start."
+- **`projects`** is now a command: the featured and open-source work with live statuses, from
+  the same data as the Projects page.
+- **`coffee`** was a circular joke ("caffeine dependency not satisfied, retry with coffee") with
+  no visible point. Now it brews (a progress bar fills) and serves numbered cups, each with its own
+  line, up to the machine filing a complaint at cup 4.
+- **`sudo hire agatha`** ends with `Open LinkedIn in a new tab to say hello? [Y/n]`. Enter (or y)
+  opens it in a new tab, allowed because it comes straight from the keypress; if the browser blocks
+  it anyway, the link is printed. n prints LinkedIn and GitHub links. Every link to another site in
+  the output now opens in a new tab, so the visitor doesn't lose the site.
+- **A bug found while testing:** a line made of one styled piece (the dim "↑ and ↓..." under
+  `help`) made the printer throw, which stopped everything after it. It was in the first version
+  too, unnoticed. Fixed by accepting a single piece as a line.
+
+![The nudge on a first visit](images/19-nudge.png)
+![A step of the trail](images/19-trail.png)
+
 ## Two older layout bugs, fixed on the way
 
 - **The footer was indented 36px further than everything else.** `.wrap` measures its width in
@@ -68,13 +102,17 @@ page and the footer all start at the same x.
 
 1. **A width in `ch` follows the font size of the element it's on.** Change the font size on the
    container and you change the container.
-2. **Keep the terminal optional.** It's a delight for the curious, never a gate: the links do
+2. **Tests must start clean.** A headless browser left over from a crashed run kept its session,
+   and later runs reused it: a finished trail looked like a missing nudge.
+3. **Keep the terminal optional.** It's a delight for the curious, never a gate: the links do
    everything it does.
 
 ## Questions you could be asked
 
 - **Isn't a fake terminal a gimmick?** It's opt-in and small (one file, a table of commands), and
   each answer is useful: the stack, the articles, a way to get in touch.
+- **How do you get people to use it?** The same way a good shell does: suggest the next command,
+  and make every answer end with a reason to type another.
 - **How do you add a command?** One entry in `COMMANDS` with a description and a function; `help`
   lists it automatically.
 - **Accessibility?** The input has a label, the output is a live region so screen readers read

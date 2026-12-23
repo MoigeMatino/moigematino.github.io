@@ -98,7 +98,10 @@ const crumb = here.startsWith('/blog/')
 					spellcheck="false"
 					enterkeyhint="go"
 					hidden
-				/><span class="term-cursor" aria-hidden="true"></span>
+				/><span class="term-cursor" aria-hidden="true"></span><span
+					class="term-ghost"
+					aria-hidden="true"></span
+				><span class="term-hint" aria-hidden="true">← try typing here</span>
 			</nav>
 			<!--
 				The prompt "types" the move to this page: it starts at the folder you came from, types the
@@ -542,6 +545,39 @@ const crumb = here.startsWith('/blog/')
 	.prompt.is-ready:not(.is-typing) {
 		cursor: text;
 	}
+	/* The suggested next command, faded after the cursor (as the fish shell does), and on a first
+	   visit a hint that the prompt takes typing. Both fade in once the page has settled. */
+	.term-ghost,
+	.term-hint {
+		display: none;
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.prompt.is-ready:not(.is-typing) .term-ghost {
+		display: inline;
+	}
+	.prompt.is-ready.is-new:not(.is-typing) .term-hint {
+		display: inline;
+		margin-left: 1.5ch;
+		font-size: 0.85em;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.term-ghost,
+		.term-hint {
+			animation: ghost-in 0.6s ease 2.2s both;
+		}
+	}
+	@keyframes ghost-in {
+		from {
+			opacity: 0;
+		}
+	}
+	/* No room for the hint on narrow screens: the suggestion alone does the nudging there. */
+	@media (max-width: 40rem) {
+		.prompt.is-ready.is-new:not(.is-typing) .term-hint {
+			display: none;
+		}
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		.prompt.is-ready .term-cursor {
 			animation: blink 1s steps(1) infinite;
@@ -574,6 +610,22 @@ const crumb = here.startsWith('/blog/')
 	}
 	.term-log :global(.term-ok) {
 		color: var(--link);
+	}
+	/* A command in the output you can click instead of typing. */
+	.term-log :global(.term-run) {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--link);
+		font: inherit;
+		font-weight: 700;
+		text-decoration: underline dashed;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+	.term-log :global(.term-run:hover),
+	.term-log :global(.term-run:focus-visible) {
+		text-decoration-style: solid;
 	}
 	.term-log :global(.term-warn) {
 		color: var(--user);
