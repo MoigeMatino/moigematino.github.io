@@ -86,6 +86,8 @@ night. The same print every visit (a fixed seed), scaled to the screen.
   harder the faster it goes.
 - **Click or tap the wallpaper:** a gust ripples outwards, and the nearest leaf snaps off, tumbles
   down the screen and grows back seven seconds later. Now and then a leaf falls on its own.
+- **Minimise or restore the window:** it pushes air as it lands in the dock or springs out, and a
+  gust from the dock rustles the leaves in a wave up the screen.
 - Still for "reduce motion"; it pauses when the tab is hidden and while the window's genie
   animation plays. The pale back layer and the stems are painted once and reused; only the front
   leaves are drawn each frame.
@@ -111,7 +113,13 @@ JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-O
 
 ## Publishing
 
-The site is live at https://moigematino.github.io. Every push to `main` runs
-`.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages (about a
-minute). Articles marked `draft: true` show in `npm run dev` but are left out of the published
-site; remove the line to publish one.
+The site is live at https://moigematino.github.io. Changes go through pull requests:
+
+1. Make the change on a branch, push it, and open a pull request into `main`.
+2. GitHub builds the site for the pull request (the `build` check). It must pass before merging.
+3. Merging publishes it: `.github/workflows/deploy.yml` builds `main` and deploys it to GitHub
+   Pages in about a minute.
+
+`main` is protected, so nothing reaches the live site without a pull request. Articles marked
+`draft: true` show in `npm run dev` but are left out of the published site; remove the line to
+publish one.
