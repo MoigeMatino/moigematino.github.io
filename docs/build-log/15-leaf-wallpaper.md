@@ -105,6 +105,13 @@ simulating one leaf's swing at 60 frames a second:
 | First version (a click's gust, then 16 px/frame, ×1.8) | 38° | 32° | 26° | 21° |
 | Now (14 px/frame, ×2.4, 120px band, ⅔ strength left at the far corner) | 63° (the limit) | 63° | 58° | 51° |
 
+**Restore felt late.** The restore gust started only after the 0.3-second animation, then had to
+travel to the leaves beside the window: about 0.9 seconds from the click to the first rustle. Now
+the restore gust starts with the animation and travels faster (20 px a frame). During the genie the
+leaves keep moving but aren't drawn, so the glass still has less to redraw, and when drawing resumes
+the gust is already on its way: about 0.4 seconds from the click for a leaf 600px from the dock.
+Minimise is unchanged: the air moves when the window lands.
+
 ## Learnings
 
 1. **Pick decorative colours by measuring text over them.** The prettiest palette failed in two
