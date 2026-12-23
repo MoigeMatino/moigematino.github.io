@@ -239,12 +239,12 @@ const crumb = here.startsWith('/blog/')
 	}
 
 	/**
-	 * The window has landed in the dock, or sprung out of it: tell the wallpaper, which sends a gust
-	 * from the dock so the leaves rustle (LeafWallpaper.astro).
+	 * The window lands in the dock (minimise) or springs out of it (restore): tell the wallpaper,
+	 * which sends a gust from the dock so the leaves rustle (LeafWallpaper.astro).
 	 */
-	function whoosh(dock: DOMRect) {
+	function whoosh(dock: DOMRect, restoring: boolean) {
 		if (calm.matches) return;
-		const detail = { x: dock.left + dock.width / 2, y: dock.top + dock.height / 2 };
+		const detail = { x: dock.left + dock.width / 2, y: dock.top + dock.height / 2, restoring };
 		window.dispatchEvent(new CustomEvent('window-whoosh', { detail }));
 	}
 
@@ -270,7 +270,7 @@ const crumb = here.startsWith('/blog/')
 			anim.onfinish = () => {
 				root.classList.add('minimised');
 				root.classList.remove('genie');
-				whoosh(dock);
+				whoosh(dock, false); // the air moves as the window lands
 				anim.cancel();
 				if (running === anim) running = null;
 			};
@@ -289,6 +289,7 @@ const crumb = here.startsWith('/blog/')
 				fill: 'both',
 			});
 			running = anim;
+			whoosh(dock, true); // the air moves as the window springs out, not after
 			root.classList.remove('minimised');
 			const leave = restore.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-50%) scale(0.85)' }], {
 				duration: 180,
@@ -300,7 +301,6 @@ const crumb = here.startsWith('/blog/')
 			};
 			anim.onfinish = () => {
 				root.classList.remove('genie');
-				whoosh(dock);
 				anim.cancel();
 				if (running === anim) running = null;
 			};

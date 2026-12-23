@@ -338,13 +338,11 @@
 		}
 
 		function loop(t: number) {
-			// Hold still while the window minimises or restores (the genie): one less thing to redraw
-			// under the glass during the animation.
-			if (document.documentElement.classList.contains('genie')) last = t;
-			else {
-				step(t);
-				draw();
-			}
+			// While the window minimises or restores (the genie), the leaves keep moving but aren't
+			// redrawn: one less thing for the glass to re-blur during the animation, and a gust that
+			// starts with the restore is already on its way when drawing resumes.
+			step(t);
+			if (!document.documentElement.classList.contains('genie')) draw();
 			frame = requestAnimationFrame(loop);
 		}
 
@@ -390,14 +388,16 @@
 		});
 		// The window landing in the dock, or springing out of it (Header.astro): a gust from the dock.
 		window.addEventListener('window-whoosh', (e) => {
-			const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+			const { x, y, restoring } = (e as CustomEvent<{ x: number; y: number; restoring: boolean }>).detail;
 			if (still.matches) return;
 			// Strong and wide enough that every side rustles, not just the leaves near the dock: it keeps
 			// about two thirds of its strength at the farthest corner. Simulated at 60 frames a second, a
 			// leaf swings to its limit (63°) near the dock and about 50° in the farthest corner; a click's
 			// gust gives about 18°.
 			const far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y));
-			const speed = 14;
+			// A restore's gust starts with the animation and travels faster, so the leaves beside the
+			// window rustle about as it lands; a minimise's starts as the window reaches the dock.
+			const speed = restoring ? 20 : 14;
 			gusts.push({ x, y, r: 0, life: 1, speed, fade: 0.35 / (far / speed), power: 2.4, band: 120 });
 		});
 		window.addEventListener('resize', () => {
