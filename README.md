@@ -119,9 +119,10 @@ are hidden too, `ls -a` shows `.easter-eggs`, and `cat .easter-eggs` shows how m
 with a hint for each one still missing. Finds are kept across visits; the list (and so the total)
 is `EGGS` in `terminal.ts`. `coffee` is a running joke: each cup offers a **☕ refill?**, the
 seventh is a confession (coffee doesn't keep Agatha up), earns a barista badge and unlocks `tea`,
-which alternates hibiscus and yerba mate. The badge is kept across visits. Four eggs are about Agatha herself: `bake` (cakes, or
-cinnamon rolls), `hike` (Kimakia Falls), `roadtrip` and `man agatha`, whose BUGS section changes
-once the coffee secret is out. Finishing it unlocks `rustle`: a gale that snaps the
+which alternates hibiscus and yerba mate. The badge is kept across visits. Three eggs are about Agatha herself: `bake` (cakes, or
+cinnamon rolls), `hike` (Kimakia Falls) and `man agatha`, whose BUGS section changes
+once the coffee secret is out. Seven are for developers: `git blame`, `import this`,
+`make sandwich` (and `sudo make sandwich`), `sl`, `ping agatha` and `fortune` (famous lines from computing, with their sources). Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
 The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
 runs it (never `rustle`: the gale only runs when you mean it). A typo gets a correction, as zsh
