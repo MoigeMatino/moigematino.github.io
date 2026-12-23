@@ -1,13 +1,30 @@
 // The Projects page reads from this list. Add a project by adding an entry; order is display order.
+//
+// Every fact here should be checkable from the linked source: statuses match GitHub or the live
+// service, and numbers come from the project's own README, tests or pull requests.
 
 export type Link = { label: string; href: string };
 
+/** The state a reader can check: a pull request's state on GitHub, or whether a service is up. */
+export type Status =
+	| 'merged'
+	| 'in review'
+	| 'deployed'
+	| 'building'
+	| 'revamp next' // a first version exists; it's the next one to be reworked
+	| 'revamp planned' // a first version exists; a rework is queued
+	| 'planned'
+	| 'archived';
+
 export type Project = {
 	name: string;
+	/** One or two sentences: what it does, and for whom. */
 	summary: string;
+	/** Short labelled facts, shown like terminal output: the problem, the approach, the outcome. */
+	facts?: Array<[label: string, text: string]>;
 	stack: string[];
 	links: Link[];
-	status?: string;
+	status?: Status;
 };
 
 export type Group = { title: string; intro?: string; projects: Project[] };
@@ -21,8 +38,29 @@ export const groups: Group[] = [
 			{
 				name: 'Tariff guide assistant',
 				summary:
-					"Ask about any NCBA Bank Kenya fee and get the exact figure, with the line of the bank's guide it came from, or a plain \"the guide doesn't cover this\". Every amount is checked against its source before you see it, and an automated test set measures how often it's right.",
+					"Ask about any NCBA Bank Kenya fee and get the exact figure, with the line of the bank's guide it came from, or a plain \"the guide doesn't cover this\".",
+				facts: [
+					[
+						'problem',
+						'Bank fee guides are dense tables. People misread them, and a chatbot will give a confident answer with no source. With money, a wrong figure that sounds right is worse than no answer.',
+					],
+					[
+						'approach',
+						'The guide is turned once into a checked transcript (267 rows) and 55 searchable chunks. For each question, the 8 closest chunks go to Claude, which must reply in a fixed shape that cites them.',
+					],
+					[
+						'checks',
+						'Plain code reads the reply before anyone sees it: every citation must be a chunk it was sent, and every amount must appear in a cited chunk. Anything that fails becomes "the guide doesn\'t cover this", never a guess.',
+					],
+					[
+						'measured',
+						'169 tests, with a fake Claude so tests never call the API. On customer-worded questions, vector search puts the right section in the top 3 for 67% against 40% for keyword search. A 30-question answer evaluation is built and runs once the API key is added.',
+					],
+					['shipped', 'One Docker image on Render (about 345 MB of 512), with a rate limit and a daily spending cap.'],
+					['status', 'Deployed. Answering switches on when its API key is added.'],
+				],
 				stack: ['Python', 'FastAPI', 'Claude', 'RAG', 'Docker'],
+				status: 'deployed',
 				links: [
 					{ label: 'Article', href: '/blog/teach-an-ai-to-say-i-dont-know/' },
 					{ label: 'Live demo', href: 'https://tariff-rag.onrender.com' },
@@ -37,32 +75,72 @@ export const groups: Group[] = [
 		projects: [
 			{
 				name: 'supabase-py: a filter that hit the wrong rows',
-				summary:
-					'The Supabase Python client dropped leading spaces from values in in() filters, so a negated filter on an update or delete could hit the rows the caller meant to leave alone. I reproduced it against a live PostgREST, fixed it and added regression tests. The maintainers merged it and labelled it a security fix.',
+				summary: 'The Supabase Python client, used to query Postgres through PostgREST.',
+				facts: [
+					[
+						'problem',
+						'in_() sent a value with a leading space unquoted, and PostgREST trims it, so [" a"] matched "a". In a negated filter on an update or delete, that hits the rows the caller meant to keep.',
+					],
+					[
+						'found',
+						'Reproduced it against a live PostgREST 14.1 with a three-row table, and traced it to in_() using a different quoting function from array filters, one that ignores whitespace.',
+					],
+					[
+						'fix',
+						'Quote values with whitespace at either end, as array filters already did; everything else is escaped exactly as before. Regression tests for in_ and not_.in_ on a delete, sync and async.',
+					],
+					['outcome', 'Merged in December 2026. The maintainers labelled the issue a security bug.'],
+				],
 				stack: ['Python', 'PostgREST'],
-				status: 'Merged',
+				status: 'merged',
 				links: [
-					{ label: 'Pull request', href: 'https://github.com/supabase/supabase-py/pull/2236' },
 					{ label: 'Issue', href: 'https://github.com/supabase/supabase-py/issues/2235' },
+					{ label: 'Pull request', href: 'https://github.com/supabase/supabase-py/pull/2236' },
 				],
 			},
 			{
 				name: 'nats.py: test servers left running',
-				summary:
-					"The NATS Python client's test helper left nats-server processes running, holding their ports, when startup timed out or was cancelled. I fixed it and added tests for timeouts and cancellation, for single servers and clusters.",
+				summary: "The NATS Python client's helpers for starting nats-server in tests.",
+				facts: [
+					[
+						'problem',
+						"When startup timed out or was cancelled, run() and run_cluster() left nats-server processes running after Python exited, holding their ports. run_cluster()'s cleanup caught only Exception, so cancelling it left every node running.",
+					],
+					[
+						'found',
+						"Scripts that left processes behind on every run (3 of 3 for run(), 4 of 4 for a cluster), and the repo's own timeout test leaking one process each time.",
+					],
+					[
+						'fix',
+						'Kill and wait on the process whenever startup fails, including timeouts and cancellation, and shut down any cluster nodes already started. Exception types are unchanged for callers. Three new tests, all failing before the fix.',
+					],
+					['outcome', 'In review.'],
+				],
 				stack: ['Python', 'asyncio'],
-				status: 'In review',
+				status: 'in review',
 				links: [
-					{ label: 'Pull request', href: 'https://github.com/nats-io/nats.py/pull/1163' },
 					{ label: 'Issue', href: 'https://github.com/nats-io/nats.py/issues/1162' },
+					{ label: 'Pull request', href: 'https://github.com/nats-io/nats.py/pull/1163' },
 				],
 			},
 			{
-				name: 'cairo-vm-go: three changes to a virtual machine in Go',
-				summary:
-					"Nethermind's virtual machine for the Cairo language, written in Go. I implemented the BigInt3 type used in the VM's arithmetic, with tests; moved GetConsecutiveValues into the memory package to tighten that package's public surface; and improved method naming and documentation for contributors. All three went through public review and were merged.",
+				name: 'cairo-vm-go: tidying a virtual machine in Go',
+				summary: "Nethermind's virtual machine for the Cairo language, written in Go.",
+				facts: [
+					[
+						'problem',
+						'The elliptic-curve and signature hints each repeated the same code to read a BigInt3 (three field elements in a row) from memory.',
+					],
+					['#354', 'One helper that reads a BigInt3 from memory, replacing the copies: 78 lines added, 185 removed.'],
+					[
+						'#396',
+						'Moved GetConsecutiveValues from the hint package into the memory package, as issue #384 proposed, and updated its callers.',
+					],
+					['#421', 'Updated the documentation for the renamed GetConsecutiveMemoryValues.'],
+					['outcome', 'All three merged, May and June 2024.'],
+				],
 				stack: ['Go'],
-				status: 'Merged',
+				status: 'merged',
 				links: [
 					{ label: 'PR #354', href: 'https://github.com/NethermindEth/cairo-vm-go/pull/354' },
 					{ label: 'PR #396', href: 'https://github.com/NethermindEth/cairo-vm-go/pull/396' },
@@ -73,49 +151,54 @@ export const groups: Group[] = [
 	},
 	{
 		title: 'More projects',
+		intro: 'Earlier work. Each first version is linked, and each is getting a revamp, starting with Peak Performance.',
 		projects: [
 			{
 				name: 'Claude code review agent',
 				summary:
-					'An agent that reads a codebase and writes a structured code review, the way a senior engineer approaches a pull request. Built on the Claude Agent SDK, with clear limits on what it may touch.',
+					'Reviews a codebase the way a senior engineer approaches a pull request, and writes a structured review. Built on the Claude Agent SDK, with clear limits on what it may touch.',
 				stack: ['TypeScript', 'Claude Agent SDK'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/claude-code-review-agent` }],
 			},
 			{
 				name: 'Peak Performance',
 				summary:
-					'Sixty-second daily check-ins that turn into insights tied to your own baseline, for people working under pressure. I was the sole developer: design, backend, front end and deployment.',
+					'For people working under pressure: sixty-second daily check-ins that turn into insights tied to their own baseline. I was the sole developer: design, backend, front end and deployment.',
 				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
-				status: 'Improvements in progress',
+				status: 'revamp next',
 				links: [],
 			},
 			{
 				name: 'PulseCheck',
 				summary:
-					'Uptime and SSL certificate monitoring for websites, with alerts by email, SMS and Slack.',
-				stack: ['Python'],
-				status: 'Under development',
+					'Websites go down and certificates expire without anyone noticing. PulseCheck watches uptime and SSL expiry, and alerts by email, SMS or Slack.',
+				stack: ['FastAPI', 'Celery', 'RabbitMQ', 'Postgres'],
+				status: 'building',
 				links: [{ label: 'Source', href: `${GH}/pulse-check` }],
+			},
+			{
+				name: 'Caching proxy server',
+				summary:
+					'Repeat requests to a slow origin cost time. This command-line proxy forwards requests to the origin and answers repeats from a Redis cache instead.',
+				stack: ['Python', 'Redis', 'HTTP'],
+				status: 'revamp planned',
+				links: [{ label: 'Source', href: `${GH}/caching-proxy-server` }],
 			},
 			{
 				name: 'AfroBites',
 				summary:
 					'An API for discovering, sharing and buying African recipes, where chefs can sell their own, with filters for dietary needs and nutrition.',
 				stack: ['PHP', 'Laravel'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/afro-bites` }],
-			},
-			{
-				name: 'Caching proxy server',
-				summary:
-					'A Python command-line tool that starts a caching HTTP proxy: it forwards requests to the origin server, and answers repeat requests from a Redis cache instead of asking the origin again.',
-				stack: ['Python', 'Redis', 'HTTP'],
-				links: [{ label: 'Source', href: `${GH}/caching-proxy-server` }],
 			},
 			{
 				name: 'Data structures and algorithms in Python',
 				summary:
 					'Problems and worked solutions in Python, adapted from the Structy course, as a study resource for anyone building problem-solving skills.',
 				stack: ['Python'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/data-structures-algorithms-python` }],
 			},
 			{
@@ -123,6 +206,7 @@ export const groups: Group[] = [
 				summary:
 					"Database changes pushed to the browser as they happen, using Postgres's LISTEN/NOTIFY, FastAPI and WebSockets. Built following a TestDriven.io tutorial.",
 				stack: ['FastAPI', 'Postgres', 'WebSockets'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/fastapi-websockets-dashboard` }],
 			},
 		],
@@ -135,7 +219,7 @@ export const groups: Group[] = [
 				summary:
 					'Write an article once and have it go out to this site, dev.to, Hashnode, LinkedIn and X on schedule, with Claude drafting the social posts and nothing published until I approve it.',
 				stack: ['Python', 'GitHub Actions', 'Claude'],
-				status: 'Planned',
+				status: 'planned',
 				links: [],
 			},
 		],
