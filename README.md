@@ -95,6 +95,11 @@ night. The same print every visit (a fixed seed), scaled to the screen.
 The leaf colours are chosen so every kind of text on the glass passes 4.5:1 even over the
 darkest leaf (by day) or the lightest (by night).
 
+**Fairy lights** (`src/components/FairyLights.astro`), from 1 December to 6 January: a dotted wire
+above the window with pixel-glow bulbs that swing like pendulums when the pointer passes over them
+(or a finger taps them), and all together on `rustle`. They hang still for "reduce motion", and the
+animation only runs while a bulb is moving.
+
 **Glass:** 50% see-through in both modes, blurred 10px with extra saturation, with a faint
 diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top left and fades round
 the window. Readers who turn on "reduce transparency", and browsers without backdrop blur, get a

@@ -1,0 +1,181 @@
+---
+// A string of fairy lights above the terminal window (#35). The bulbs hang from a dotted wire and
+// swing like pendulums when the pointer passes over them (or a finger taps them), then settle;
+// "rustle" swings the whole string. Shown in season only: 1 December to 6 January.
+//
+// Drawn on a canvas in small square "pixels", the wire as dots and each bulb with a dotted glow.
+// Decoration only: hidden from screen readers and never in the way of a click. With "reduce
+// motion" the lights hang still. The animation loop only runs while a bulb is moving.
+---
+
+<canvas class="fairy-lights" aria-hidden="true" hidden></canvas>
+
+<script>
+	const canvas = document.querySelector<HTMLCanvasElement>('.fairy-lights');
+	const win = document.querySelector<HTMLElement>('.window');
+	const ctx = canvas?.getContext('2d');
+	const root = document.documentElement;
+	const today = new Date();
+	const inSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+
+	if (canvas && win && ctx && inSeason) {
+		const HEIGHT = 46; // the gap above the window, and a little over its edge
+		const SPAN = 72; // distance between the wire's hooks
+		const CORD = 12; // from the wire to the bulb's centre
+		const P = 2; // the size of one "pixel"
+		const COLOURS = ['214, 72, 64', '232, 170, 48', '72, 160, 96', '70, 130, 210', '222, 104, 160'];
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+		type Bulb = { x: number; y: number; angle: number; spin: number; colour: string; glow: Array<[number, number, number]> };
+		let bulbs: Bulb[] = [];
+		let width = 0;
+		let running = false;
+		let last = 0;
+		let pointer: { x: number; y: number } | null = null;
+
+		root.classList.add('lights');
+		canvas.hidden = false;
+
+		/** The wire's height at x: a scallop between each pair of hooks. */
+		const wireY = (x: number) => 7 + 9 * Math.abs(Math.sin((Math.PI * (x - 6)) / SPAN));
+
+		/** Line the canvas up with the window's top edge, and hang one bulb at each low point. */
+		function layout() {
+			const rect = win!.getBoundingClientRect();
+			width = Math.round(rect.width);
+			const dpr = window.devicePixelRatio || 1;
+			canvas!.style.left = `${rect.left + scrollX}px`;
+			canvas!.style.top = `${rect.top + scrollY - HEIGHT}px`;
+			canvas!.style.width = `${width}px`;
+			canvas!.style.height = `${HEIGHT}px`;
+			canvas!.width = Math.round(width * dpr);
+			canvas!.height = Math.round(HEIGHT * dpr);
+			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+			const old = bulbs;
+			bulbs = [];
+			for (let i = 0, x = 6 + SPAN / 2; x < width - 6; i++, x += SPAN) {
+				// Each bulb's glow: a scatter of dots, denser and brighter near the bulb.
+				const glow: Array<[number, number, number]> = [];
+				for (let k = 0; k < 48; k++) {
+					const r = 7 + Math.random() * 9;
+					const a = Math.random() * Math.PI * 2;
+					glow.push([Math.cos(a) * r, Math.sin(a) * r, 0.65 * (1 - (r - 7) / 10)]);
+				}
+				bulbs.push({ x, y: wireY(x), angle: old[i]?.angle ?? 0, spin: old[i]?.spin ?? 0, colour: COLOURS[(i * 3) % COLOURS.length], glow });
+			}
+			draw();
+		}
+
+		const dot = (x: number, y: number, size = P) => ctx!.fillRect(Math.round(x / P) * P, Math.round(y / P) * P, size, size);
+
+		function draw() {
+			ctx!.clearRect(0, 0, width, HEIGHT);
+			const dark = root.classList.contains('dark');
+			// The wire, as a dotted line.
+			ctx!.fillStyle = dark ? 'rgba(200, 190, 170, 0.45)' : 'rgba(110, 100, 85, 0.55)';
+			for (let x = 2; x < width - 2; x += 4) dot(x, wireY(x));
+			for (const b of bulbs) {
+				const bx = b.x + Math.sin(b.angle) * CORD;
+				const by = b.y + Math.cos(b.angle) * CORD;
+				// The cord.
+				for (let t = 0.3; t < 0.75; t += 0.25) dot(b.x + (bx - b.x) * t, b.y + (by - b.y) * t);
+				// The glow, then the bulb: a small round of pixels with a lighter centre.
+				for (const [gx, gy, a] of b.glow) {
+					ctx!.fillStyle = `rgba(${b.colour}, ${dark ? a : a * 0.7})`;
+					dot(bx + gx, by + gy);
+				}
+				ctx!.fillStyle = `rgb(${b.colour})`;
+				for (let dy = -6; dy <= 6; dy += P) for (let dx = -6; dx <= 6; dx += P) if (dx * dx + dy * dy <= 40) dot(bx + dx, by + dy);
+				ctx!.fillStyle = 'rgba(255, 255, 255, 0.6)';
+				dot(bx - 2, by - 2);
+				dot(bx - 2, by - 4);
+			}
+		}
+
+		/** Pendulums: each bulb swings back towards hanging straight down, and slows. */
+		function step(t: number) {
+			const dt = Math.min(3, (t - last) / 16.7 || 1);
+			last = t;
+			let moving = false;
+			for (const b of bulbs) {
+				b.spin += -0.045 * Math.sin(b.angle) * dt;
+				b.spin *= Math.pow(0.965, dt);
+				b.angle = Math.max(-1.1, Math.min(1.1, b.angle + b.spin * dt));
+				if (Math.abs(b.angle) > 0.003 || Math.abs(b.spin) > 0.003) moving = true;
+				else b.angle = b.spin = 0;
+			}
+			draw();
+			if (moving) requestAnimationFrame(step);
+			else running = false;
+		}
+
+		function swing(b: Bulb, push: number) {
+			if (still.matches) return;
+			b.spin = Math.max(-0.3, Math.min(0.3, b.spin + push));
+			if (!running) {
+				running = true;
+				last = performance.now();
+				requestAnimationFrame(step);
+			}
+		}
+
+		/** The bulb nearest a point on the page, if the point is close enough to touch it. */
+		function near(clientX: number, clientY: number, reach: number) {
+			const rect = canvas!.getBoundingClientRect();
+			const x = clientX - rect.left;
+			const y = clientY - rect.top;
+			let best: Bulb | undefined;
+			let bestDistance = reach;
+			for (const b of bulbs) {
+				const d = Math.hypot(b.x + Math.sin(b.angle) * CORD - x, b.y + Math.cos(b.angle) * CORD - y);
+				if (d < bestDistance) [best, bestDistance] = [b, d];
+			}
+			return best;
+		}
+
+		// Hover: the bulb under the pointer swings the way the pointer was going.
+		window.addEventListener('pointermove', (e) => {
+			if (e.pointerType !== 'mouse') return;
+			const moved = pointer ? e.clientX - pointer.x : 0;
+			pointer = { x: e.clientX, y: e.clientY };
+			const b = near(e.clientX, e.clientY, 16);
+			if (b && moved) swing(b, moved * 0.012);
+		});
+		// Touch: a tap on or near a bulb flicks it.
+		window.addEventListener('pointerdown', (e) => {
+			if (e.pointerType === 'mouse') return;
+			const b = near(e.clientX, e.clientY, 24);
+			if (b) swing(b, (Math.random() < 0.5 ? -1 : 1) * 0.18);
+		});
+		// The terminal's "rustle": a gust from the left swings the string, bulb by bulb.
+		window.addEventListener('leaf-gale', () => {
+			for (const b of bulbs) window.setTimeout(() => swing(b, 0.14 + Math.random() * 0.08), (b.x / width) * 700);
+		});
+		window.addEventListener('resize', layout);
+		// Light and dark, and the window moving (minimised and restored): redraw and line up again.
+		new MutationObserver(() => layout()).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+		layout();
+		// The fonts can shift the window's height but not its top; one more pass once they're in.
+		document.fonts?.ready.then(layout);
+	}
+</script>
+
+<style>
+	.fairy-lights {
+		position: absolute;
+		z-index: 2;
+		pointer-events: none;
+	}
+	/* While the window is minimised, or flying to and from the dock, the lights aren't drawn. */
+	:global(html.minimised) .fairy-lights,
+	:global(html.genie) .fairy-lights {
+		display: none;
+	}
+	/* On a phone the window sits close to the top: make room for the lights above it. */
+	@media (max-width: 48rem) {
+		:global(html.lights .window) {
+			margin-top: 2.75rem;
+		}
+	}
+</style>
