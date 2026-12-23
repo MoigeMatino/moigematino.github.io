@@ -35,6 +35,7 @@ const preview = image ? await getImage({ src: image, format: 'png', width: 1200 
 	try {
 		if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
 		if (localStorage.getItem('reading') === '1') document.documentElement.classList.add('reading');
+		if (localStorage.getItem('autumn') === '1') document.documentElement.classList.add('autumn');
 	} catch {}
 </script>
 
