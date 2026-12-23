@@ -115,7 +115,8 @@ command as a button. That's **the trail**, seven steps (`whoami` → `stack` →
 clicking a filled leaf replays its scene. Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
 The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
-runs it. `sudo hire agatha` ends by asking `Open LinkedIn in a new tab to say hello? [Y/n]`. ↑ and ↓
+runs it (never `rustle`: the gale only runs when you mean it). A typo gets a correction, as zsh
+does: `correct 'stak' to 'stack'? [y/N]`, where no is the default. `sudo hire agatha` ends by asking `Open LinkedIn in a new tab to say hello? [Y/n]`. ↑ and ↓
 go through history, Esc closes. It's optional: every page is reachable by the normal links, and
 without JavaScript none of it shows. Commands live in `src/scripts/terminal.ts`; the story is its
 `TRAIL` list; the gale is in `LeafWallpaper.astro`.
