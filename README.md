@@ -65,32 +65,15 @@ never in the page content.
 Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or
 tab to them. Their colours are at least 3.3:1 against the title bar.
 
-**Colours:** Tokyo Night Day (light) is the default for everyone; the command in the title bar,
-`$ theme --dark` (or `$ theme --light`), switches to Tokyo Night (dark), and the choice is remembered in the browser.
-Without JavaScript the site stays light. Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are
-the text colour, a step brighter or deeper; the `$`, `#` and `##` marks are a quiet grey-violet; the
-green `agatha@makori` is the one signature splash. All text is at least 4.5:1 against the glass,
-measured over every leaf colour of the wallpaper. Code blocks use Shiki's `tokyo-night` theme
-(dark) and `github-light` (light).
-
-**Window controls** (the three dots in the title bar) all do what their colour means on a Mac:
-
-| Dot | Does | Without JavaScript |
-|---|---|---|
-| red, close | goes back to the home page (greyed out on the home page) | works: it's a plain link |
-| yellow, minimise | the window is poured into the "restore window" button (a genie effect, like a Mac); the button or Esc pours it back out | hidden |
-| green, zoom | reading mode: a solid, slightly wider window, remembered between pages | hidden |
-
-Each has a label for screen readers and a tooltip; the symbols (× − +) show when you point at or
-tab to them. Their colours are at least 3.3:1 against the title bar.
-
-**Colours:** Tokyo Night Day (light) is the default for everyone; the command in the title bar,
-`$ theme --dark` (or `$ theme --light`), switches to Tokyo Night (dark), and the choice is remembered in the browser.
-Without JavaScript the site stays light. Roles follow the theme: green for the user in the prompt, blue for the path and headings,
-magenta for `$`, `#` and `##`, cyan for links, orange for statuses. Tokyo Night Day's accents are
-darkened (same hues), and each theme's "comment" grey is used only for decoration, so all text is
-at least 4.5:1 against the glass, measured over every leaf colour. Code blocks use
-Shiki's `tokyo-night` theme (dark) and `github-light` (light).
+**Colours and type:** warm paper and charcoal by day (the default for everyone), charcoal and warm
+off-white by night; the command in the title bar, `$ theme --dark` (or `$ theme --light`),
+switches, and the choice is remembered in the browser. Without JavaScript the site stays light.
+Restraint: neutrals plus two accents taken from the leaves. Green is for links (and the prompt's
+path), orange for the prompt's user and the `$`, `#` and `##` marks; headings are the text colour,
+a step deeper or brighter. Every text colour is at least 4.5:1 against the glass, measured over
+the paper and every leaf colour (marks, which are decoration, at least 3:1). Text is JetBrains
+Mono; page titles are Fraunces, a soft serif (both self-hosted, SIL Open Font License). Code
+blocks use Shiki's `github-light` (light) and `vitesse-dark` (dark) themes.
 
 **Leaf wallpaper** (`src/components/LeafWallpaper.astro`): a botanical print drawn on a canvas.
 Leafy stems grow in from every edge in two layers (pale leaves behind, crisper ones in front) on

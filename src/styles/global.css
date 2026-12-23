@@ -1,15 +1,15 @@
 /*
   A terminal window made of frosted glass, floating over a leaf wallpaper that rustles under the
   pointer.
-  JetBrains Mono everywhere, about 70 characters a line.
+  JetBrains Mono for text, about 70 characters a line; Fraunces (a soft serif) for page titles only.
 
-  Colours: Tokyo Night Day (light, the default) and Tokyo Night (dark, when the reader picks it with
-  the toggle in the title bar; the choice is remembered).
-  Contrast is checked against the glass over every leaf colour of the wallpaper, not just a plain
+  Colours: warm paper and charcoal (light, the default) and charcoal with warm off-white (dark,
+  when the reader picks it with the command in the title bar; the choice is remembered).
+  Contrast is checked against the glass over the paper and every leaf colour, not just a plain
   background. Each theme's "comment" grey is too faint for text, so it is only used for decoration.
-  Restraint: neutrals plus one accent. Blue is for links (and the prompt's path); headings are the
-  text colour, a step brighter or deeper; the Markdown and shell marks are a quiet grey-violet; the
-  prompt's green user is the one signature splash. All text is 4.5:1 or better in the worst spot.
+  Restraint: neutrals plus two accents from the leaves. Green is for links (and the prompt's path);
+  orange is for the prompt's user and the Markdown and shell marks; headings are the text colour, a
+  step deeper or brighter. All text is 4.5:1 or better in the worst spot.
   Readers who ask their device to reduce transparency get a solid panel.
 */
 
@@ -29,80 +29,89 @@
 	font-display: swap;
 }
 
+@font-face {
+	font-family: 'Fraunces';
+	src: url('/fonts/fraunces-latin-wght-normal.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
 :root {
 	color-scheme: light;
-	/* Tokyo Night Day, accents darkened for contrast */
+	/* Day: warm paper, charcoal text, deep green links, burnt orange for the prompt's user. */
 	/* The leaf wallpaper (LeafWallpaper.astro): paper, then sage and eucalyptus with two warm accents.
 	   Leaves stay light enough that text on the glass passes contrast even over the darkest one. */
-	--wallpaper-base: #eceee5;
+	--wallpaper-base: #f2efe7;
 	--leaf-tones: 156, 188, 171 | 169, 196, 166 | 185, 205, 184 | 158, 190, 176 | 226, 180, 128 | 222, 168, 148;
 	--leaf-stem: 128, 160, 140;
 	--leaf-light: 255, 255, 255;
 	--leaf-vein: 255, 255, 255;
 	--leaf-back: 0.4;
-	--glass: rgba(244, 245, 249, 0.5);
-	--glass-solid: #f4f5f9;
-	--glass-bar: rgba(225, 226, 231, 0.55);
+	--glass: rgba(250, 248, 243, 0.5);
+	--glass-solid: #faf8f3;
+	--glass-bar: rgba(236, 232, 222, 0.55);
 	--glass-border: rgba(255, 255, 255, 0.7);
 	--glass-edge: rgba(255, 255, 255, 0.95); /* the lit rim along the top-left edge */
 	--glass-edge-far: rgba(255, 255, 255, 0.35);
 	--glass-sheen: rgba(255, 255, 255, 0.35);
-	--glass-shadow: 0 24px 70px rgba(52, 59, 88, 0.22);
-	--text: #343b58;
-	--muted: #4f5779; /* readable secondary text */
-	--comment: #848cb5; /* decoration only */
-	--rule: #c4c8da;
-	--link: #2959aa; /* the one accent: blue, for links and the path */
-	--user: #3f5a26; /* green: the prompt's user only, the signature splash */
-	--heading: #232842; /* headings: the text colour, a step deeper */
-	--mark: #6f76a0; /* quiet grey-violet for $ # ## and dashes: decoration, 3:1 or better */
-	--status: #4f5779; /* statuses read as secondary text */
-	--code-bg: rgba(225, 226, 231, 0.75);
-	--selection: #c4cbe6;
+	--glass-shadow: 0 24px 70px rgba(60, 55, 45, 0.2);
+	--text: #2e2d29;
+	--muted: #57544c; /* readable secondary text */
+	--comment: #a29d90; /* decoration only */
+	--rule: #d6d1c4;
+	--link: #245a2c; /* the main accent: green, for links and the path */
+	--user: #86400f; /* the second accent, orange: the prompt's user, the signature splash */
+	--heading: #1c1b18; /* headings: the text colour, a step deeper */
+	--mark: #a3622b; /* soft orange for $ # ## and dashes: decoration, 3:1 or better */
+	--status: #57544c; /* statuses read as secondary text */
+	--code-bg: rgba(236, 232, 222, 0.75);
+	--selection: #d9e6c3;
 	--dot-red: #c8364f; /* window controls: 3.3:1 or better on the title bar */
 	--dot-yellow: #a8740c;
 	--dot-green: #4b7d2a;
-	--dot-off: #c4c8da;
+	--dot-off: #cfcabd;
 	--dot-ink: #ffffff;
 	--grain-opacity: 0.07;
 	--measure: 74ch;
+	--serif: 'Fraunces', Georgia, 'Times New Roman', serif; /* page titles only */
 	--font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 :root.dark {
 	color-scheme: dark;
-	/* Tokyo Night */
+	/* Night: charcoal, warm off-white text, muted lime links, soft orange for the prompt's user. */
 	/* A forest at night: deep greens, two muted warm accents, dark enough for the light text. */
-	--wallpaper-base: #161a20;
+	--wallpaper-base: #141513;
 	--leaf-tones: 44, 74, 68 | 54, 89, 79 | 36, 64, 61 | 62, 100, 88 | 112, 84, 50 | 102, 70, 70;
 	--leaf-stem: 52, 82, 72;
 	--leaf-light: 140, 185, 165;
 	--leaf-vein: 150, 200, 175;
 	--leaf-back: 0.45;
-	--glass: rgba(22, 22, 30, 0.5);
-	--glass-solid: #1a1b26;
-	--glass-bar: rgba(22, 22, 30, 0.55);
-	--glass-border: rgba(169, 177, 214, 0.14);
-	--glass-edge: rgba(192, 202, 245, 0.5);
-	--glass-edge-far: rgba(192, 202, 245, 0.08);
-	--glass-sheen: rgba(192, 202, 245, 0.06);
+	--glass: rgba(22, 22, 20, 0.5);
+	--glass-solid: #1a1a18;
+	--glass-bar: rgba(22, 22, 20, 0.55);
+	--glass-border: rgba(236, 232, 222, 0.12);
+	--glass-edge: rgba(240, 236, 226, 0.45);
+	--glass-edge-far: rgba(240, 236, 226, 0.08);
+	--glass-sheen: rgba(240, 236, 226, 0.05);
 	--glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-	--text: #c0caf5;
-	--muted: #a9b1d6;
-	--comment: #565f89;
-	--rule: #3b4261;
-	--link: #7dcfff;
-	--user: #9ece6a;
-	--heading: #dfe5fb;
-	--mark: #828bb8;
-	--status: #a9b1d6;
-	--code-bg: rgba(22, 22, 30, 0.7);
-	--selection: #33467c;
+	--text: #e6e1d6;
+	--muted: #b3ad9f;
+	--comment: #6c685e;
+	--rule: #3a3832;
+	--link: #b6d77a;
+	--user: #e3a066;
+	--heading: #f5f1e8;
+	--mark: #c98a52;
+	--status: #b3ad9f;
+	--code-bg: rgba(22, 22, 20, 0.7);
+	--selection: #3d4a2a;
 	--dot-red: #f7768e;
 	--dot-yellow: #e0af68;
 	--dot-green: #9ece6a;
-	--dot-off: #3b4261;
-	--dot-ink: #1a1b26;
+	--dot-off: #3a3832;
+	--dot-ink: #1a1a18;
 	--grain-opacity: 0.09;
 }
 
@@ -314,9 +323,19 @@ h4 {
 	margin: 2.4rem 0 0.8rem;
 }
 
+/* Page titles are the one place the serif appears: a printed title over terminal text. */
 h1 {
-	font-size: 1.55rem;
+	font-family: var(--serif);
+	font-size: 2.1rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
 	margin-top: 0;
+}
+
+h1 .label {
+	font-family: var(--font);
+	letter-spacing: 0;
 }
 
 h2 {
