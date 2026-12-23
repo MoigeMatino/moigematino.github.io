@@ -96,11 +96,12 @@ The leaf colours are chosen so every kind of text on the glass passes 4.5:1 even
 darkest leaf (by day) or the lightest (by night).
 
 **Fairy lights** (`src/components/FairyLights.astro`), from 1 December to 6 January: a dotted wire
-hung inside the window under the folders, with pixel-glow bulbs that swing like pendulums when the pointer passes over them
-(or a finger taps them), and all together on `rustle`. They hang still for "reduce motion", and the
-animation only runs while a bulb is moving.
+hung inside the window under the folders, with pixel-glow bulbs that swing like pendulums when the
+pointer passes over them (or a finger taps them), and all together on `rustle`. They hang still for
+"reduce motion", and the animation only runs while a bulb is moving.
 
-**Glass:** 50% see-through in both modes, blurred 10px with extra saturation, with a faint
+**Glass:** a 20% tint blurred 4px by day (the text colours are tuned so they pass over any leaf),
+a 50% tint blurred 10px by night, both with extra saturation, with a faint
 diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top left and fades round
 the window. Readers who turn on "reduce transparency", and browsers without backdrop blur, get a
 solid panel.

@@ -48,27 +48,32 @@
 	--leaf-light: 255, 255, 255;
 	--leaf-vein: 255, 255, 255;
 	--leaf-back: 0.4;
-	--glass: rgba(250, 248, 243, 0.5);
+	/* See-through (#37): a 20% tint. The text colours below are darkened just enough that each stays
+	   at 4.5:1 (marks and window controls 3:1) over the darkest leaf with no blur at all, on the
+	   page and on the title bar (build log 29). */
+	--glass: rgba(250, 248, 243, 0.2);
+	--glass-blur: blur(4px) saturate(160%);
+	--glass-frost: rgba(255, 255, 255, 0.04); /* the glow inside the edges */
 	--glass-solid: #faf8f3;
-	--glass-bar: rgba(236, 232, 222, 0.55);
+	--glass-bar: rgba(236, 232, 222, 0.35);
 	--glass-border: rgba(255, 255, 255, 0.7);
 	--glass-edge: rgba(255, 255, 255, 0.95); /* the lit rim along the top-left edge */
 	--glass-edge-far: rgba(255, 255, 255, 0.35);
 	--glass-sheen: rgba(255, 255, 255, 0.35);
 	--glass-shadow: 0 24px 70px rgba(60, 55, 45, 0.2);
 	--text: #2e2d29;
-	--muted: #57544c; /* readable secondary text */
+	--muted: #524f47; /* readable secondary text */
 	--comment: #a29d90; /* decoration only */
 	--rule: #d6d1c4;
-	--link: #245a2c; /* the main accent: green, for links and the path */
-	--user: #86400f; /* the second accent, orange: the prompt's user, the signature splash */
+	--link: #24592c; /* the main accent: green, for links and the path */
+	--user: #7e3c0e; /* the second accent, orange: the prompt's user, the signature splash */
 	--heading: #1c1b18; /* headings: the text colour, a step deeper */
-	--mark: #a3622b; /* soft orange for $ # ## and dashes: decoration, 3:1 or better */
-	--status: #57544c; /* statuses read as secondary text */
+	--mark: #965a28; /* soft orange for $ # ## and dashes: decoration, 3:1 or better */
+	--status: #524f47; /* statuses read as secondary text */
 	--code-bg: rgba(236, 232, 222, 0.75);
 	--selection: #d9e6c3;
 	--dot-red: #c8364f; /* window controls: 3.3:1 or better on the title bar */
-	--dot-yellow: #a8740c;
+	--dot-yellow: #996a0b;
 	--dot-green: #4b7d2a;
 	--dot-off: #cfcabd;
 	--dot-ink: #ffffff;
@@ -89,6 +94,8 @@
 	--leaf-vein: 150, 200, 175;
 	--leaf-back: 0.45;
 	--glass: rgba(22, 22, 20, 0.5);
+	--glass-blur: blur(10px) saturate(160%);
+	--glass-frost: rgba(255, 255, 255, 0.04);
 	--glass-solid: #1a1a18;
 	--glass-bar: rgba(22, 22, 20, 0.55);
 	--glass-border: rgba(236, 232, 222, 0.12);
@@ -165,14 +172,14 @@ body::after {
 	background:
 		linear-gradient(135deg, var(--glass-sheen), transparent 32%),
 		var(--glass);
-	-webkit-backdrop-filter: blur(10px) saturate(160%);
-	backdrop-filter: blur(10px) saturate(160%);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
 	border: 1px solid var(--glass-border);
 	border-radius: 14px;
 	box-shadow:
 		var(--glass-shadow),
 		inset 0 1px 0 var(--glass-edge),
-		inset 0 0 24px rgba(255, 255, 255, 0.04);
+		inset 0 0 28px var(--glass-frost);
 	overflow: hidden;
 }
 
@@ -285,8 +292,8 @@ html.minimised .window {
 	font-size: 0.92rem;
 	color: var(--text);
 	background: var(--glass);
-	-webkit-backdrop-filter: blur(10px) saturate(160%);
-	backdrop-filter: blur(10px) saturate(160%);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
 	border: 1px solid var(--glass-border);
 	border-radius: 999px;
 	box-shadow: var(--glass-shadow);
