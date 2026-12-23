@@ -23,7 +23,7 @@ type Piece =
 	| string
 	| { text: string; href: string }
 	| { text: string; tone: 'ok' | 'warn' | 'dim' }
-	| { run: string; reward?: boolean };
+	| { run: string; reward?: boolean; label?: string };
 type Line = Piece | Piece[]; // one piece (often a string), or several on one line
 
 type Toolkit = {
@@ -53,7 +53,8 @@ const posts: Array<{ title: string; href: string }> = JSON.parse(drawer?.dataset
 const link = (text: string, href: string): Piece => ({ text, href });
 const dim = (text: string): Piece => ({ text, tone: 'dim' });
 const ok = (text: string): Piece => ({ text, tone: 'ok' });
-const runs = (command: string, reward = false): Piece => ({ run: command, reward });
+/** A command as a button. The label is what's shown, when it isn't the command itself. */
+const runs = (command: string, reward = false, label?: string): Piece => ({ run: command, reward, label });
 
 const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = () => matchMedia('(pointer: coarse)').matches;
@@ -180,7 +181,11 @@ const COMMANDS: Record<string, Command> = {
 		about: 'what you can type here',
 		run: ({ print }) => {
 			const width = Math.max(...Object.keys(COMMANDS).map((name) => USAGE[name]?.length ?? name.length));
-			print(...Object.entries(COMMANDS).map(([name, c]): Line => [(USAGE[name] ?? name).padEnd(width + 3), dim(c.about)]));
+			print(
+				...Object.entries(COMMANDS).map(([name, c]): Line => [(USAGE[name] ?? name).padEnd(width + 3), dim(c.about)]),
+				'',
+				dim('A few commands are hidden. So are some files.'),
+			);
 		},
 	},
 	whoami: {
@@ -224,6 +229,18 @@ const COMMANDS: Record<string, Command> = {
 		about: 'list folders, or the articles in writing/',
 		run: (t) => {
 			const { args, print } = t;
+			// "ls -a" (or -la, -al): the folders, plus the hidden file that holds the easter-egg hunt.
+			if (/^-[al]*a[al]*$/.test(args[0] ?? '')) {
+				return void print([
+					link('writing/', PLACES.writing),
+					'  ',
+					link('projects/', PLACES.projects),
+					'  ',
+					link('about/', PLACES.about),
+					'  ',
+					runs('cat .easter-eggs', false, '.easter-eggs'),
+				]);
+			}
 			const where = (args[0] ?? '').replace(/^~\//, '').replace(/\/+$/, '');
 			if (where === 'writing') {
 				if (!posts.length) return void print(dim('(empty)'));
@@ -378,6 +395,73 @@ const HIDDEN: Record<string, Command> = {
 };
 HIDDEN.hi = HIDDEN.hello;
 
+// ---- The easter-egg hunt -----------------------------------------------------------------------
+//
+// "ls -a" shows a hidden file, ".easter-eggs"; "cat .easter-eggs" shows how many have been found.
+// Finds are kept across visits (localStorage), unlike the trail, and a trail restart keeps them.
+// Add an egg here when adding a hidden command; the total follows from this list.
+
+/** Each egg: the command that finds it, and a hint shown until it's found. */
+const EGGS: Array<[command: string, hint: string]> = [
+	['rustle', 'what wind does to leaves'],
+	['vim', 'an editor nobody can leave'],
+	['sudo rm -rf /', 'the most dangerous command there is'],
+	['sudo', 'ask for admin rights, for anything'],
+	['hire agatha', 'hiring, without the magic word'],
+	['pwd', 'where am I?'],
+	['hello', 'just say it'],
+];
+
+/** Which egg a command finds, if any. */
+function eggFor(name: string): string | undefined {
+	const egg = name === 'hi' ? 'hello' : name;
+	return EGGS.some(([c]) => c === egg) ? egg : undefined;
+}
+
+function eggsFound(): string[] {
+	try {
+		const found = JSON.parse(localStorage.getItem('eggsFound') ?? '[]');
+		return Array.isArray(found) ? found : [];
+	} catch {
+		return [];
+	}
+}
+
+/** Mark an egg found; the first time, say so. */
+function discover(egg: string | undefined) {
+	if (!egg) return;
+	const found = eggsFound();
+	if (found.includes(egg)) return;
+	found.push(egg);
+	try {
+		localStorage.setItem('eggsFound', JSON.stringify(found));
+	} catch {
+		// Storage blocked: the find still counts for this page.
+	}
+	const all = found.length >= EGGS.length;
+	print('', [
+		{ text: '🥚 Easter egg found ', tone: 'warn' },
+		dim(`(${found.length}/${EGGS.length})`),
+		...(all ? [" That's all of them, for now. You've seen everything."] : [' Keep looking: ', runs('cat .easter-eggs', false, '.easter-eggs')]),
+	]);
+}
+
+HIDDEN.cat = {
+	about: '',
+	run: ({ args, print }) => {
+		const file = args.join(' ');
+		if (file !== '.easter-eggs') {
+			return void print(file ? `cat: ${file}: no such file or directory` : 'cat: which file? Try: ls -a');
+		}
+		const found = eggsFound();
+		print(dim(`# easter eggs: ${found.length} of ${EGGS.length} found`));
+		for (const [command, hint] of EGGS) {
+			print(found.includes(command) ? [ok('  ✓ '), command] : [dim('  ??? '), dim(`(${hint})`)]);
+		}
+		if (!found.length) print('', 'None yet. Hidden commands are worth guessing.');
+	},
+};
+
 /** Which trail step a command counts as. */
 function chapter(name: string, args: string[]): string {
 	const folder = args[0]?.replace(/^~\//, '').replace(/\/+$/, '');
@@ -389,7 +473,7 @@ function chapter(name: string, args: string[]): string {
 }
 
 /** Commands that take something after their name ("cd projects"). Others must be typed exactly. */
-const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail']);
+const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat']);
 
 /**
  * The command a line means: an exact match, or a command that takes arguments followed by them.
@@ -463,7 +547,7 @@ function render(line: Line, into: HTMLElement) {
 			const button = document.createElement('button');
 			button.type = 'button';
 			button.className = piece.reward ? 'term-run reward' : 'term-run';
-			button.textContent = piece.run;
+			button.textContent = piece.label ?? piece.run;
 			button.setAttribute('aria-label', `Run ${piece.run}`);
 			button.addEventListener('click', () => typeAndRun(piece.run));
 			into.append(button);
@@ -669,7 +753,10 @@ async function run(raw: string, { focusAfter = true } = {}) {
 			return run(answer);
 		}
 		// "sudo <anything else>": the sudoers joke.
-		if (/^sudo /i.test(line)) return void print(['agatha is not in the sudoers file. Try: ', runs('sudo hire agatha')]);
+		if (/^sudo /i.test(line)) {
+			print(['agatha is not in the sudoers file. Try: ', runs('sudo hire agatha')]);
+			return discover('sudo');
+		}
 		// A real command with extra words after it ("whoami please"): run it, as a shell would.
 		const word = line.split(' ')[0];
 		found = find(word);
@@ -696,6 +783,8 @@ async function run(raw: string, { focusAfter = true } = {}) {
 	} finally {
 		busy = false;
 	}
+
+	discover(eggFor(found.name));
 
 	// The story: after help or a step, say what comes next.
 	const name = chapter(found.name, found.args);
