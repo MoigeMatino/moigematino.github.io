@@ -48,13 +48,13 @@
 	--leaf-light: 255, 255, 255;
 	--leaf-vein: 255, 255, 255;
 	--leaf-back: 0.4;
-	/* Frostier than dark (#37): on pale paper the leaves are bright, so they need more blur, less
-	   colour and a whiter pane to read as frosted rather than clear. */
-	--glass: rgba(250, 248, 243, 0.6);
-	--glass-blur: blur(18px) saturate(120%);
-	--glass-frost: rgba(255, 255, 255, 0.35); /* the glow inside the edges */
+	/* More see-through than before (#37): 40% tint, the least that keeps every text colour at
+	   4.5:1 (marks 3:1) even over the darkest leaf with no blur at all (build log 29). */
+	--glass: rgba(250, 248, 243, 0.4);
+	--glass-blur: blur(8px) saturate(160%);
+	--glass-frost: rgba(255, 255, 255, 0.04); /* the glow inside the edges */
 	--glass-solid: #faf8f3;
-	--glass-bar: rgba(236, 232, 222, 0.55);
+	--glass-bar: rgba(236, 232, 222, 0.5);
 	--glass-border: rgba(255, 255, 255, 0.7);
 	--glass-edge: rgba(255, 255, 255, 0.95); /* the lit rim along the top-left edge */
 	--glass-edge-far: rgba(255, 255, 255, 0.35);
