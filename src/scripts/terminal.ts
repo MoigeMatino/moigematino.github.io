@@ -95,6 +95,17 @@ function next(): string | undefined {
 	return TRAIL.find(([c]) => !done.includes(c))?.[0];
 }
 
+/**
+ * Start the trail again: the leaves regrow, one by one. Only the trail's progress resets; whatever
+ * was earned along the way (cups of coffee, easter eggs) stays.
+ */
+function restart() {
+	done = [];
+	store('termTrail', done);
+	drawProgress(undefined, true);
+	fit();
+}
+
 function complete(chapter: string) {
 	if (!TRAIL.some(([c]) => c === chapter) || done.includes(chapter)) return false;
 	done = [...done, chapter];
@@ -103,7 +114,7 @@ function complete(chapter: string) {
 }
 
 /** The seven leaves at the top of the drawer. */
-function drawProgress(fresh?: string) {
+function drawProgress(fresh?: string, regrow = false) {
 	if (!progress || !count) return;
 	const upcoming = next();
 	progress.replaceChildren(
@@ -115,6 +126,10 @@ function drawProgress(fresh?: string) {
 			if (isDone) leaf.classList.add('done');
 			if (command === upcoming) leaf.classList.add('current');
 			if (command === fresh) leaf.classList.add('fresh');
+			if (regrow) {
+				leaf.classList.add('regrow');
+				leaf.style.animationDelay = `${i * 70}ms`;
+			}
 			leaf.setAttribute('aria-label', `Step ${i + 1}: ${command}${isDone ? ', done. Play it again' : command === upcoming ? ', next' : ''}`);
 			leaf.title = isDone || command === upcoming ? command : `step ${i + 1}`;
 			if (isDone || command === upcoming) leaf.addEventListener('click', () => typeAndRun(command));
@@ -301,6 +316,27 @@ const COMMANDS: Record<string, Command> = {
 			print(`theme: ${want}`);
 		},
 	},
+	trail: {
+		about: 'where you are on the trail; trail --restart starts again',
+		run: async ({ args, print }) => {
+			if (/^-*restart$/i.test(args[0] ?? '')) {
+				restart();
+				print('Trail reset. The leaves are growing back.');
+				await tell(`Fresh start. ${TRAIL[0][1]}`, [runs(TRAIL[0][0])]);
+				return;
+			}
+			const upcoming = next();
+			print(
+				...TRAIL.map(([command]): Line =>
+					done.includes(command) ? [ok('✓ '), command] : command === upcoming ? [dim('→ '), command, dim('  (next)')] : dim(`· ${command}`),
+				),
+			);
+			await tell(
+				upcoming ? `${done.length} of ${TRAIL.length} done. Carry on:` : "All seven done. Walk it again?",
+				upcoming ? [runs(upcoming), dim(' · or start over: '), runs('trail --restart')] : [runs('trail --restart')],
+			);
+		},
+	},
 	clear: { about: 'a clean screen', run: () => undefined },
 	exit: {
 		about: 'close the terminal',
@@ -313,7 +349,12 @@ const COMMANDS: Record<string, Command> = {
 };
 
 /** How a command is written in "help", when it takes something. */
-const USAGE: Record<string, string> = { cd: 'cd <folder>', ls: 'ls [writing]', theme: 'theme --dark' };
+const USAGE: Record<string, string> = {
+	cd: 'cd <folder>',
+	ls: 'ls [writing]',
+	theme: 'theme --dark',
+	trail: 'trail [--restart]',
+};
 
 // Not in "help": for the curious. "rustle" is the trail's reward, but works any time.
 const HIDDEN: Record<string, Command> = {
@@ -348,7 +389,7 @@ function chapter(name: string, args: string[]): string {
 }
 
 /** Commands that take something after their name ("cd projects"). Others must be typed exactly. */
-const TAKES_ARGS = new Set(['cd', 'ls', 'theme']);
+const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail']);
 
 /**
  * The command a line means: an exact match, or a command that takes arguments followed by them.
@@ -498,10 +539,25 @@ function show(focus = true) {
 	drawProgress();
 	fit();
 	if (opening && !screen?.childElementCount) {
-		void tell(
-			started ? 'Welcome back. Pick up where you left off:' : "This is a real terminal (well, a small one). Type a command, or click one.",
-			[runs(suggestion() || 'help')],
-		);
+		const upcoming = next();
+		if (!started || !done.length) {
+			void tell(
+				started ? 'Welcome back. Pick up where you left off:' : 'This is a real terminal (well, a small one). Type a command, or click one.',
+				[runs(suggestion() || 'help')],
+			);
+		} else if (upcoming) {
+			void tell(`Welcome back. You're ${done.length}/${TRAIL.length} along. Pick up where you left off:`, [
+				runs(upcoming),
+				dim(' · or start over: '),
+				runs('trail --restart'),
+			]);
+		} else {
+			void tell("Welcome back. You've walked the whole trail. The gale is yours:", [
+				runs('rustle', true),
+				dim(' · or walk it again: '),
+				runs('trail --restart'),
+			]);
+		}
 	}
 	if (focus) field.focus();
 	begin();
@@ -659,7 +715,11 @@ async function run(raw: string, { focusAfter = true } = {}) {
 	} else if (fresh && upcoming) {
 		telling = tell(TRAIL.find(([c]) => c === upcoming)![1], [runs(upcoming)]);
 	} else if (fresh) {
-		telling = tell("That's the whole trail. You've earned something. Brace yourself, then:", [runs('rustle', true)]);
+		telling = tell("That's the whole trail. You've earned something. Brace yourself, then:", [
+			runs('rustle', true),
+			dim(' · or walk it again: '),
+			runs('trail --restart'),
+		]);
 	} else if (TRAIL.some(([c]) => c === name) && upcoming) {
 		telling = tell('A rerun. Back to the trail:', [runs(upcoming)]);
 	} else if (name === 'rustle' && !quiet()) {

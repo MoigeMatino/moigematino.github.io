@@ -112,7 +112,9 @@ suggests `help` in faded text, with "← try typing here". Each command is one s
 clears, the answer arrives line by line, and a line of story types itself out, ending with the next
 command as a button. That's **the trail**, seven steps (`whoami` → `stack` → `projects` →
 `ls writing` → `uptime` → `coffee` → `sudo hire agatha`), shown as seven leaves that fill in;
-clicking a filled leaf replays its scene. Finishing it unlocks `rustle`: a gale that snaps the
+clicking a filled leaf replays its scene. `trail` shows where you are; coming back, or at the end,
+you can carry on or start over (`trail --restart`), which regrows the leaves and keeps whatever you
+earned along the way. Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
 The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
 runs it (never `rustle`: the gale only runs when you mean it). A typo gets a correction, as zsh
