@@ -545,17 +545,21 @@ const HIDDEN: Record<string, Command> = {
 			const asked = args.join(' ').toLowerCase();
 			const rolls = asked ? /roll|cinnamon/.test(asked) : Math.random() < 0.25;
 			if (asked && !rolls && !/cake/.test(asked)) {
-				return void print(["I bake cakes, and I'm learning cinnamon rolls. Try: ", runs('bake cake'), ' or ', runs('bake cinnamon rolls')]);
+				return void print(['I bake cakes (a mean carrot cake) and cinnamon rolls. Try: ', runs('bake cake'), ' or ', runs('bake cinnamon rolls')]);
 			}
 			const bar = print('🔥 preheating [          ]');
 			for (let filled = 1; filled <= 10; filled++) {
 				await pause(70);
 				if (bar) bar.textContent = `🔥 preheating [${'#'.repeat(filled)}${' '.repeat(10 - filled)}]`;
 			}
+			// Cakes are often the carrot cake, her signature; always when asked for by name.
+			const carrot = /carrot/.test(asked) || (!rolls && Math.random() < 0.5);
 			print(
 				rolls
-					? '🌀 Cinnamon rolls. Still perfecting these; the swirl gets better every batch.'
-					: "🎂 Cake's out. Tip: if it sinks, someone opened the oven too early. Same with deploys.",
+					? '🌀 Cinnamon rolls. I know how; they just need more of my attention. These ones got it.'
+					: carrot
+						? "🥕 Carrot cake's out. The mean one."
+						: "🎂 Cake's out. Tip: if it sinks, someone opened the oven too early. Same with deploys.",
 			);
 		},
 	},

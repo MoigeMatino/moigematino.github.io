@@ -35,6 +35,10 @@ coffee joke. Nothing else (distances, heights, recipes) is added.
 
 ## Later
 
+The `bake` lines were corrected in #11: Agatha knows how to make cinnamon rolls (they need more of her
+attention, not practice), and her signature is a carrot cake.
+
+
 `roadtrip` was removed in #33: Agatha decided the command doesn't belong.
 
 ## Waiting on Agatha
