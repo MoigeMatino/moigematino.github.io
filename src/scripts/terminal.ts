@@ -221,21 +221,32 @@ const ZEN = [
 	"Namespaces are one honking great idea -- let's do more of those!",
 ];
 
-/** "fortune": engineering one-liners. Drafts until Agatha approves the list. */
-const FORTUNES = [
-	'There are two hard problems in computer science: cache invalidation, naming things, and off-by-one errors.',
-	'It works on my machine. Then we ship the machine.',
-	'The best code is the code you never had to write.',
-	'Read the error message. Then read it again. It usually told you.',
-	'Every log line you skipped is the one you will need at 2 a.m.',
-	"An AI that says \"I don't know\" is worth more than one that guesses well.",
-	'Measure twice, deploy once.',
-	'A test you never saw fail is a test you can’t trust.',
+/** "fortune": famous lines from computing, each with who said it and where. */
+const FORTUNES: Array<[quote: string, source: string]> = [
+	['Talk is cheap. Show me the code.', 'Linus Torvalds, Linux kernel mailing list, 2000'],
+	['Given enough eyeballs, all bugs are shallow.', 'Eric S. Raymond, naming "Linus\'s Law", 1997'],
+	['Real artists ship.', 'Steve Jobs, to the Macintosh team, 1983'],
+	['Design is not just what it looks like and feels like. Design is how it works.', 'Steve Jobs, 2003'],
+	['Stay hungry. Stay foolish.', 'Steve Jobs, Stanford commencement, 2005, quoting the Whole Earth Catalog'],
+	['Premature optimization is the root of all evil.', 'Donald Knuth, 1974'],
+	['Beware of bugs in the above code; I have only proved it correct, not tried it.', 'Donald Knuth, 1977'],
+	['Program testing can be used to show the presence of bugs, but never to show their absence.', 'Edsger W. Dijkstra, 1970'],
+	[
+		'Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.',
+		'Brian Kernighan, The Elements of Programming Style, 1974',
+	],
+	['Any fool can write code that a computer can understand. Good programmers write code that humans can understand.', 'Martin Fowler, Refactoring, 1999'],
+	["It's easier to ask forgiveness than it is to get permission.", 'Grace Hopper'],
+	['The best way to predict the future is to invent it.', 'Alan Kay, 1971'],
+	[
+		'The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.',
+		'Ada Lovelace, 1843',
+	],
 ];
 
 /** A random line from a list, never the same one twice in a row. */
-const lastPicked = new Map<string[], number>();
-function pick(list: string[]): string {
+const lastPicked = new Map<unknown[], number>();
+function pick<T>(list: T[]): T {
 	let i = Math.floor(Math.random() * list.length);
 	if (list.length > 1 && i === lastPicked.get(list)) i = (i + 1) % list.length;
 	lastPicked.set(list, i);
@@ -518,26 +529,6 @@ const HIDDEN: Record<string, Command> = {
 			print('', 'Kimakia Falls, Gatanga. A two-tiered cascade, and worth every step.');
 		},
 	},
-	roadtrip: {
-		about: '',
-		run: async ({ print, pause }) => {
-			const trip = stored<number>('termTrips', 0) + 1;
-			store('termTrips', trip);
-			const road = print('');
-			if (road && !quiet()) {
-				for (let i = 0; i <= 28; i += 2) {
-					road.textContent = `${' '.repeat(28 - i)}🚗💨`;
-					await pause(45);
-				}
-			} else if (road) road.textContent = '🚗💨';
-			const said: Record<number, string> = {
-				1: 'Are we there yet?',
-				2: 'Are we there YET?',
-				3: 'ARE. WE. THERE. YET?',
-			};
-			print(said[trip] ?? "We're here. (We were never going anywhere. It's a website.)");
-		},
-	},
 	man: {
 		about: '',
 		run: ({ args, print }) => {
@@ -627,7 +618,10 @@ const HIDDEN: Record<string, Command> = {
 	},
 	fortune: {
 		about: '',
-		run: ({ print }) => void print(pick(FORTUNES)),
+		run: ({ print }) => {
+			const [quote, source] = pick(FORTUNES);
+			print(quote, dim(`  — ${source}`));
+		},
 	},
 	// The real fuel, unlocked by the coffee confession.
 	tea: {
@@ -668,7 +662,6 @@ const EGGS: Array<[command: string, hint: string]> = [
 	['tea', 'the real fuel'],
 	['bake', 'something warm from the oven'],
 	['hike', 'a walk to the water'],
-	['roadtrip', 'a long drive, and a question'],
 	['man agatha', 'read the manual'],
 	['git blame', 'who broke it?'],
 	['import this', 'a poem hidden in a language'],

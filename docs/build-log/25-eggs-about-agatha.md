@@ -33,6 +33,10 @@ coffee joke. Nothing else (distances, heights, recipes) is added.
 - **The hunt** grows to 12, with hints "something warm from the oven", "a walk to the water", "a
   long drive, and a question" and "read the manual".
 
+## Later
+
+`roadtrip` was removed in #33: Agatha doesn't road-trip, so it wasn't true to her.
+
 ## Waiting on Agatha
 
 Every line above is a draft until she approves it, in particular the cake tip, the cinnamon rolls

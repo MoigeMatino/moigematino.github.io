@@ -1,12 +1,12 @@
 # 26: Developer jokes
 
-Date: 2026-12-23. Status: in review (pull request). Closes #24. Builds on #31 (merge that first).
+Date: 2026-12-23. Status: in review (pull request). Closes #24 and #33.
 
 ## In plain words
 
 Seven more hidden terminal commands, each a joke that developers will recognise: blaming yourself in
 git, Python's hidden poem, the famous "sudo make me a sandwich" comic, the steam train you get for
-mistyping `ls`, pinging Agatha, and fortune-cookie advice. The easter-egg hunt reaches nineteen.
+mistyping `ls`, pinging Agatha, and fortune-cookie advice. The easter-egg hunt reaches eighteen.
 
 ## Plan
 
@@ -26,22 +26,20 @@ From #24: the seven commands in the issue's table, each counting in the hunt, wi
 - **`ping agatha`**: three ping lines, "64 bytes from agatha: icmp_seq=1 ttl=64 time=within a day
   (fastest on LinkedIn)", the statistics, then "Say hello: LinkedIn". `ping` alone shows the usage;
   `ping google` says "unknown host".
-- **`fortune`**: a random line from eight drafts (below).
+- **`fortune`**: a famous line from computing, with who said it and when: Linus Torvalds ("Talk is
+  cheap. Show me the code."), Steve Jobs ("Real artists ship."), Knuth, Dijkstra, Kernighan, Fowler,
+  Grace Hopper, Alan Kay, and Ada Lovelace's loom that "weaves flowers and leaves". Thirteen in
+  `FORTUNES`. "Given enough eyeballs, all bugs are shallow" is credited to Eric S. Raymond, who
+  named it Linus's Law; famous quotes are often misattributed, so only ones with a known source are
+  in the list.
 - `import this` and `fortune` never repeat the line they just showed.
-- **The hunt** now has 19 eggs, the total #22 imagined.
+- **The hunt** now has 18 eggs.
+- **`roadtrip` removed** (#33): Agatha decided it doesn't belong.
 
 ## Waiting on Agatha
 
-- **The `fortune` list** (drafts written for her; she picks, rewords or adds):
-  1. There are two hard problems in computer science: cache invalidation, naming things, and
-     off-by-one errors.
-  2. It works on my machine. Then we ship the machine.
-  3. The best code is the code you never had to write.
-  4. Read the error message. Then read it again. It usually told you.
-  5. Every log line you skipped is the one you will need at 2 a.m.
-  6. An AI that says "I don't know" is worth more than one that guesses well.
-  7. Measure twice, deploy once.
-  8. A test you never saw fail is a test you can't trust.
+- The first `fortune` list (engineering one-liners written for her) was replaced at her request
+  with famous quotes.
 - **"time=within a day (fastest on LinkedIn)"** is a promise about how fast she replies; it stays
   only if it's true.
 - **"It was me. It's always me."**
