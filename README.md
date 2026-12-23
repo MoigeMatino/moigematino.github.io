@@ -106,6 +106,16 @@ the path updates; the cursor then keeps blinking, like an idle terminal. Within 
 blinks. No cursor without JavaScript or with "reduce motion". The path is also a breadcrumb: `~`
 goes home and the folder after it goes to its section.
 
+**The prompt is a terminal:** click after the `$` (or press `/`), type, press Enter. `help` lists
+the commands: `whoami`, `stack`, `ls`, `cd`, `uptime`, `coffee`, `sudo hire agatha`, `theme`,
+`clear`, `exit`, plus a few hidden ones. ↑ and ↓ go through history, Tab completes, Esc closes the
+output. It's optional: every page is reachable by the normal links, and without JavaScript the
+input is hidden. Commands live in `src/scripts/terminal.ts`, one entry each.
+
+**A 404 that answers like a shell:** `cd: no such file or directory: ~/the/address`, then `ls ~`
+with the real folders. The footer ends with a different line on each page, like a shell's message
+of the day; every one is true of the site.
+
 **The greeting types itself:** the first time the home page opens in a visit, `whoami` is typed
 after the `$`, then its answer, "Hi, I'm Agatha.", types out letter by letter with a block cursor,
 which blinks twice and fades. About 1.7 seconds in all. Screen readers get the whole heading at

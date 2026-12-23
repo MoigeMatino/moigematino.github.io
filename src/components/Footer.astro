@@ -3,6 +3,18 @@ import { AUTHOR, GITHUB_URL, LINKEDIN_URL } from '../consts';
 import Cmd from './Cmd.astro';
 
 const year = new Date().getFullYear();
+
+// A different line on each page view, like a shell's message of the day. Every one is true of this
+// site. Without JavaScript the first one shows.
+const MOTD = [
+	'tip: press / and type help',
+	'tip: click a leaf. It grows back.',
+	'tip: minimise the window to see the whole wallpaper',
+	'set in JetBrains Mono and Fraunces',
+	'no tracking, no cookies',
+	'built with Astro, hosted on GitHub Pages',
+	'tip: try sudo hire agatha',
+];
 ---
 
 <footer class="site-footer">
@@ -13,19 +25,32 @@ const year = new Date().getFullYear();
 			{LINKEDIN_URL && <a href={LINKEDIN_URL}>linkedin</a>}
 			<a href="/rss.xml">rss</a>
 		</p>
-		<p class="muted">© {year} {AUTHOR}</p>
+		<p class="muted">
+			© {year} {AUTHOR}<span class="motd" aria-hidden="true"> · <span data-motd>{MOTD[0]}</span></span>
+		</p>
 	</div>
 </footer>
+
+<script is:inline define:vars={{ MOTD }}>
+	var motd = document.querySelector('[data-motd]');
+	if (motd) motd.textContent = MOTD[Math.floor(Math.random() * MOTD.length)];
+</script>
 
 <style>
 	.site-footer {
 		background: var(--glass-bar);
 		border-top: 1px solid var(--glass-border);
 		padding: 1.5rem 0 1.75rem;
-		font-size: 0.9rem;
 	}
+	/* Smaller type on the lines, not the container: the container's width is in characters, so
+	   shrinking its type would narrow it and indent the footer from the window's other edges. */
 	.site-footer p {
 		margin: 0 0 0.4rem;
+		font-size: 0.9rem;
+	}
+	.motd {
+		/* On a phone the line wraps under the copyright instead of squeezing it. */
+		overflow-wrap: anywhere;
 	}
 	.links a {
 		margin-right: 2ch;

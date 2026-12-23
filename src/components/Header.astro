@@ -7,6 +7,12 @@
 //
 // The yellow and green buttons start hidden and are shown by their script, so a reader without
 // JavaScript never sees a button that does nothing.
+//
+// The prompt is also a small terminal: type after the "$" (or press "/") and press Enter. The
+// commands live in src/scripts/terminal.ts; without JavaScript the input stays hidden.
+import { allPosts } from '../lib/posts';
+
+const posts = (await allPosts()).map((p) => ({ title: p.data.title, href: `/blog/${p.id}/` }));
 const links = [
 	{ href: '/', label: 'writing', path: '' },
 	{ href: '/projects/', label: 'projects', path: '/projects' },
@@ -83,7 +89,16 @@ const crumb = here.startsWith('/blog/')
 				}</span
 				><span class="sep">$</span><span class="typing" aria-hidden="true"
 					><span class="typed"></span><span class="cursor"></span></span
-				>
+				><input
+					class="term-input"
+					type="text"
+					aria-label="Terminal: type a command and press Enter. Try help."
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+					enterkeyhint="go"
+					hidden
+				/><span class="term-cursor" aria-hidden="true"></span>
 			</nav>
 			<!--
 				The prompt "types" the move to this page: it starts at the folder you came from, types the
@@ -146,8 +161,16 @@ const crumb = here.startsWith('/blog/')
 			</button>
 		</div>
 	</div>
+	<!-- What the terminal prints. Shown by its script on the first command; "clear" or Esc hides it. -->
+	<div class="wrap term" id="term" data-posts={JSON.stringify(posts)} hidden>
+		<div class="term-log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+		<button type="button" class="term-close" aria-label="Close the terminal output" title="Close (Esc)">×</button>
+	</div>
 </header>
 
+<script>
+	import '../scripts/terminal';
+</script>
 <script>
 	const root = document.documentElement;
 	const minimise = document.querySelector<HTMLButtonElement>('[data-control="minimise"]');
@@ -474,6 +497,104 @@ const crumb = here.startsWith('/blog/')
 			opacity: 0;
 		}
 	}
+	/* ---- The terminal: an input after the "$", and its output under the bar ---- */
+	.term-input {
+		margin: 0 0 0 1ch;
+		padding: 0;
+		width: 1ch;
+		min-width: 0;
+		max-width: 40ch;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		font-weight: 400;
+		caret-color: var(--user);
+	}
+	/* Phones zoom into inputs under 16px; this keeps the page still. */
+	@media (pointer: coarse) {
+		.term-input {
+			font-size: max(16px, 1em);
+		}
+	}
+	.term-cursor {
+		display: none;
+		width: 0.55em;
+		height: 1.05em;
+		vertical-align: -0.15em;
+		background: var(--text);
+		opacity: 0.85;
+		cursor: text;
+	}
+	/* Once the terminal is ready, its own cursor takes over from the typing one: it blinks after
+	   the "$" until you click there, then the input's real caret shows instead. */
+	.prompt.is-ready:not(.is-typing) .typing .cursor {
+		display: none;
+	}
+	.prompt.is-ready:not(.is-typing) .term-cursor {
+		display: inline-block;
+	}
+	.prompt.is-ready .term-input:focus + .term-cursor,
+	.prompt.is-typing .term-input {
+		display: none;
+	}
+	.prompt.is-ready:not(.is-typing) {
+		cursor: text;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.prompt.is-ready .term-cursor {
+			animation: blink 1s steps(1) infinite;
+		}
+	}
+	.prompt:focus-within {
+		overflow: visible;
+	}
+	.term {
+		position: relative;
+		border-top: 1px dashed var(--rule);
+		padding-top: 0.75rem;
+		padding-bottom: 0.9rem;
+	}
+	/* The smaller type goes on the contents: on the container it would shrink its width, which is
+	   measured in characters, and indent it from the bar above. */
+	.term-log {
+		font-size: 0.9rem;
+		max-height: min(50vh, 22rem);
+		overflow-y: auto;
+		padding-right: 3ch;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.term-log :global(.term-line) {
+		min-height: 1.5em;
+	}
+	.term-log :global(.term-dim) {
+		color: var(--muted);
+	}
+	.term-log :global(.term-ok) {
+		color: var(--link);
+	}
+	.term-log :global(.term-warn) {
+		color: var(--user);
+		font-weight: 700;
+	}
+	.term-close {
+		position: absolute;
+		top: 0.5rem;
+		right: 0;
+		padding: 0 0.5ch;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		font-size: 1.1rem;
+		cursor: pointer;
+	}
+	.term-close:hover,
+	.term-close:focus-visible {
+		color: var(--text);
+	}
 	.crumb,
 	.slash {
 		color: var(--link);
@@ -488,7 +609,8 @@ const crumb = here.startsWith('/blog/')
 	.right {
 		display: flex;
 		align-items: center;
-		gap: 2.5ch;
+		flex-wrap: wrap; /* on narrow phones the theme switch drops below instead of being cut off */
+		gap: 0.4rem 2.5ch;
 	}
 	.menu {
 		display: flex;
