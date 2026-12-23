@@ -128,7 +128,8 @@ seventh is a confession (coffee doesn't keep Agatha up), earns a barista badge a
 which alternates hibiscus and yerba mate. The badge is kept across visits. Three eggs are about Agatha herself: `bake` (cakes, or
 cinnamon rolls), `hike` (Kimakia Falls) and `man agatha`, whose BUGS section changes
 once the coffee secret is out. Seven are for developers: `git blame`, `import this`,
-`make sandwich` (and `sudo make sandwich`), `sl`, `ping agatha` and `fortune` (famous lines from computing, with their sources). The last egg isn't in the terminal: the Konami
+`make sandwich` (and `sudo make sandwich`), `sl`, `ping agatha`, `fortune` (famous lines from computing, with their sources) and `train agatha`
+(a line from a tweet by @basedsaraconnor). The last egg isn't in the terminal: the Konami
 code (↑ ↑ ↓ ↓ ← → ← → B A), typed anywhere outside a text field, turns the wallpaper to autumn for a
 minute, and finding every egg unlocks `theme --autumn` (off again with `theme --green`). Finishing it unlocks `rustle`: a gale that snaps the
 leaves off and streams them across the whole screen, over the window too, before they grow back.
