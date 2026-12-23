@@ -29,7 +29,7 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 							{p.status && (
 								<>
 									{' '}
-									<span class={`status status-${p.status.replace(' ', '-')}`}>{p.status}</span>
+									<span class={`status status-${p.status.replaceAll(' ', '-')}`}>{p.status}</span>
 								</>
 							)}
 						</h3>
@@ -142,7 +142,8 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 		color: var(--link);
 	}
 	.status-in-review,
-	.status-building {
+	.status-building,
+	.status-revamp-next {
 		color: var(--user);
 	}
 	.stack {

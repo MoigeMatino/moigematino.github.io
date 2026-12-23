@@ -6,7 +6,15 @@
 export type Link = { label: string; href: string };
 
 /** The state a reader can check: a pull request's state on GitHub, or whether a service is up. */
-export type Status = 'merged' | 'in review' | 'deployed' | 'building' | 'planned' | 'archived';
+export type Status =
+	| 'merged'
+	| 'in review'
+	| 'deployed'
+	| 'building'
+	| 'revamp next' // a first version exists; it's the next one to be reworked
+	| 'revamp planned' // a first version exists; a rework is queued
+	| 'planned'
+	| 'archived';
 
 export type Project = {
 	name: string;
@@ -143,12 +151,14 @@ export const groups: Group[] = [
 	},
 	{
 		title: 'More projects',
+		intro: 'Earlier work. Each first version is linked, and each is getting a revamp, starting with Peak Performance.',
 		projects: [
 			{
 				name: 'Claude code review agent',
 				summary:
 					'Reviews a codebase the way a senior engineer approaches a pull request, and writes a structured review. Built on the Claude Agent SDK, with clear limits on what it may touch.',
 				stack: ['TypeScript', 'Claude Agent SDK'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/claude-code-review-agent` }],
 			},
 			{
@@ -156,7 +166,7 @@ export const groups: Group[] = [
 				summary:
 					'For people working under pressure: sixty-second daily check-ins that turn into insights tied to their own baseline. I was the sole developer: design, backend, front end and deployment.',
 				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
-				status: 'building',
+				status: 'revamp next',
 				links: [],
 			},
 			{
@@ -172,6 +182,7 @@ export const groups: Group[] = [
 				summary:
 					'Repeat requests to a slow origin cost time. This command-line proxy forwards requests to the origin and answers repeats from a Redis cache instead.',
 				stack: ['Python', 'Redis', 'HTTP'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/caching-proxy-server` }],
 			},
 			{
@@ -179,6 +190,7 @@ export const groups: Group[] = [
 				summary:
 					'An API for discovering, sharing and buying African recipes, where chefs can sell their own, with filters for dietary needs and nutrition.',
 				stack: ['PHP', 'Laravel'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/afro-bites` }],
 			},
 			{
@@ -186,6 +198,7 @@ export const groups: Group[] = [
 				summary:
 					'Problems and worked solutions in Python, adapted from the Structy course, as a study resource for anyone building problem-solving skills.',
 				stack: ['Python'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/data-structures-algorithms-python` }],
 			},
 			{
@@ -193,6 +206,7 @@ export const groups: Group[] = [
 				summary:
 					"Database changes pushed to the browser as they happen, using Postgres's LISTEN/NOTIFY, FastAPI and WebSockets. Built following a TestDriven.io tutorial.",
 				stack: ['FastAPI', 'Postgres', 'WebSockets'],
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/fastapi-websockets-dashboard` }],
 			},
 		],

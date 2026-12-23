@@ -30,6 +30,18 @@ and the contribution more prominent than the technology list. No fabricated resu
 - **Page**: the facts in two columns (label, text), one column on phones; a thin accent rule
   beside the card being read (and always beside the featured one).
 
+## Follow-up: a status on every project
+
+The owner asked for a status on every project. The ones without one are earlier projects she plans
+to revamp, so two statuses say exactly that:
+
+- `REVAMP NEXT` (orange): Peak Performance, first in line after tariff-rag.
+- `REVAMP PLANNED` (grey): the code review agent, the caching proxy, AfroBites, the algorithms
+  collection and the live dashboard. The first version exists and is linked; the rework is queued.
+
+"More projects" now opens with a line saying so: "Earlier work. Each first version is linked, and
+each is getting a revamp, starting with Peak Performance."
+
 ## Facts checked, and two corrections
 
 Everything was checked against GitHub and the live service before writing:
