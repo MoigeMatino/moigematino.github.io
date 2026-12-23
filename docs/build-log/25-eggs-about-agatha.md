@@ -35,7 +35,7 @@ coffee joke. Nothing else (distances, heights, recipes) is added.
 
 ## Later
 
-`roadtrip` was removed in #33: Agatha doesn't road-trip, so it wasn't true to her.
+`roadtrip` was removed in #33: Agatha decided the command doesn't belong.
 
 ## Waiting on Agatha
 
