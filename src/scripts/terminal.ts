@@ -347,36 +347,67 @@ function chapter(name: string, args: string[]): string {
 	return name;
 }
 
-/** The command a line means: the longest known command it starts with ("sudo hire agatha" before "sudo"). */
+/** Commands that take something after their name ("cd projects"). Others must be typed exactly. */
+const TAKES_ARGS = new Set(['cd', 'ls', 'theme']);
+
+/**
+ * The command a line means: an exact match, or a command that takes arguments followed by them.
+ * So "sudo hire agata" isn't swallowed by "sudo"; it's a typo, and gets a correction.
+ */
 function find(line: string): { name: string; command: Command; args: string[] } | undefined {
 	const all = { ...COMMANDS, ...HIDDEN };
 	const names = Object.keys(all).sort((a, b) => b.length - a.length);
 	const lower = line.toLowerCase();
-	const name = names.find((n) => lower === n || lower.startsWith(`${n} `));
+	const name = names.find((n) => lower === n || (TAKES_ARGS.has(n) && lower.startsWith(`${n} `)));
 	if (!name) return undefined;
 	return { name, command: all[name], args: line.slice(name.length).trim().split(/\s+/).filter(Boolean) };
 }
 
-/** The closest listed command, for "did you mean". */
-function closest(word: string): string | undefined {
-	const distance = (a: string, b: string) => {
-		const row = Array.from({ length: b.length + 1 }, (_, i) => i);
-		for (let i = 1; i <= a.length; i++) {
-			let prev = row[0];
-			row[0] = i;
-			for (let j = 1; j <= b.length; j++) {
-				const keep = row[j];
-				row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-				prev = keep;
-			}
+/**
+ * The commands a misspelling may be corrected to: the ones "help" lists, plus "rustle" once the
+ * trail has announced it. Other hidden commands are never suggested, so typos don't give them away.
+ */
+function correctable(): string[] {
+	return [...Object.keys(COMMANDS), ...(done.length === TRAIL.length ? ['rustle'] : [])];
+}
+
+/**
+ * The command a mistyped line probably meant, or undefined: "rustke" → "rustle", "stak" → "stack",
+ * "sudo hire agata" → "sudo hire agatha". Allows two wrong letters (one for commands of four letters
+ * or fewer), and only when one command is clearly closest. Whole lines are compared with multi-word
+ * commands, and the first word with one-word commands, keeping what was typed after it
+ * ("lss writing" → "ls writing").
+ */
+function correction(line: string): string | undefined {
+	const lower = line.toLowerCase();
+	const [word, ...rest] = lower.split(' ');
+	// Short commands allow one wrong letter, longer ones two.
+	const near = (typed: string, name: string) => distance(typed, name) <= (name.length <= 4 ? 1 : 2);
+	const whole = correctable().find((n) => n.includes(' ') && near(lower, n));
+	if (whole) return whole;
+	const options = correctable()
+		.filter((n) => !n.includes(' ') && near(word, n))
+		.sort((a, b) => distance(word, a) - distance(word, b));
+	// Only guess when one command is clearly closest: "cs" is as close to "cd" as to "ls", so no guess.
+	const tie = options.length > 1 && distance(word, options[0]) === distance(word, options[1]);
+	const first = tie ? undefined : options[0];
+	const fixed = first ? [first, ...rest].join(' ') : undefined;
+	return fixed && fixed !== lower ? fixed : undefined;
+}
+
+/** How many single-letter edits turn one word into another (Levenshtein distance). */
+function distance(a: string, b: string): number {
+	const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		let prev = row[0];
+		row[0] = i;
+		for (let j = 1; j <= b.length; j++) {
+			const keep = row[j];
+			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+			prev = keep;
 		}
-		return row[b.length];
-	};
-	const scored = Object.keys(COMMANDS)
-		.filter((n) => !n.includes(' '))
-		.map((n) => [n, distance(word, n)] as const)
-		.sort((a, b) => a[1] - b[1]);
-	return scored[0] && scored[0][1] <= 2 ? scored[0][0] : undefined;
+	}
+	return row[b.length];
 }
 
 // ---- The screen --------------------------------------------------------------------------------
@@ -534,6 +565,16 @@ function accept(): boolean {
 // ---- Running a line ----------------------------------------------------------------------------
 
 let busy = false;
+
+/** Wait for the next line typed, as a shell's "[Y/n]" does. The hint is the faded default. */
+function ask(hint: string): Promise<string> {
+	return new Promise<string>((resolve) => {
+		answering = { hint, resolve };
+		fit();
+		field?.focus({ preventScroll: true });
+	});
+}
+
 let telling: Promise<void> = Promise.resolve();
 
 function begin() {
@@ -550,7 +591,7 @@ async function run(raw: string, { focusAfter = true } = {}) {
 	if (answering) {
 		const { resolve, hint } = answering;
 		answering = undefined;
-		print([dim('> '), line || hint]);
+		print([dim('> '), line || hint || 'n']);
 		fit();
 		resolve(line);
 		return;
@@ -559,13 +600,28 @@ async function run(raw: string, { focusAfter = true } = {}) {
 	scene(line);
 	if (!line) return;
 	remember(line);
-	const found = find(line);
+	let found = find(line);
 	if (!found) {
+		const fix = correction(line);
+		if (fix) {
+			// As zsh does: offer the correction, and only run it on a yes. No is the default, so a
+			// stray Enter runs nothing; typing another command instead just runs that one.
+			print([`correct '${line}' to '${fix}'? [y/N] `, runs('y'), ' ', runs('n')]);
+			const answer = (await ask('')).trim();
+			if (/^y(es)?$/i.test(answer)) return run(fix);
+			if (!answer || /^no?$/i.test(answer)) return void print("Okay, I'll leave it.");
+			return run(answer);
+		}
+		// "sudo <anything else>": the sudoers joke.
+		if (/^sudo /i.test(line)) return void print(['agatha is not in the sudoers file. Try: ', runs('sudo hire agatha')]);
+		// A real command with extra words after it ("whoami please"): run it, as a shell would.
 		const word = line.split(' ')[0];
-		const guess = closest(word.toLowerCase());
-		print(`command not found: ${word}`);
-		await tell(guess ? `So close. Did you mean` : 'Not one of mine (yet). Try', [runs(guess ?? 'help')]);
-		return;
+		found = find(word);
+		if (!found) {
+			print(`command not found: ${word}`);
+			await tell('Not one of mine (yet). Try', [runs('help')]);
+			return;
+		}
 	}
 
 	busy = true;
@@ -579,12 +635,7 @@ async function run(raw: string, { focusAfter = true } = {}) {
 				hide();
 				location.href = href;
 			},
-			ask: (hint) =>
-				new Promise<string>((resolve) => {
-					answering = { hint, resolve };
-					fit();
-					field?.focus({ preventScroll: true });
-				}),
+			ask,
 		});
 	} finally {
 		busy = false;
@@ -665,8 +716,11 @@ if (prompt && launcher && launcherGhost && drawer && screen && field && suggest)
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			if (busy && !answering) return;
-			// An empty line runs the suggestion: it's on screen, so it's what Enter seems to mean.
-			const value = field.value || (answering ? '' : suggestion());
+			// An empty line runs the faded suggestion: it's on screen, so it's what Enter seems to
+			// mean. Never the gale, though: a stray Enter (after a typo, say) shouldn't set it off.
+			const offered = suggestion();
+			const value = field.value || (answering || offered === 'rustle' ? '' : offered);
+			if (!value && !answering) return;
 			field.value = '';
 			fit();
 			void run(value);
