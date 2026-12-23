@@ -48,7 +48,11 @@
 	--leaf-light: 255, 255, 255;
 	--leaf-vein: 255, 255, 255;
 	--leaf-back: 0.4;
-	--glass: rgba(250, 248, 243, 0.5);
+	/* Frostier than dark (#37): on pale paper the leaves are bright, so they need more blur, less
+	   colour and a whiter pane to read as frosted rather than clear. */
+	--glass: rgba(250, 248, 243, 0.6);
+	--glass-blur: blur(18px) saturate(120%);
+	--glass-frost: rgba(255, 255, 255, 0.35); /* the glow inside the edges */
 	--glass-solid: #faf8f3;
 	--glass-bar: rgba(236, 232, 222, 0.55);
 	--glass-border: rgba(255, 255, 255, 0.7);
@@ -89,6 +93,8 @@
 	--leaf-vein: 150, 200, 175;
 	--leaf-back: 0.45;
 	--glass: rgba(22, 22, 20, 0.5);
+	--glass-blur: blur(10px) saturate(160%);
+	--glass-frost: rgba(255, 255, 255, 0.04);
 	--glass-solid: #1a1a18;
 	--glass-bar: rgba(22, 22, 20, 0.55);
 	--glass-border: rgba(236, 232, 222, 0.12);
@@ -165,14 +171,14 @@ body::after {
 	background:
 		linear-gradient(135deg, var(--glass-sheen), transparent 32%),
 		var(--glass);
-	-webkit-backdrop-filter: blur(10px) saturate(160%);
-	backdrop-filter: blur(10px) saturate(160%);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
 	border: 1px solid var(--glass-border);
 	border-radius: 14px;
 	box-shadow:
 		var(--glass-shadow),
 		inset 0 1px 0 var(--glass-edge),
-		inset 0 0 24px rgba(255, 255, 255, 0.04);
+		inset 0 0 28px var(--glass-frost);
 	overflow: hidden;
 }
 
@@ -263,8 +269,8 @@ html.minimised .window {
 	font-size: 0.92rem;
 	color: var(--text);
 	background: var(--glass);
-	-webkit-backdrop-filter: blur(10px) saturate(160%);
-	backdrop-filter: blur(10px) saturate(160%);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
 	border: 1px solid var(--glass-border);
 	border-radius: 999px;
 	box-shadow: var(--glass-shadow);

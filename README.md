@@ -95,7 +95,8 @@ night. The same print every visit (a fixed seed), scaled to the screen.
 The leaf colours are chosen so every kind of text on the glass passes 4.5:1 even over the
 darkest leaf (by day) or the lightest (by night).
 
-**Glass:** 50% see-through in both modes, blurred 10px with extra saturation, with a faint
+**Glass:** 40% see-through and blurred 18px by day (frosted: the bright leaves need more), 50%
+and 10px with extra saturation by night, with a faint
 diagonal sheen and an iOS-style lit rim: a 1px edge that's bright at the top left and fades round
 the window. Readers who turn on "reduce transparency", and browsers without backdrop blur, get a
 solid panel.
