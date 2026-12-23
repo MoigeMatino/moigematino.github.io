@@ -17,47 +17,71 @@ light-mode tint as far as contrast allows, and blur a little less.
 
 ## What was done
 
+Two rounds. First the tint went from 50% to 40%, the clearest the existing text colours allowed.
+Agatha asked for "more transparent", so the second round tuned the colours to let the tint go to
+20%, and cut the blur, which was what really hid the leaves.
+
 | | light (before) | light (now) | dark (unchanged) |
 |---|---|---|---|
-| window tint | 50% | 40% | 50% |
-| title bar tint | 55% | 50% | 55% |
-| blur | 10px, saturation 160% | 8px, saturation 160% | 10px, saturation 160% |
+| window tint | 50% | 20% | 50% |
+| title bar tint | 55% | 35% | 55% |
+| blur | 10px | 4px | 10px |
 
-The blur is now a per-theme setting (`--glass-blur`), also used by the restore button in the dock.
+The blur is a per-theme setting (`--glass-blur`), also used by the restore button in the dock.
 
-## Contrast: why 40%
+Colours darkened in light mode, each by just enough (same hue, 1% to 9% darker):
 
-Text sits on the glass, and the glass sits on the leaves. The worst case is text over the darkest
-leaf with no blur at all (blur only mixes in the lighter paper, which helps). For each tint the
-worst contrast of each text colour over each of the six light leaf colours:
+| colour | was | now | worst contrast now |
+|---|---|---|---|
+| secondary text, statuses | #57544c | #524f47 | 4.56 |
+| links | #245a2c | #24592c | 4.60 |
+| prompt user (orange) | #86400f | #7e3c0e | 4.60 |
+| marks `$ # ##` (3:1) | #a3622b | #965a28 | 3.08 |
+| yellow window button (3:1) | #a8740c | #996a0b | 3.04 |
 
-| window tint | text | secondary | link | prompt user | marks (3:1) | |
-|---|---|---|---|---|---|---|
-| 50% | 9.44 | 5.18 | 5.59 | 5.22 | 3.31 | pass |
-| **40%** | 8.82 | 4.84 | 5.22 | 4.88 | 3.10 | **pass** |
-| 35% | 8.53 | 4.68 | 5.05 | 4.72 | 2.99 | fail (marks) |
-| 30% | 8.24 | 4.52 | 4.88 | 4.56 | 2.89 | fail |
-| 0% | 6.65 | 3.65 | 3.94 | 3.68 | 2.34 | fail |
+Body text (7.68) and headings (9.60) needed nothing.
 
-So 40% is the clearest the window can be. The title bar, checked the same way on its own (it
-actually sits on top of the window's glass, so this is on the safe side), passes at 50% (marks
-3.06) and fails at 45%.
+## Contrast
+
+Text sits on the glass, and the glass on the leaves. The worst case is text over the darkest of the
+six light leaf colours with **no blur at all** (blur only mixes in the lighter paper, so real
+contrast is higher). Every figure above is that worst case, at a 20% window tint; on the title bar
+(35% over the window's 20%) every text colour does better still, and the window buttons pass 3:1.
+
+How far the old colours would have allowed, for the record:
+
+| window tint | secondary text | marks | |
+|---|---|---|---|
+| 50% | 5.18 | 3.31 | pass |
+| 40% | 4.84 | 3.10 | pass |
+| 35% | 4.68 | 2.99 | fail |
+| 20% | 4.21 | 2.70 | fail |
+
+**An older gap, fixed on the way:** the yellow window button was 2.98:1 over the darkest leaf even
+before this change (it had been checked against the title bar over plain paper). It now passes.
 
 ## How it was checked
 
-The contrast table above (computed with the WCAG formula); a screenshot in light mode, where the
-leaves now show through behind the text.
+The contrast tables above (WCAG formula); screenshots in light mode at 8px, 4px and 2px blur, to
+choose: at 4px the leaves read clearly through the glass and the text stays comfortable; at 2px
+the leaves start to compete with the words.
 
-![Light mode](images/29-glass-light.png)
+![4px, chosen](images/29-glass-light.png)
+![8px](images/29-glass-blur-8.png)
+![2px](images/29-glass-blur-2.png)
 
 ## Learnings
 
 1. **Ask what "frosty" means.** It can mean blurrier or clearer; I guessed wrong once. A screenshot
    of two options would have settled it in one go.
-2. **Contrast sets the floor for transparency.** The design question "how clear?" has a numeric
-   answer: the lowest tint where the weakest text colour still passes over the darkest leaf.
+2. **Contrast sets the floor for transparency, and the colours can move it.** The lowest tint is
+   wherever the weakest text colour still passes over the darkest leaf; darkening that colour a few
+   per cent buys a much clearer pane.
+3. **Blur hides more than tint.** At 8px the leaves were mush whatever the tint; at 4px they read.
 
 ## Questions you could be asked
 
-- **Why not go clearer and darken the text instead?** The text colours are shared across the site
-  and already tuned; 40% got most of the clarity without touching them.
+- **Why not go to 0%?** Plain glass would need secondary text near #45433d and the orange marks
+  much darker; the site would lose its warm, soft look. 20% keeps the colours almost unchanged.
+- **Doesn't less blur hurt readability?** Not below the guarantee: the contrast was checked with no
+  blur at all, so any blur only helps.
