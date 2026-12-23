@@ -21,6 +21,70 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 			<a href="/projects/">See what I've built</a> or <a href="/about/">read more about me</a>.
 		</p>
 	</section>
+	<script is:inline>
+		// "whoami", typed, then its answer typed out with a block cursor: once per visit, the first
+		// time the home page opens. Runs inline, before the first paint, so the heading never flashes
+		// in full and then disappears. Screen readers get the whole heading at once (aria-label), and
+		// hidden letters keep their space, so nothing below moves. Skipped for "reduce motion".
+		(function () {
+			var intro = document.currentScript && document.currentScript.previousElementSibling;
+			var h1 = intro && intro.querySelector('h1');
+			var cmd = intro && intro.querySelector('.cmd');
+			var command = cmd && cmd.lastChild;
+			if (!h1 || !command || command.nodeType !== 3) return;
+			if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			try {
+				if (sessionStorage.getItem('helloTyped') === '1') return;
+				sessionStorage.setItem('helloTyped', '1');
+			} catch (e) {
+				return; // no storage: don't risk typing it on every visit
+			}
+
+			var text = h1.textContent;
+			var typed = command.nodeValue;
+			var cursor = document.createElement('span');
+			cursor.className = 'hello-cursor';
+			cursor.setAttribute('aria-hidden', 'true');
+
+			// The heading: one hidden span per letter, so the line keeps its final width and wrapping.
+			h1.setAttribute('aria-label', text);
+			h1.textContent = '';
+			var letters = Array.prototype.map.call(text, function (c) {
+				var span = document.createElement('span');
+				span.className = 'hello-letter';
+				span.setAttribute('aria-hidden', 'true');
+				span.textContent = c;
+				h1.appendChild(span);
+				return span;
+			});
+			command.nodeValue = '';
+			cmd.appendChild(cursor);
+
+			function done() {
+				h1.textContent = text;
+				h1.removeAttribute('aria-label');
+				cursor.remove();
+			}
+			function typeCommand(i) {
+				command.nodeValue = typed.slice(0, i);
+				if (i < typed.length) return setTimeout(typeCommand, 55, i + 1);
+				setTimeout(function () {
+					h1.insertBefore(cursor, letters[0]); // the answer starts on the next line
+					typeHeading(0);
+				}, 260);
+			}
+			function typeHeading(i) {
+				if (i < letters.length) {
+					letters[i].classList.add('shown');
+					h1.insertBefore(cursor, letters[i + 1] || null);
+					return setTimeout(typeHeading, 65, i + 1);
+				}
+				cursor.classList.add('resting'); // blinks a few times, then fades away
+				setTimeout(done, 2200);
+			}
+			setTimeout(typeCommand, 180, 1);
+		})();
+	</script>
 
 	<section aria-labelledby="writing">
 		<Cmd run="ls -t writing/" />
@@ -53,6 +117,50 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 </Page>
 
 <style>
+	/* The typed "whoami" answer (inline script above). */
+	.intro :global(.hello-letter) {
+		visibility: hidden;
+	}
+	.intro :global(.hello-letter.shown) {
+		visibility: visible;
+	}
+	/* A block cursor that takes no space, so letters never shift as it moves. */
+	.intro :global(.hello-cursor) {
+		display: inline-block;
+		position: relative;
+		width: 0;
+		height: 1em;
+		vertical-align: baseline;
+	}
+	.intro :global(.hello-cursor)::after {
+		content: '';
+		position: absolute;
+		left: 0.08em;
+		bottom: -0.12em;
+		width: 0.5em;
+		height: 1em;
+		background: currentColor;
+		opacity: 0.85;
+	}
+	.intro :global(.cmd .hello-cursor)::after {
+		width: 0.6em;
+		bottom: -0.15em;
+	}
+	.intro :global(.hello-cursor.resting)::after {
+		animation:
+			hello-blink 1s steps(1) 2,
+			hello-fade 0.3s ease 2s forwards;
+	}
+	@keyframes hello-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+	@keyframes hello-fade {
+		to {
+			opacity: 0;
+		}
+	}
 	.intro {
 		margin-bottom: 3rem;
 	}
