@@ -1,16 +1,20 @@
-// The terminal in the title bar: type after the prompt's "$" and press Enter.
+// The terminal: a drawer under the title bar, opened by clicking after the prompt's "$" or pressing
+// "/". It has its own prompt line, which keeps the focus: type, press Enter, type again.
 //
 // Optional by design: every page is reachable through the normal links, and nothing here is the
-// only way to find something. The input is hidden without JavaScript.
+// only way to find something. Without JavaScript none of it shows.
 //
-// The trail: seven commands that tell a short story. Each answer ends with a line of story and the
-// next command to try, which can be clicked (for phones) or typed. The prompt also suggests the
-// next command in faded text, as the fish shell does: Tab or → takes it, Enter on an empty line
-// runs it. Progress lasts for the visit.
+// How it plays:
+//   - The title bar suggests "help" in faded text on a first visit, with "← try typing here".
+//   - One scene at a time: each command clears the screen, its answer arrives line by line, and a
+//     line of story types itself out, ending with the next command (a button, for phones).
+//   - The trail: seven commands that tell a short story, shown as seven leaves that fill in.
+//     Clicking a filled leaf replays that scene. Finishing it unlocks "rustle": a gale across the
+//     screen (LeafWallpaper.astro).
+//   - The prompt line suggests the next command in faded text, as the fish shell does: Tab or →
+//     takes it, Enter on an empty line runs it.
 //
-// To add a command, add an entry to COMMANDS (shown by "help") or HIDDEN (easter eggs). A command
-// gets its arguments and a small toolkit (print, pause, go, ask) and prints lines. A line is plain
-// text, or a list of pieces where a piece can be a link or a command to run.
+// To add a command, add an entry to COMMANDS (listed by "help") or HIDDEN. The story is TRAIL.
 
 import { GITHUB_URL, LINKEDIN_URL } from '../consts';
 import { groups } from '../data/projects';
@@ -19,7 +23,7 @@ type Piece =
 	| string
 	| { text: string; href: string }
 	| { text: string; tone: 'ok' | 'warn' | 'dim' }
-	| { run: string };
+	| { run: string; reward?: boolean };
 type Line = Piece | Piece[]; // one piece (often a string), or several on one line
 
 type Toolkit = {
@@ -27,7 +31,6 @@ type Toolkit = {
 	print: (...lines: Line[]) => HTMLElement | undefined;
 	pause: (ms: number) => Promise<void>;
 	go: (href: string) => void;
-	clear: () => void;
 	/** Wait for the next line typed, as a shell's "[Y/n]" does. */
 	ask: (hint: string) => Promise<string>;
 };
@@ -36,19 +39,25 @@ type Command = { about: string; run: (t: Toolkit) => void | Promise<void> };
 
 const root = document.documentElement;
 const prompt = document.getElementById('prompt');
-const input = document.querySelector<HTMLInputElement>('.term-input');
-const ghost = document.querySelector<HTMLElement>('.term-ghost');
-const panel = document.getElementById('term');
-const log = panel?.querySelector<HTMLElement>('.term-log');
-const closer = panel?.querySelector<HTMLButtonElement>('.term-close');
-const posts: Array<{ title: string; href: string }> = JSON.parse(panel?.dataset.posts || '[]');
+const launcher = document.querySelector<HTMLInputElement>('.term-input'); // the title bar's
+const launcherGhost = document.querySelector<HTMLElement>('.term-ghost');
+const drawer = document.getElementById('term');
+const screen = drawer?.querySelector<HTMLElement>('.term-screen');
+const field = drawer?.querySelector<HTMLInputElement>('.term-field');
+const suggest = drawer?.querySelector<HTMLElement>('.term-suggest');
+const progress = drawer?.querySelector<HTMLOListElement>('.term-progress');
+const count = drawer?.querySelector<HTMLElement>('.term-count');
+const closer = drawer?.querySelector<HTMLButtonElement>('.term-close');
+const posts: Array<{ title: string; href: string }> = JSON.parse(drawer?.dataset.posts || '[]');
 
 const link = (text: string, href: string): Piece => ({ text, href });
 const dim = (text: string): Piece => ({ text, tone: 'dim' });
 const ok = (text: string): Piece => ({ text, tone: 'ok' });
-const runs = (command: string): Piece => ({ run: command });
+const runs = (command: string, reward = false): Piece => ({ run: command, reward });
 
 const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = () => matchMedia('(pointer: coarse)').matches;
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, quiet() ? 0 : ms));
 
 function stored<T>(key: string, fallback: T): T {
 	try {
@@ -67,37 +76,23 @@ function store(key: string, value: unknown) {
 
 // ---- The trail ---------------------------------------------------------------------------------
 
-/** The story, in order. Each entry is the line that leads to that command. */
+/** The story, in order: each command, and the line that leads to it. */
 const TRAIL: Array<[command: string, lead: string]> = [
-	['whoami', "Start at the beginning: who's behind this prompt?"],
-	['stack', 'Every engineer has a toolbox. Open mine:'],
-	['projects', 'Tools only matter for what they build. See what I built:'],
-	['ls writing', 'Building teaches me things, and I write them down. List the articles:'],
-	['uptime', "That's the what. Now the how long:"],
-	['coffee', 'Seven years of this runs on something. Refuel:'],
-	['sudo hire agatha', 'Fully caffeinated. One command left, the one this trail leads to. It needs sudo:'],
+	['whoami', "Every story starts with a name. Who's behind this prompt?"],
+	['stack', 'Every engineer has a toolbox. Open mine.'],
+	['projects', 'Tools only matter for what they build. See what I built.'],
+	['ls writing', 'Building teaches me things, so I write them down. List the articles.'],
+	['uptime', "That's the what. Now, how long has this been running?"],
+	['coffee', 'Seven years of this runs on something. Refuel.'],
+	['sudo hire agatha', 'Fully caffeinated. One command left, and it needs sudo.'],
 ];
 
 let done: string[] = stored('termTrail', []);
-let started: boolean = stored('termStarted', false); // typed or clicked anything yet
+let started: boolean = stored('termStarted', false); // has typed or clicked anything yet
+let helped: boolean = stored('termHelped', false);
 
 function next(): string | undefined {
 	return TRAIL.find(([c]) => !done.includes(c))?.[0];
-}
-
-/** The line that points to the next chapter, or the ending. */
-function nudge(): Line {
-	const n = next();
-	if (!n) {
-		return [
-			dim(`[${TRAIL.length}/${TRAIL.length}] `),
-			"That's the whole trail. A few commands are still hidden; ",
-			runs('rustle'),
-			' is a good place to start.',
-		];
-	}
-	const lead = TRAIL.find(([c]) => c === n)?.[1] ?? '';
-	return [dim(`[${done.length + 1}/${TRAIL.length}] `), `${lead} `, runs(n)];
 }
 
 function complete(chapter: string) {
@@ -105,6 +100,30 @@ function complete(chapter: string) {
 	done = [...done, chapter];
 	store('termTrail', done);
 	return true;
+}
+
+/** The seven leaves at the top of the drawer. */
+function drawProgress(fresh?: string) {
+	if (!progress || !count) return;
+	const upcoming = next();
+	progress.replaceChildren(
+		...TRAIL.map(([command], i) => {
+			const li = document.createElement('li');
+			const leaf = document.createElement('button');
+			leaf.type = 'button';
+			const isDone = done.includes(command);
+			if (isDone) leaf.classList.add('done');
+			if (command === upcoming) leaf.classList.add('current');
+			if (command === fresh) leaf.classList.add('fresh');
+			leaf.setAttribute('aria-label', `Step ${i + 1}: ${command}${isDone ? ', done. Play it again' : command === upcoming ? ', next' : ''}`);
+			leaf.title = isDone || command === upcoming ? command : `step ${i + 1}`;
+			if (isDone || command === upcoming) leaf.addEventListener('click', () => typeAndRun(command));
+			else leaf.disabled = true;
+			li.append(leaf);
+			return li;
+		}),
+	);
+	count.textContent = `${done.length}/${TRAIL.length}`;
 }
 
 // ---- Places you can cd into --------------------------------------------------------------------
@@ -124,6 +143,13 @@ function resolve(target = '~'): string | undefined {
 	return PLACES[t];
 }
 
+/** The folder the reader is in, as the prompt shows it. */
+function here(): string {
+	if (location.pathname.startsWith('/blog/')) return '~/writing';
+	const name = Object.entries(PLACES).find(([, href]) => href === location.pathname && href !== '/')?.[0];
+	return name ? `~/${name}` : '~';
+}
+
 // ---- Commands ----------------------------------------------------------------------------------
 
 const STATUS_TONE: Record<string, 'ok' | 'warn' | 'dim'> = {
@@ -139,11 +165,7 @@ const COMMANDS: Record<string, Command> = {
 		about: 'what you can type here',
 		run: ({ print }) => {
 			const width = Math.max(...Object.keys(COMMANDS).map((name) => USAGE[name]?.length ?? name.length));
-			print(
-				...Object.entries(COMMANDS).map(([name, c]): Line => [(USAGE[name] ?? name).padEnd(width + 3), dim(c.about)]),
-				'',
-				dim('↑ and ↓ for history, Tab to complete, Esc to close. A few commands are hidden.'),
-			);
+			print(...Object.entries(COMMANDS).map(([name, c]): Line => [(USAGE[name] ?? name).padEnd(width + 3), dim(c.about)]));
 		},
 	},
 	whoami: {
@@ -172,7 +194,7 @@ const COMMANDS: Record<string, Command> = {
 	projects: {
 		about: 'what I built and fixed',
 		run: ({ print }) => {
-			for (const group of groups.filter((g) => g.title !== 'More projects' && g.title !== 'In progress')) {
+			for (const group of groups.filter((g) => g.title === 'Featured' || g.title === 'Open source')) {
 				print(dim(`# ${group.title.toLowerCase()}`));
 				for (const p of group.projects) {
 					const status: Piece[] = p.status ? [{ text: `● ${p.status}`, tone: STATUS_TONE[p.status] ?? 'dim' }] : [];
@@ -180,7 +202,7 @@ const COMMANDS: Record<string, Command> = {
 				}
 			}
 			const more = groups.find((g) => g.title === 'More projects')?.projects.length ?? 0;
-			print(dim('# more'), `  ${more} earlier projects, each getting a revamp.`, ['Details: ', link('projects/', PLACES.projects)]);
+			print(dim('# more'), `  ${more} earlier projects, each getting a revamp.`, ['  The whole story: ', link('projects/', PLACES.projects)]);
 		},
 	},
 	ls: {
@@ -252,7 +274,7 @@ const COMMANDS: Record<string, Command> = {
 				'Comfortable with complicated problems',
 			]) {
 				print([ok('[✓]'), ` ${check}`]);
-				await pause(220);
+				await pause(240);
 			}
 			await pause(200);
 			print('', 'All checks passed.', 'Open LinkedIn in a new tab to say hello? [Y/n]');
@@ -279,14 +301,13 @@ const COMMANDS: Record<string, Command> = {
 			print(`theme: ${want}`);
 		},
 	},
-	clear: { about: 'clear this and close it', run: ({ clear }) => clear() },
+	clear: { about: 'a clean screen', run: () => undefined },
 	exit: {
-		about: 'log out (well, minimise)',
+		about: 'close the terminal',
 		run: async ({ print, pause }) => {
 			print('logout');
-			await pause(250);
-			close();
-			document.querySelector<HTMLButtonElement>('[data-control="minimise"]')?.click();
+			await pause(300);
+			hide();
 		},
 	},
 };
@@ -294,23 +315,21 @@ const COMMANDS: Record<string, Command> = {
 /** How a command is written in "help", when it takes something. */
 const USAGE: Record<string, string> = { cd: 'cd <folder>', ls: 'ls [writing]', theme: 'theme --dark' };
 
-// Not in "help": for the curious.
+// Not in "help": for the curious. "rustle" is the trail's reward, but works any time.
 const HIDDEN: Record<string, Command> = {
 	rustle: {
 		about: '',
 		run: ({ print }) => {
-			const r = prompt?.getBoundingClientRect();
-			print('🍃');
-			window.dispatchEvent(
-				new CustomEvent('window-whoosh', { detail: { x: r ? r.left + r.width / 2 : 0, y: r?.bottom ?? 0, restoring: true } }),
-			);
+			if (quiet()) return void print('Your device asks for less motion, so the leaves stay put. They appreciate the thought.');
+			print('🍃 Hold on to something.');
+			window.dispatchEvent(new CustomEvent('leaf-gale'));
 		},
 	},
 	'sudo rm -rf /': { about: '', run: ({ print }) => void print('Nice try. The leaves are load-bearing.') },
-	sudo: { about: '', run: ({ print }) => void print('agatha is not in the sudoers file. This incident will be reported.') },
+	sudo: { about: '', run: ({ print }) => void print(['agatha is not in the sudoers file. Try: ', runs('sudo hire agatha')]) },
 	'hire agatha': { about: '', run: ({ print }) => void print(['Permission denied. Try: ', runs('sudo hire agatha')]) },
-	vim: { about: '', run: ({ print }) => void print("You're in vim now. Just kidding: :q") },
-	hello: { about: '', run: ({ print }) => void print(['Hi! Type ', runs('help'), ' to see what I can do.']) },
+	vim: { about: '', run: ({ print }) => void print("You're in vim now. Just kidding. Nobody knows how to leave vim.") },
+	hello: { about: '', run: ({ print }) => void print('Hi! Glad you came in.') },
 	pwd: { about: '', run: ({ print }) => void print(`/home/agatha${location.pathname.replace(/\/$/, '')}`) },
 	writing: { about: '', run: (t) => COMMANDS.ls.run({ ...t, args: ['writing'] }) },
 	about: { about: '', run: ({ go }) => go(PLACES.about) },
@@ -318,7 +337,7 @@ const HIDDEN: Record<string, Command> = {
 };
 HIDDEN.hi = HIDDEN.hello;
 
-/** Which trail chapter a command counts as. */
+/** Which trail step a command counts as. */
 function chapter(name: string, args: string[]): string {
 	const folder = args[0]?.replace(/^~\//, '').replace(/\/+$/, '');
 	if (name === 'ls' && folder === 'writing') return 'ls writing';
@@ -338,7 +357,7 @@ function find(line: string): { name: string; command: Command; args: string[] } 
 	return { name, command: all[name], args: line.slice(name.length).trim().split(/\s+/).filter(Boolean) };
 }
 
-/** The closest visible command, for "did you mean". */
+/** The closest listed command, for "did you mean". */
 function closest(word: string): string | undefined {
 	const distance = (a: string, b: string) => {
 		const row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -360,22 +379,22 @@ function closest(word: string): string | undefined {
 	return scored[0] && scored[0][1] <= 2 ? scored[0][0] : undefined;
 }
 
-// ---- Output ------------------------------------------------------------------------------------
+// ---- The screen --------------------------------------------------------------------------------
 
-function render(line: Line): HTMLElement {
-	const row = document.createElement('div');
-	row.className = 'term-line';
+let order = 0; // position of the next line in this scene, for its arrival delay
+
+function render(line: Line, into: HTMLElement) {
 	for (const piece of Array.isArray(line) ? line : [line]) {
-		if (typeof piece === 'string') row.append(piece);
+		if (typeof piece === 'string') into.append(piece);
 		else if ('run' in piece) {
 			// A command you can click instead of typing (handy on phones).
 			const button = document.createElement('button');
 			button.type = 'button';
-			button.className = 'term-run';
+			button.className = piece.reward ? 'term-run reward' : 'term-run';
 			button.textContent = piece.run;
-			button.title = `Run ${piece.run}`;
+			button.setAttribute('aria-label', `Run ${piece.run}`);
 			button.addEventListener('click', () => typeAndRun(piece.run));
-			row.append(button);
+			into.append(button);
 		} else if ('href' in piece) {
 			const a = document.createElement('a');
 			a.href = piece.href;
@@ -385,42 +404,83 @@ function render(line: Line): HTMLElement {
 				a.target = '_blank';
 				a.rel = 'noopener';
 			}
-			row.append(a);
+			into.append(a);
 		} else {
 			const span = document.createElement('span');
 			span.className = `term-${piece.tone}`;
 			span.textContent = piece.text;
-			row.append(span);
+			into.append(span);
 		}
 	}
-	if (!row.textContent) row.innerHTML = '&nbsp;';
-	return row;
+	if (!into.textContent) into.innerHTML = '&nbsp;';
 }
 
 function print(...lines: Line[]): HTMLElement | undefined {
-	if (!log || !panel) return undefined;
-	panel.hidden = false;
+	if (!screen) return undefined;
 	let last: HTMLElement | undefined;
 	for (const line of lines) {
-		last = render(line);
-		log.append(last);
+		last = document.createElement('div');
+		last.className = 'term-out';
+		last.style.setProperty('--i', String(order++));
+		render(line, last);
+		screen.append(last);
 	}
-	log.scrollTop = log.scrollHeight;
 	return last;
 }
 
-function close() {
-	if (!log || !panel) return;
-	log.replaceChildren();
-	panel.hidden = true;
+/** Start a new scene: a clean screen with the command at the top. */
+function scene(command: string) {
+	if (!screen) return;
+	screen.replaceChildren();
+	screen.scrollTop = 0;
+	order = 0;
+	print([{ text: 'agatha@makori', tone: 'warn' }, `:${here()}$ ${command}`]);
 }
 
-/** The line typed, echoed as the terminal would show it. */
-function echo(text: string) {
-	const where = location.pathname.startsWith('/blog/')
-		? 'writing'
-		: (Object.entries(PLACES).find(([, href]) => href === location.pathname && href !== '/')?.[0] ?? '');
-	print([{ text: 'agatha@makori', tone: 'warn' }, `:~${where ? `/${where}` : ''}$ ${text}`]);
+/** Type a line of story out, letter by letter, then add what comes after it (the next command). */
+async function tell(text: string, after: Piece[] = []) {
+	if (!screen) return;
+	const box = document.createElement('div');
+	box.className = 'term-out term-next';
+	box.style.setProperty('--i', String(order++));
+	screen.append(box);
+	const words = document.createElement('span');
+	box.append(words);
+	await wait(order * 45 + 150); // after the answer's lines have arrived
+	for (let i = 1; i <= text.length; i++) {
+		words.textContent = text.slice(0, i);
+		if (!quiet()) await new Promise((r) => setTimeout(r, 14));
+	}
+	if (after.length) {
+		box.append(' ');
+		render(after, box);
+	}
+	box.scrollIntoView({ block: 'nearest' });
+}
+
+// ---- The drawer --------------------------------------------------------------------------------
+
+function show(focus = true) {
+	if (!drawer || !field) return;
+	const opening = drawer.hidden;
+	drawer.hidden = false;
+	drawProgress();
+	fit();
+	if (opening && !screen?.childElementCount) {
+		void tell(
+			started ? 'Welcome back. Pick up where you left off:' : "This is a real terminal (well, a small one). Type a command, or click one.",
+			[runs(suggestion() || 'help')],
+		);
+	}
+	if (focus) field.focus();
+	begin();
+}
+
+function hide() {
+	if (!drawer) return;
+	drawer.hidden = true;
+	answering?.resolve('n');
+	fit();
 }
 
 // ---- History -----------------------------------------------------------------------------------
@@ -435,38 +495,46 @@ function remember(line: string) {
 	store('termHistory', history);
 }
 
-// ---- The suggestion after the cursor -----------------------------------------------------------
+// ---- Suggestions -------------------------------------------------------------------------------
 
 /** What a question is waiting for, if one is: "[Y/n]" and the like. */
 let answering: { hint: string; resolve: (line: string) => void } | undefined;
 
 function suggestion(): string {
 	if (answering) return answering.hint;
-	if (!done.length && !stored('termHelped', false)) return 'help';
-	return next() ?? '';
+	if (!helped && !done.length) return 'help';
+	return next() ?? (done.length === TRAIL.length ? 'rustle' : '');
 }
 
+/** Size the inputs to their text and show the faded suggestion after it. */
 function fit() {
-	if (!input || !ghost) return;
-	input.style.width = `${input.value.length + 0.5}ch`;
 	const s = suggestion();
-	const typed = input.value.toLowerCase();
-	ghost.textContent = s && s.startsWith(typed) ? s.slice(typed.length) : '';
+	const rest = (typed: string) => (s && s.startsWith(typed.toLowerCase()) ? s.slice(typed.length) : '');
+	if (field && suggest) {
+		field.style.width = `${field.value.length + 0.6}ch`;
+		suggest.textContent = rest(field.value);
+		field.setAttribute('aria-label', `Command. Press Enter to run it.${s ? ` Suggested: ${s}.` : ''}`);
+	}
+	if (launcher && launcherGhost) {
+		launcher.style.width = '0.5ch';
+		launcherGhost.textContent = drawer?.hidden ? s : '';
+		launcher.setAttribute('aria-label', `Open the terminal.${s ? ` Suggested command: ${s}.` : ''}`);
+	}
 	prompt?.classList.toggle('is-new', !started);
-	input.setAttribute('aria-label', `Terminal: type a command and press Enter.${s ? ` Suggested: ${s}.` : ''}`);
 }
 
 function accept(): boolean {
-	if (!input || !ghost?.textContent) return false;
-	input.value += ghost.textContent;
+	if (!field || !suggest?.textContent) return false;
+	field.value += suggest.textContent;
 	fit();
-	input.setSelectionRange(input.value.length, input.value.length);
+	field.setSelectionRange(field.value.length, field.value.length);
 	return true;
 }
 
 // ---- Running a line ----------------------------------------------------------------------------
 
 let busy = false;
+let telling: Promise<void> = Promise.resolve();
 
 function begin() {
 	if (started) return;
@@ -475,27 +543,28 @@ function begin() {
 	fit();
 }
 
-async function run(raw: string) {
+async function run(raw: string, { focusAfter = true } = {}) {
 	begin();
 	const line = raw.trim().replace(/\s+/g, ' ');
 
 	if (answering) {
-		const { resolve, hint: resolveHint } = answering;
+		const { resolve, hint } = answering;
 		answering = undefined;
-		print(`> ${line || resolveHint || ''}`);
+		print([dim('> '), line || hint]);
 		fit();
 		resolve(line);
 		return;
 	}
 
-	echo(line);
-	if (!line) return fit();
+	scene(line);
+	if (!line) return;
 	remember(line);
 	const found = find(line);
 	if (!found) {
 		const word = line.split(' ')[0];
 		const guess = closest(word.toLowerCase());
-		print([`command not found: ${word}. `, ...(guess ? ['Did you mean ', runs(guess), '? '] : []), dim('Type help for the list.')]);
+		print(`command not found: ${word}`);
+		await tell(guess ? `So close. Did you mean` : 'Not one of mine (yet). Try', [runs(guess ?? 'help')]);
 		return;
 	}
 
@@ -504,119 +573,134 @@ async function run(raw: string) {
 		await found.command.run({
 			args: found.args,
 			print,
-			pause: (ms) => new Promise((r) => setTimeout(r, quiet() ? 0 : ms)),
+			pause: wait,
 			// The next page's prompt types the "cd" itself, so this only has to go there.
 			go: (href) => {
-				close();
+				hide();
 				location.href = href;
 			},
-			clear: close,
 			ask: (hint) =>
 				new Promise<string>((resolve) => {
 					answering = { hint, resolve };
 					fit();
+					field?.focus({ preventScroll: true });
 				}),
 		});
 	} finally {
 		busy = false;
 	}
 
-	// The story: after help or a chapter, say what comes next.
+	// The story: after help or a step, say what comes next.
 	const name = chapter(found.name, found.args);
-	if (name === 'help') {
-		store('termHelped', true);
-		if (!done.length) print('', 'New here? Follow the trail: each answer ends with what to type next. Or click it.');
-		print('', nudge());
-	} else if (complete(name)) {
-		print('', nudge());
-	}
+	const fresh = complete(name);
+	if (fresh) drawProgress(name);
 	fit();
+	if (focusAfter && !drawer?.hidden) field?.focus({ preventScroll: true });
+
+	const upcoming = next();
+	if (name === 'help') {
+		helped = true;
+		store('termHelped', true);
+		telling = tell(
+			done.length ? 'You were on the trail. Next:' : 'New here? Follow the trail: seven steps, each one tells you the next.',
+			upcoming ? [runs(upcoming)] : [],
+		);
+	} else if (fresh && upcoming) {
+		telling = tell(TRAIL.find(([c]) => c === upcoming)![1], [runs(upcoming)]);
+	} else if (fresh) {
+		telling = tell("That's the whole trail. You've earned something. Brace yourself, then:", [runs('rustle', true)]);
+	} else if (TRAIL.some(([c]) => c === name) && upcoming) {
+		telling = tell('A rerun. Back to the trail:', [runs(upcoming)]);
+	} else if (name === 'rustle' && !quiet()) {
+		telling = tell('Give it a few seconds; they grow back. Again?', [runs('rustle', true)]);
+	} else if (name === 'clear') {
+		telling = tell(upcoming ? 'Clean slate. Next on the trail:' : 'Clean slate.', upcoming ? [runs(upcoming)] : []);
+	}
+	await telling;
 }
 
-/** Type a command into the prompt, letter by letter, then run it: for the clickable commands. */
+/** Type a command into the prompt line, letter by letter, then run it: for the buttons. */
 async function typeAndRun(command: string) {
-	if (!input || busy) return;
+	if (!field || busy) return;
+	if (drawer?.hidden) show(!touch());
 	busy = true;
-	input.value = '';
+	field.value = '';
 	for (const letter of command) {
-		input.value += letter;
+		field.value += letter;
 		fit();
-		await new Promise((r) => setTimeout(r, quiet() ? 0 : 35));
+		await wait(35);
 	}
-	await new Promise((r) => setTimeout(r, quiet() ? 0 : 120));
-	input.value = '';
+	await wait(140);
+	field.value = '';
 	busy = false;
-	await run(command);
+	fit();
+	// On a phone, keep the keyboard closed for a tap: the next step is a button too.
+	await run(command, { focusAfter: !touch() || document.activeElement === field });
 }
 
 // ---- Wiring ------------------------------------------------------------------------------------
 
-if (prompt && input && ghost && panel && log) {
-	input.hidden = false;
+if (prompt && launcher && launcherGhost && drawer && screen && field && suggest) {
+	launcher.hidden = false;
 	prompt.classList.add('is-ready');
 	fit();
 
-	// Clicking anywhere on the prompt that isn't a link puts you at the "$".
+	// The title bar's prompt opens the drawer and hands the typing over to its prompt line.
+	launcher.addEventListener('focus', () => show());
 	prompt.addEventListener('click', (e) => {
-		if (!(e.target as Element).closest('a')) input.focus();
+		if (!(e.target as Element).closest('a')) show();
 	});
 
-	// "/" anywhere focuses the terminal, unless you're already typing somewhere.
+	// "/" anywhere opens it, unless you're already typing somewhere.
 	document.addEventListener('keydown', (e) => {
 		if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
 		const t = e.target as HTMLElement;
 		if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
 		e.preventDefault();
-		input.focus();
+		show();
 	});
 
-	input.addEventListener('focus', begin);
-	input.addEventListener('input', fit);
-
-	input.addEventListener('keydown', (e) => {
+	field.addEventListener('input', fit);
+	field.addEventListener('keydown', (e) => {
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			if (busy && !answering) return;
 			// An empty line runs the suggestion: it's on screen, so it's what Enter seems to mean.
-			const value = input.value || (answering ? '' : suggestion());
-			input.value = '';
+			const value = field.value || (answering ? '' : suggestion());
+			field.value = '';
 			fit();
-			run(value);
+			void run(value);
 		} else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
 			if (!history.length || answering) return;
 			e.preventDefault();
 			back = Math.max(0, Math.min(history.length, back + (e.key === 'ArrowUp' ? -1 : 1)));
-			input.value = history[back] ?? '';
+			field.value = history[back] ?? '';
 			fit();
-			input.setSelectionRange(input.value.length, input.value.length);
-		} else if (e.key === 'ArrowRight' && input.selectionStart === input.value.length) {
+			field.setSelectionRange(field.value.length, field.value.length);
+		} else if (e.key === 'ArrowRight' && field.selectionStart === field.value.length) {
 			if (accept()) e.preventDefault();
 		} else if (e.key === 'Tab') {
 			if (accept()) return e.preventDefault();
-			// Otherwise complete a command name when only one fits, or list the options.
-			const typed = input.value.trimStart();
+			// Otherwise complete a command name when only one fits.
+			const typed = field.value.trimStart();
 			if (!typed) return;
 			const options = Object.keys(COMMANDS).filter((n) => n.startsWith(typed) && n !== typed);
-			if (!options.length) return;
+			if (options.length !== 1) return;
 			e.preventDefault();
-			if (options.length === 1) {
-				input.value = options[0] + (USAGE[options[0]] ? ' ' : '');
-				fit();
-			} else print(options.join('  '));
+			field.value = options[0] + (USAGE[options[0]] ? ' ' : '');
+			fit();
 		} else if (e.key === 'Escape') {
 			e.stopPropagation();
-			if (input.value) {
-				input.value = '';
+			if (field.value) {
+				field.value = '';
 				fit();
 			} else {
-				close();
-				input.blur();
+				hide();
+				field.blur();
 			}
 		}
 	});
 
-	closer?.addEventListener('click', () => {
-		close();
-		input.focus();
-	});
+	closer?.addEventListener('click', hide);
+	drawer.querySelector<HTMLElement>('.term-path')!.textContent = here();
 }

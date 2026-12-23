@@ -106,16 +106,19 @@ the path updates; the cursor then keeps blinking, like an idle terminal. Within 
 blinks. No cursor without JavaScript or with "reduce motion". The path is also a breadcrumb: `~`
 goes home and the folder after it goes to its section.
 
-**The prompt is a terminal:** click after the `$` (or press `/`), type, press Enter. On a first
-visit the prompt suggests `help` in faded text, with "← try typing here"; Tab or → takes a
-suggestion and Enter on an empty line runs it. `help` starts **the trail**: seven commands that tell
-a short story (`whoami` → `stack` → `projects` → `ls writing` → `uptime` → `coffee` →
-`sudo hire agatha`). Each answer ends with a line of story and the next command, which can be
-clicked (handy on phones), and the prompt suggests it too. `sudo hire agatha` ends by asking
-`Open LinkedIn in a new tab to say hello? [Y/n]`. There are hidden commands too. ↑ and ↓ go
-through history, Esc closes the output. It's optional: every page is reachable by the normal links,
-and without JavaScript the input is hidden. Commands live in `src/scripts/terminal.ts`, one entry
-each; the story is the `TRAIL` list.
+**The prompt opens a terminal:** click after the `$` (or press `/`) and a drawer opens under the
+title bar, with its own prompt line and the cursor already in it. On a first visit the title bar
+suggests `help` in faded text, with "← try typing here". Each command is one scene: the screen
+clears, the answer arrives line by line, and a line of story types itself out, ending with the next
+command as a button. That's **the trail**, seven steps (`whoami` → `stack` → `projects` →
+`ls writing` → `uptime` → `coffee` → `sudo hire agatha`), shown as seven leaves that fill in;
+clicking a filled leaf replays its scene. Finishing it unlocks `rustle`: a gale that snaps the
+leaves off and streams them across the whole screen, over the window too, before they grow back.
+The prompt line suggests the next command in faded text: Tab or → takes it, Enter on an empty line
+runs it. `sudo hire agatha` ends by asking `Open LinkedIn in a new tab to say hello? [Y/n]`. ↑ and ↓
+go through history, Esc closes. It's optional: every page is reachable by the normal links, and
+without JavaScript none of it shows. Commands live in `src/scripts/terminal.ts`; the story is its
+`TRAIL` list; the gale is in `LeafWallpaper.astro`.
 
 **A 404 that answers like a shell:** `cd: no such file or directory: ~/the/address`, then `ls ~`
 with the real folders. The footer ends with a different line on each page, like a shell's message

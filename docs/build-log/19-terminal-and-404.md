@@ -75,7 +75,53 @@ new tab.
   too, unnoticed. Fixed by accepting a single piece as a line.
 
 ![The nudge on a first visit](images/19-nudge.png)
-![A step of the trail](images/19-trail.png)
+
+## Second follow-up: rethought as a product
+
+The owner tried it and found three problems: it wasn't really typeable when following the trail,
+the output filled up until you lost your place, and the flow wasn't playful. She also proposed a
+gale for `rustle`. Looked at as a product, all three had the same root: the terminal was built
+like a log, not like a story.
+
+**What was wrong**
+
+1. **Input and output lived in different places.** You typed in the title bar and read the answer
+   below it; after clicking a step, the focus went nowhere, so the next thing you typed went
+   nowhere either.
+2. **Output only ever piled up.** Answers stacked under each other, and the newest was wherever the
+   scroll happened to be.
+3. **Progress was bookkeeping (`[3/7]`), not a reward.** Nothing happened for finishing.
+
+**What changed**
+
+- **A drawer with its own prompt line.** Clicking the title bar's prompt (or `/`) opens it with the
+  cursor in its prompt line, which is boxed so it's obviously the place to type. After every
+  command the focus comes back to it (on phones only if you were typing, so a tap on a step button
+  doesn't pop the keyboard up).
+- **One scene at a time.** Each command clears the screen and starts at the top; its lines arrive
+  one after another (45 ms apart); then the story line types itself out under a dashed rule,
+  ending with the next command as a button. A first open greets you: "This is a real terminal
+  (well, a small one)." A later one: "Welcome back. Pick up where you left off."
+- **Seven leaves for progress.** Outlined until done, filled when done, the next one breathing; a
+  new one pops as it fills. Clicking a filled leaf replays that scene ("A rerun. Back to the
+  trail: ...").
+- **Friendlier misses:** "command not found: stak. So close. Did you mean [stack]".
+- **The reward: the gale.** Finishing the trail says "You've earned something. Brace yourself,
+  then: [rustle]". `rustle` (`leaf-gale` event, `LeafWallpaper.astro`): about six in ten leaves
+  (at most 170) snap off as a wave passes from left to right, 80 more blow in from the left edge,
+  and all of them stream across the screen in gusts and eddies on a second canvas above the page,
+  so they fly over the window and its text (it ignores clicks). The wind builds for half a second,
+  holds, and dies down over a second; the leaves slow, sink and fall away, and the stems regrow
+  their leaves as usual. Still leaves for "reduce motion", with a line saying why.
+
+**How it was checked:** the whole trail driven in headless Chrome: open with `/`, type `help`,
+Enter on an empty line, a typo, a step button, typed steps, a replay from a leaf, the `[Y/n]`
+answer (LinkedIn opened), Esc. Focus was in the prompt line after every step. The gale was
+screenshotted at 0.9, 1.7 and 2.6 seconds.
+
+![The drawer](images/19-drawer.png)
+![On a phone](images/19-drawer-phone.png)
+![The gale](images/19-gale.png)
 
 ## Two older layout bugs, fixed on the way
 
@@ -94,8 +140,6 @@ the home page, a section, an article and with a folder that doesn't exist, insid
 the frame's address read afterwards. Positions were measured to confirm the bar, the output, the
 page and the footer all start at the same x.
 
-![sudo hire agatha](images/19-sudo-hire.png)
-![On a phone](images/19-phone.png)
 ![404](images/19-404.png)
 
 ## Learnings
@@ -111,6 +155,9 @@ page and the footer all start at the same x.
 
 - **Isn't a fake terminal a gimmick?** It's opt-in and small (one file, a table of commands), and
   each answer is useful: the stack, the articles, a way to get in touch.
+- **What did the redesign teach you?** Put the input where the eye already is, show one thing at a
+  time, and make progress visible and rewarded. The first version had every feature and still
+  wasn't fun.
 - **How do you get people to use it?** The same way a good shell does: suggest the next command,
   and make every answer end with a reason to type another.
 - **How do you add a command?** One entry in `COMMANDS` with a description and a function; `help`
