@@ -128,7 +128,13 @@ JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-O
 
 ## Publishing
 
-The site is live at https://moigematino.github.io. Every push to `main` runs
-`.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages (about a
-minute). Articles marked `draft: true` show in `npm run dev` but are left out of the published
-site; remove the line to publish one.
+The site is live at https://moigematino.github.io. Changes go through pull requests:
+
+1. Make the change on a branch, push it, and open a pull request into `main`.
+2. GitHub builds the site for the pull request (the `build` check). It must pass before merging.
+3. Merging publishes it: `.github/workflows/deploy.yml` builds `main` and deploys it to GitHub
+   Pages in about a minute.
+
+`main` is protected, so nothing reaches the live site without a pull request. Articles marked
+`draft: true` show in `npm run dev` but are left out of the published site; remove the line to
+publish one.
