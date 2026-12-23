@@ -47,12 +47,12 @@ The article's URL is `/blog/<file name without .md>/`.
 
 ## Look and feel
 
-A terminal window made of frosted glass, floating over a city-at-night wallpaper. Everything is set
-in JetBrains Mono, about 70 characters a line. The window's title bar is a shell prompt
+A terminal window made of frosted glass, floating over a leaf wallpaper. Text is set in JetBrains
+Mono, about 70 characters a line; page titles in Fraunces, a soft serif. The window's title bar is a shell prompt
 (`agatha@makori:~/projects$`), each page opens with the command that "shows" it (`$ whoami`,
 `$ ls -t writing/`, `$ cat writing/<slug>.md`), article headings keep their `##`, lists use `-`, and
-labels sit in brackets (`[draft]`, `[merged]`). The only cursor is in the title bar's prompt,
-never in the page content.
+project statuses are small indicator lights (`● MERGED`, `● IN REVIEW`). The steady cursor is in
+the title bar's prompt; the home page's typed greeting has its own, which fades once it's done.
 
 **Window controls** (the three dots in the title bar) all do what their colour means on a Mac:
 
@@ -106,8 +106,16 @@ the path updates; the cursor then keeps blinking, like an idle terminal. Within 
 blinks. No cursor without JavaScript or with "reduce motion". The path is also a breadcrumb: `~`
 goes home and the folder after it goes to its section.
 
+**The greeting types itself:** the first time the home page opens in a visit, `whoami` is typed
+after the `$`, then its answer, "Hi, I'm Agatha.", types out letter by letter with a block cursor,
+which blinks twice and fades. About 1.7 seconds in all. Screen readers get the whole heading at
+once, the hidden letters keep their space so nothing below moves, and it runs before the first
+paint so the heading never flashes. Later visits to the home page in the same visit, "reduce
+motion" and no JavaScript show it at once.
+
 The shell command lines are decoration: screen readers skip them, because the heading or text after
-each one says the same thing in words. No tracking, no JavaScript sent to the browser.
+each one says the same thing in words. No tracking, and only small scripts: the wallpaper, the
+window controls, the theme command and the typing.
 
 JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).
 
