@@ -96,7 +96,7 @@ The leaf colours are chosen so every kind of text on the glass passes 4.5:1 even
 darkest leaf (by day) or the lightest (by night).
 
 **Fairy lights** (`src/components/FairyLights.astro`), from 1 December to 6 January: a dotted wire
-above the window with pixel-glow bulbs that swing like pendulums when the pointer passes over them
+hung inside the window under the folders, with pixel-glow bulbs that swing like pendulums when the pointer passes over them
 (or a finger taps them), and all together on `rustle`. They hang still for "reduce motion", and the
 animation only runs while a bulb is moving.
 

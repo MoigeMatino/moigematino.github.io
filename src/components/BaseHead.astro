@@ -35,7 +35,7 @@ const preview = image ? await getImage({ src: image, format: 'png', width: 1200 
 	try {
 		if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
 		if (localStorage.getItem('reading') === '1') document.documentElement.classList.add('reading');
-		// Fairy lights season, 1 December to 6 January (FairyLights.astro): room for them on phones.
+		// Fairy lights season, 1 December to 6 January (FairyLights.astro): room for them above the page.
 		var d = new Date();
 		if (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) document.documentElement.classList.add('lights');
 	} catch {}

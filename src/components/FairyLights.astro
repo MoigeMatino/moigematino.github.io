@@ -1,5 +1,6 @@
 ---
-// A string of fairy lights above the terminal window (#35). The bulbs hang from a dotted wire and
+// A string of fairy lights inside the terminal window, hanging from the bottom of its title bar,
+// under the folders, the way a terminal app might hang them under its tabs (#35). The bulbs hang from a dotted wire and
 // swing like pendulums when the pointer passes over them (or a finger taps them), then settle;
 // "rustle" swings the whole string. Shown in season only: 1 December to 6 January.
 //
@@ -8,18 +9,18 @@
 // motion" the lights hang still. The animation loop only runs while a bulb is moving.
 ---
 
-<canvas class="fairy-lights" aria-hidden="true" hidden></canvas>
+<div class="fairy-row" aria-hidden="true"><canvas class="fairy-lights" hidden></canvas></div>
 
 <script>
 	const canvas = document.querySelector<HTMLCanvasElement>('.fairy-lights');
-	const win = document.querySelector<HTMLElement>('.window');
+	const row = document.querySelector<HTMLElement>('.fairy-row');
 	const ctx = canvas?.getContext('2d');
 	const root = document.documentElement;
 	const today = new Date();
 	const inSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
 
-	if (canvas && win && ctx && inSeason) {
-		const HEIGHT = 46; // the gap above the window, and a little over its edge
+	if (canvas && row && ctx && inSeason) {
+		const HEIGHT = 46; // in the space above the page's first line
 		const SPAN = 72; // distance between the wire's hooks
 		const CORD = 12; // from the wire to the bulb's centre
 		const P = 2; // the size of one "pixel"
@@ -36,16 +37,13 @@
 		root.classList.add('lights');
 		canvas.hidden = false;
 
-		/** The wire's height at x: a scallop between each pair of hooks. */
-		const wireY = (x: number) => 7 + 9 * Math.abs(Math.sin((Math.PI * (x - 6)) / SPAN));
+		/** The wire's height at x: hooked to the title bar's edge, sagging in a scallop between hooks. */
+		const wireY = (x: number) => 1 + 9 * Math.abs(Math.sin((Math.PI * (x - 6)) / SPAN));
 
-		/** Line the canvas up with the window's top edge, and hang one bulb at each low point. */
+		/** Size the canvas to the window's width, and hang one bulb at each low point. */
 		function layout() {
-			const rect = win!.getBoundingClientRect();
-			width = Math.round(rect.width);
+			width = Math.round(row!.getBoundingClientRect().width);
 			const dpr = window.devicePixelRatio || 1;
-			canvas!.style.left = `${rect.left + scrollX}px`;
-			canvas!.style.top = `${rect.top + scrollY - HEIGHT}px`;
 			canvas!.style.width = `${width}px`;
 			canvas!.style.height = `${HEIGHT}px`;
 			canvas!.width = Math.round(width * dpr);
@@ -152,30 +150,28 @@
 			for (const b of bulbs) window.setTimeout(() => swing(b, 0.14 + Math.random() * 0.08), (b.x / width) * 700);
 		});
 		window.addEventListener('resize', layout);
-		// Light and dark, and the window moving (minimised and restored): redraw and line up again.
-		new MutationObserver(() => layout()).observe(root, { attributes: true, attributeFilter: ['class'] });
+		// Light and dark: redraw.
+		new MutationObserver(() => draw()).observe(root, { attributes: true, attributeFilter: ['class'] });
 
 		layout();
-		// The fonts can shift the window's height but not its top; one more pass once they're in.
-		document.fonts?.ready.then(layout);
 	}
 </script>
 
 <style>
+	/* A row with no height between the title bar and the page: the lights hang over the page's top
+	   padding, which grows in season to make room for them. */
+	.fairy-row {
+		position: relative;
+		height: 0;
+	}
 	.fairy-lights {
 		position: absolute;
+		top: 0;
+		left: 0;
 		z-index: 2;
 		pointer-events: none;
 	}
-	/* While the window is minimised, or flying to and from the dock, the lights aren't drawn. */
-	:global(html.minimised) .fairy-lights,
-	:global(html.genie) .fairy-lights {
-		display: none;
-	}
-	/* On a phone the window sits close to the top: make room for the lights above it. */
-	@media (max-width: 48rem) {
-		:global(html.lights .window) {
-			margin-top: 2.75rem;
-		}
+	:global(html.lights main.wrap) {
+		padding-top: 3.25rem;
 	}
 </style>
