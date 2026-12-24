@@ -11,7 +11,7 @@ export type Status =
 	| 'in review'
 	| 'deployed'
 	| 'building'
-	| 'revamp next' // a first version exists; it's the next one to be reworked
+	| 'revamping' // a first version exists, and it's being reworked now
 	| 'revamp planned' // a first version exists; a rework is queued
 	| 'planned'
 	| 'archived';
@@ -203,9 +203,9 @@ export const groups: Group[] = [
 			{
 				name: 'Claude code review agent',
 				summary:
-					'Being rebuilt: an agent that reviews a pull request the way a senior engineer would, with read-only access to the code. It will be measured against bugs I plant on purpose: how many it catches, and how many false alarms it raises.',
+					'Being rebuilt: an agent that reviews code the way a senior engineer reviews a pull request, with read-only access. The agent is built and tested; next, a benchmark of bugs I plant on purpose, to count how many it catches and how many false alarms it raises.',
 				stack: ['Python', 'Claude Agent SDK'],
-				status: 'building',
+				status: 'revamping',
 				links: [{ label: 'Source', href: `${GH}/claude-code-review-agent` }],
 			},
 			{
@@ -226,7 +226,7 @@ export const groups: Group[] = [
 				summary:
 					'Websites go down and certificates expire without anyone noticing. PulseCheck watches uptime and SSL expiry, and alerts by email, SMS or Slack.',
 				stack: ['FastAPI', 'Celery', 'RabbitMQ', 'Postgres'],
-				status: 'revamp next',
+				status: 'revamp planned',
 				links: [{ label: 'Source', href: `${GH}/pulse-check` }],
 			},
 			{
