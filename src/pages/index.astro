@@ -28,38 +28,13 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 			if you like terminals, type <code>help</code> after the <code>$</code> at the top.
 		</p>
 	</section>
-
-	<section class="status" aria-labelledby="status-title">
-		<Cmd run="./agatha.exe --status" />
-		<div class="status-panel">
-			<p class="status-title" id="status-title">AGATHA.EXE</p>
-			<dl>
-				{
-					STATUS.map((s) => (
-						<>
-							<dt>{s.label}</dt>
-							<dd>
-								{s.href ? <a href={s.href}>{s.value}</a> : s.value}
-								{s.hint && (
-									<>
-										{' '}
-										<span class="status-hint">({s.hint})</span>
-									</>
-								)}
-							</dd>
-						</>
-					))
-				}
-			</dl>
-		</div>
-	</section>
 	<script is:inline>
 		// "whoami", typed, then its answer typed out with a block cursor: once per visit, the first
 		// time the home page opens. Runs inline, before the first paint, so the heading never flashes
 		// in full and then disappears. Screen readers get the whole heading at once (aria-label), and
 		// hidden letters keep their space, so nothing below moves. Skipped for "reduce motion".
 		(function () {
-			var intro = document.currentScript && document.currentScript.previousElementSibling;
+			var intro = document.querySelector('.intro'); // by class, not position: #56
 			var h1 = intro && intro.querySelector('h1');
 			var cmd = intro && intro.querySelector('.cmd');
 			var command = cmd && cmd.lastChild;
@@ -117,6 +92,31 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 			setTimeout(typeCommand, 180, 1);
 		})();
 	</script>
+
+	<section class="status" aria-labelledby="status-title">
+		<Cmd run="./agatha.exe --status" />
+		<div class="status-panel">
+			<p class="status-title" id="status-title">AGATHA.EXE</p>
+			<dl>
+				{
+					STATUS.map((s) => (
+						<>
+							<dt>{s.label}</dt>
+							<dd>
+								{s.href ? <a href={s.href}>{s.value}</a> : s.value}
+								{s.hint && (
+									<>
+										{' '}
+										<span class="status-hint">({s.hint})</span>
+									</>
+								)}
+							</dd>
+						</>
+					))
+				}
+			</dl>
+		</div>
+	</section>
 
 	<section aria-labelledby="writing">
 		<Cmd run="ls -t writing/" />
