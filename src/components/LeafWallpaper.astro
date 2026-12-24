@@ -442,12 +442,17 @@
 			galeDrawn = over;
 		}
 
+		let lastScroll = -Infinity;
+		window.addEventListener('scroll', () => (lastScroll = performance.now()), { passive: true });
+
 		function loop(t: number) {
 			// While the window minimises or restores (the genie), the leaves keep moving but aren't
 			// redrawn: one less thing for the glass to re-blur during the animation, and a gust that
 			// starts with the restore is already on its way when drawing resumes.
 			step(t);
-			if (!document.documentElement.classList.contains('genie')) draw();
+			// Nor while the page scrolls (#54): the leaves keep moving, and catch up a moment after.
+			const scrolling = t - lastScroll < 150;
+			if (!document.documentElement.classList.contains('genie') && !scrolling) draw();
 			frame = requestAnimationFrame(loop);
 		}
 
