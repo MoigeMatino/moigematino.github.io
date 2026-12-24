@@ -416,7 +416,7 @@ const crumb = here.startsWith('/blog/')
 	}
 	.controls {
 		display: flex;
-		gap: 8px;
+		gap: 10px; /* with the 24px hit areas below, each dot owns a full 24px target (WCAG 2.5.8) */
 		flex: none;
 	}
 	.dot {
@@ -437,7 +437,7 @@ const crumb = here.startsWith('/blog/')
 	.dot::after {
 		content: '';
 		position: absolute;
-		inset: -6px;
+		inset: -5px;
 	}
 	.dot[hidden] {
 		display: none;
@@ -536,6 +536,13 @@ const crumb = here.startsWith('/blog/')
 		font: inherit;
 		font-weight: 400;
 		caret-color: var(--user);
+	}
+	/* Tabbed to with a keyboard, the field is half a character wide: outline the whole prompt so
+	   it's clear where you are (#18). Typing or Enter opens the terminal. */
+	.prompt:has(.term-input:focus-visible) {
+		outline: 2px solid var(--link);
+		outline-offset: 3px;
+		border-radius: 3px;
 	}
 	/* Phones zoom into inputs under 16px; this keeps the page still. */
 	@media (pointer: coarse) {

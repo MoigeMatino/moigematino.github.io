@@ -1243,7 +1243,20 @@ if (prompt && launcher && launcherGhost && drawer && screen && field && suggest)
 	fit();
 
 	// The title bar's prompt opens the drawer and hands the typing over to its prompt line.
-	launcher.addEventListener('focus', () => show());
+	// With a keyboard, Tab passes through it like any field, on to the menu (#18): the drawer
+	// opens when you type there, carrying the letters over, or press Enter.
+	launcher.addEventListener('keydown', (e) => {
+		if (e.key !== 'Enter') return;
+		e.preventDefault();
+		show();
+	});
+	launcher.addEventListener('input', () => {
+		const typed = launcher.value;
+		launcher.value = '';
+		show();
+		field.value = typed;
+		fit();
+	});
 	prompt.addEventListener('click', (e) => {
 		if (!(e.target as Element).closest('a')) show();
 	});
@@ -1280,10 +1293,11 @@ if (prompt && launcher && launcherGhost && drawer && screen && field && suggest)
 		} else if (e.key === 'ArrowRight' && field.selectionStart === field.value.length) {
 			if (accept()) e.preventDefault();
 		} else if (e.key === 'Tab') {
-			if (accept()) return e.preventDefault();
-			// Otherwise complete a command name when only one fits.
+			// Tab completes what you've typed. With nothing typed it moves on like any Tab, rather
+			// than filling in the faded suggestion (Enter runs that already) (#18).
 			const typed = field.value.trimStart();
-			if (!typed) return;
+			if (!typed || e.shiftKey) return;
+			if (accept()) return e.preventDefault();
 			const options = Object.keys(COMMANDS).filter((n) => n.startsWith(typed) && n !== typed);
 			if (options.length !== 1) return;
 			e.preventDefault();
