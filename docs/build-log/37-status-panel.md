@@ -26,7 +26,7 @@ engineering).
 |---|---|
 | status | building |
 | current focus | AI that earns trust |
-| now building | a bank-fee assistant that cites its sources (links to Projects) |
+| now building | ask about any bank fee, get the exact figure and where it came from (links to Projects); first drafted as "a bank-fee assistant that cites its sources", which Agatha found unclear |
 | learning | forward deployed engineering: AI on real problems, for real users |
 | favourite tool | Claude Code |
 | debugger | whiteboard marker (then the editor) |
