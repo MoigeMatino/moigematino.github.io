@@ -351,9 +351,13 @@ const COMMANDS: Record<string, Command> = {
 	ls: {
 		about: 'list folders, or the articles in writing/',
 		run: (t) => {
-			const { args, print } = t;
+			// Options: "-a" shows the hidden file; any other ("-t", "-l") is accepted and ignored, as the
+			// pages print "ls -t writing/" (#50).
+			const flags = t.args.filter((a) => a.startsWith('-'));
+			const args = t.args.filter((a) => !a.startsWith('-'));
+			const { print } = t;
 			// "ls -a" (or -la, -al): the folders, plus the hidden file that holds the easter-egg hunt.
-			if (/^-[al]*a[al]*$/.test(args[0] ?? '')) {
+			if (flags.some((f) => /^-[a-z]*a/.test(f)) && !args.length) {
 				return void print([
 					link('writing/', PLACES.writing),
 					'  ',
@@ -370,6 +374,10 @@ const COMMANDS: Record<string, Command> = {
 				return void print(...posts.map((p): Line => [link(p.title, p.href)]));
 			}
 			if (where === 'projects') return COMMANDS.projects.run(t);
+			// The footer's "ls ~/links".
+			if (where === 'links') {
+				return void print([link('github', GITHUB_URL), '  ', link('linkedin', LINKEDIN_URL), '  ', link('rss', '/rss.xml')]);
+			}
 			if (where in PLACES && where !== '~') return void print([link(`${where}/`, PLACES[where])]);
 			if (where && where !== '~' && where !== '.') return void print(`ls: ${args[0]}: no such file or directory`);
 			print([link('writing/', PLACES.writing), '  ', link('projects/', PLACES.projects), '  ', link('about/', PLACES.about)]);
@@ -807,6 +815,16 @@ HIDDEN.cat = {
 	about: '',
 	run: ({ args, print }) => {
 		const file = args.join(' ');
+		// The About page's "cat about.md": its first two paragraphs (keep in step with about.astro),
+		// and the way to the whole page (#50).
+		if (/^(~\/)?about(\.md)?$/.test(file)) {
+			return void print(
+				"I'm Agatha, a software engineer building backend systems and APIs in Python. At work, I solve problems in complex systems; I enjoy understanding how they work and turning ideas into software people can depend on.",
+				"Outside work, I'm exploring AI that earns trust, and particularly the gap between an AI demo and something people can actually rely on.",
+				'',
+				['The whole page: ', link('about/', PLACES.about)],
+			);
+		}
 		if (file !== '.easter-eggs') {
 			return void print(file ? `cat: ${file}: no such file or directory` : 'cat: which file? Try: ls -a');
 		}
@@ -821,7 +839,7 @@ HIDDEN.cat = {
 
 /** Which trail step a command counts as. */
 function chapter(name: string, args: string[]): string {
-	const folder = args[0]?.replace(/^~\//, '').replace(/\/+$/, '');
+	const folder = args.find((a) => !a.startsWith('-'))?.replace(/^~\//, '').replace(/\/+$/, ''); // skip options: ls -t writing/
 	if (name === 'ls' && folder === 'writing') return 'ls writing';
 	if (name === 'ls' && folder === 'projects') return 'projects';
 	if (name === 'writing') return 'ls writing';
