@@ -2,6 +2,7 @@
 import Cmd from '../components/Cmd.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Page from '../layouts/Page.astro';
+import { STATUS } from '../data/status';
 import { allPosts } from '../lib/posts';
 
 const posts = await allPosts();
@@ -26,6 +27,31 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 			<a href="/projects/">See what I've built</a> or <a href="/about/">read more about me</a>. Or,
 			if you like terminals, type <code>help</code> after the <code>$</code> at the top.
 		</p>
+	</section>
+
+	<section class="status" aria-labelledby="status-title">
+		<Cmd run="./agatha.exe --status" />
+		<div class="status-panel">
+			<p class="status-title" id="status-title">AGATHA.EXE</p>
+			<dl>
+				{
+					STATUS.map((s) => (
+						<>
+							<dt>{s.label}</dt>
+							<dd>
+								{s.href ? <a href={s.href}>{s.value}</a> : s.value}
+								{s.hint && (
+									<>
+										{' '}
+										<span class="status-hint">({s.hint})</span>
+									</>
+								)}
+							</dd>
+						</>
+					))
+				}
+			</dl>
+		</div>
 	</section>
 	<script is:inline>
 		// "whoami", typed, then its answer typed out with a block cursor: once per visit, the first
@@ -206,6 +232,50 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 	@media (max-width: 40rem) {
 		.posts li {
 			grid-template-columns: 1fr;
+		}
+	}
+	/* AGATHA.EXE: a program's status readout, in a small framed panel. Labels in the secondary
+	   colour, values in the text colour; on a phone each label sits above its value. */
+	.status {
+		margin: 0 0 2.5rem;
+	}
+	.status-panel {
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		padding: 0.9rem 1.2rem 1rem;
+		background: var(--code-bg);
+	}
+	.status-title {
+		margin: 0 0 0.7rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px dashed var(--rule);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--user);
+	}
+	.status dl {
+		display: grid;
+		grid-template-columns: 15ch 1fr;
+		gap: 0.35rem 1.5ch;
+		margin: 0;
+		font-size: 0.92rem;
+	}
+	.status dt {
+		color: var(--muted);
+	}
+	.status dd {
+		margin: 0;
+	}
+	.status-hint {
+		color: var(--muted);
+	}
+	@media (max-width: 34rem) {
+		.status dl {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+		.status dd {
+			margin-bottom: 0.55rem;
 		}
 	}
 </style>

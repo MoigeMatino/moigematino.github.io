@@ -18,6 +18,7 @@
 
 import { GITHUB_URL, LINKEDIN_URL } from '../consts';
 import { groups } from '../data/projects';
+import { STATUS } from '../data/status';
 
 type Piece =
 	| string
@@ -783,6 +784,25 @@ function discover(egg: string | undefined, announce = true) {
 	]);
 }
 
+// "./agatha.exe --status": the home page's status panel, printed here (#10). The page shows the
+// command, so typing it has to work.
+HIDDEN['./agatha.exe'] = {
+	about: '',
+	run: ({ args, print }) => {
+		if (args.length && !/^--?status$/i.test(args[0])) return void print(['usage: ', runs('./agatha.exe --status')]);
+		const width = Math.max(...STATUS.map((s) => s.label.length)) + 3;
+		print(
+			[{ text: 'AGATHA.EXE', tone: 'warn' }],
+			...STATUS.map((s): Line => [
+				dim(s.label.padEnd(width)),
+				s.href ? link(s.value, s.href) : s.value,
+				...(s.hint ? [dim(` (${s.hint})`)] : []),
+			]),
+		);
+	},
+};
+HIDDEN['agatha.exe'] = HIDDEN['./agatha.exe'];
+
 HIDDEN.cat = {
 	about: '',
 	run: ({ args, print }) => {
@@ -810,7 +830,7 @@ function chapter(name: string, args: string[]): string {
 }
 
 /** Commands that take something after their name ("cd projects"). Others must be typed exactly. */
-const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat', 'bake', 'man', 'ping']);
+const TAKES_ARGS = new Set(['cd', 'ls', 'theme', 'trail', 'cat', 'bake', 'man', 'ping', './agatha.exe', 'agatha.exe']);
 
 /**
  * The command a line means: an exact match, or a command that takes arguments followed by them.
