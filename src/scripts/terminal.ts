@@ -196,7 +196,7 @@ const STATUS_TONE: Record<string, 'ok' | 'warn' | 'dim'> = {
 	deployed: 'ok',
 	'in review': 'warn',
 	building: 'warn',
-	'revamp next': 'warn',
+	revamping: 'warn',
 };
 
 /** The Zen of Python (PEP 20), one line per "import this". */
