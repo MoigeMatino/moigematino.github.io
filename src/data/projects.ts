@@ -54,10 +54,10 @@ export const groups: Group[] = [
 					],
 					[
 						'measured',
-						'169 tests, with a fake Claude so tests never call the API. On customer-worded questions, vector search puts the right section in the top 3 for 67% against 40% for keyword search. A 30-question answer evaluation is built and runs once the API key is added.',
+						"169 tests, with a fake Claude so tests never call the API. On customer-worded questions, vector search puts the right section in the top 3 for 67% against 40% for keyword search. A 30-question answer evaluation is built; it hasn't been run against Claude yet.",
 					],
 					['shipped', 'One Docker image on Render (about 345 MB of 512), with a rate limit and a daily spending cap.'],
-					['status', 'Deployed. Answering switches on when its API key is added.'],
+					['status', 'Deployed on Render. Live answers switch on once the production API key is added; the answer evaluation runs then.'],
 				],
 				stack: ['Python', 'FastAPI', 'Claude', 'RAG', 'Docker'],
 				status: 'deployed',
