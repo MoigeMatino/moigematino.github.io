@@ -76,6 +76,50 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 				cursor.remove();
 				root.classList.remove('hello-typing'); // hand over to the title bar's cursor
 			}
+			// The hand-over (#59, made organic): the same cursor lifts off the end of the greeting and
+			// glides up to the title bar, shrinking to its size, then the title bar's cursor takes over
+			// in exactly that spot. If either end is off screen, it simply hands over.
+			function glide() {
+				var target = document.querySelector('.prompt .term-cursor');
+				var fs = parseFloat(getComputedStyle(h1).fontSize);
+				var r = cursor.getBoundingClientRect();
+				// The cursor is drawn by ::after: 0.08em in from the span, 0.5em wide, 1em tall,
+				// its bottom 0.12em below the span's.
+				var from = { left: r.left + 0.08 * fs, top: r.bottom + 0.12 * fs - fs, width: 0.5 * fs, height: fs };
+				var to = target && target.getBoundingClientRect();
+				var onScreen = function (b) {
+					return b && b.width > 0 && b.top >= 0 && b.top + b.height <= innerHeight;
+				};
+				if (!onScreen(from) || !onScreen(to) || !document.body.animate) return done();
+				var dot = document.createElement('div');
+				dot.setAttribute('aria-hidden', 'true');
+				dot.style.cssText =
+					'position:fixed;z-index:50;pointer-events:none;opacity:.85;left:0;top:0;' +
+					'width:' + from.width + 'px;height:' + from.height + 'px;' +
+					'background:' + getComputedStyle(h1).color + ';' +
+					'transform:translate(' + from.left + 'px,' + from.top + 'px)';
+				document.body.appendChild(dot);
+				cursor.style.visibility = 'hidden';
+				// A gentle arc: it rises a little faster than it travels sideways, like a hand moving up.
+				var mid = { x: from.left + (to.left - from.left) * 0.4, y: from.top + (to.top - from.top) * 0.62 };
+				dot.animate(
+					[
+						{ transform: 'translate(' + from.left + 'px,' + from.top + 'px)', width: from.width + 'px', height: from.height + 'px' },
+						{ transform: 'translate(' + mid.x + 'px,' + mid.y + 'px)', offset: 0.5 },
+						{ transform: 'translate(' + to.left + 'px,' + to.top + 'px)', width: to.width + 'px', height: to.height + 'px', background: getComputedStyle(target).backgroundColor },
+					],
+					{ duration: 650, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' },
+				).onfinish = function () {
+					done();
+					// Start the title bar's blink "on", so the cursor is there the moment it lands.
+					target.style.animation = 'none';
+					void target.offsetWidth;
+					target.style.animation = '';
+					requestAnimationFrame(function () {
+						dot.remove();
+					});
+				};
+			}
 			function typeCommand(i) {
 				command.nodeValue = typed.slice(0, i);
 				if (i < typed.length) return setTimeout(typeCommand, 55, i + 1);
@@ -90,8 +134,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 					h1.insertBefore(cursor, letters[i + 1] || null);
 					return setTimeout(typeHeading, 65, i + 1);
 				}
-				cursor.classList.add('resting'); // blinks a few times, then fades away
-				setTimeout(done, 2200);
+				cursor.classList.add('resting'); // blinks twice, then moves on
+				setTimeout(glide, 2000);
 			}
 			setTimeout(typeCommand, 180, 1);
 		})();
@@ -186,17 +230,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 		bottom: -0.15em;
 	}
 	.intro :global(.hello-cursor.resting)::after {
-		animation:
-			hello-blink 1s steps(1) 2,
-			hello-fade 0.3s ease 2s forwards;
+		animation: hello-blink 1s steps(1) 2;
 	}
 	@keyframes hello-blink {
 		50% {
-			opacity: 0;
-		}
-	}
-	@keyframes hello-fade {
-		to {
 			opacity: 0;
 		}
 	}
