@@ -82,13 +82,16 @@ export const groups: Group[] = [
 				summary:
 					"When a member shows their insurance card at a hospital, the hospital needs to know right then whether they're covered. I built the platform's integration with the external network that answers that question.",
 				facts: [
-					['built', 'OAuth2 token flows to authenticate with the network, eligibility checks, and claims.'],
+					[
+						'built',
+						'OAuth2 token flows to authenticate with the network, eligibility checks, and claims, across the Python platform and a Go orchestrator service that runs the eligibility sequence with the network.',
+					],
 					[
 						'recorded',
 						"More than 90 behaviours of the vendor's system that had never been written down: the responses, edge cases and quirks the integration has to handle.",
 					],
 				],
-				stack: ['Python', 'OAuth2'],
+				stack: ['Python', 'Go', 'OAuth2'],
 				links: [],
 			},
 			{
