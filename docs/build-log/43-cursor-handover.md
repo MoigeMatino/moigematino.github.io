@@ -26,6 +26,12 @@ greeting types (checked at 0, 1 and 2.5 s), visible from the hand-over at about 
 afterwards (sampled every 250 ms: 1101100110), with the suggestion fading in about 2 s later. On a
 repeat visit the title-bar cursor shows straight away.
 
+## Learnings
+
+1. **A merge can pass the build and still break CSS.** Resolving a conflict with the final pass
+   (#55) joined two rules that had shared one closing brace; the build accepted it. Reading the
+   merged lines caught it, and both features were re-checked in the browser afterwards.
+
 ## Questions you could be asked
 
 - **Why a class on the page rather than an event?** The class works whichever script runs first,
