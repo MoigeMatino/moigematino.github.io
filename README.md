@@ -157,6 +157,15 @@ window controls, the theme command, the typing and the terminal.
 
 JetBrains Mono is under the SIL Open Font License (`public/fonts/JetBrainsMono-OFL.txt`).
 
+**Pull quotes** in articles: a sentence already in the article, set large like a newspaper's sound
+bite. Put it on its own line in the Markdown, a couple of paragraphs after the sentence:
+
+```html
+<aside class="pull-quote" aria-hidden="true">The sentence, copied word for word.</aside>
+```
+
+`aria-hidden` stops screen readers reading it twice. One or two per article.
+
 ## Publishing
 
 The site is live at https://moigematino.github.io. Every change starts as an issue, then goes

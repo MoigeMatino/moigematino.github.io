@@ -17,6 +17,8 @@ is a single large poster of tables, and the fees are all there. But reading it c
 notice that gap takes a while, and comparing it with other banks means doing the same with a
 different poster, in different words, for every bank you'd consider.
 
+<aside class="pull-quote" aria-hidden="true">Same money, same destination, five times the fee.</aside>
+
 I don't think most people do that. I didn't, before this project.
 
 ## The same job, different prices
@@ -73,6 +75,8 @@ fingerprint of the exact guide it was built from (a SHA-256 hash, if you're curi
 to run on a different edition without a person reviewing it first. Turn that check around, and
 instead of "stop, this isn't the guide I know", it says "this bank just published something new,
 here's what changed".
+
+<aside class="pull-quote" aria-hidden="true">The model writes the sentence. The numbers come from rows a person has checked.</aside>
 
 ## What already works
 

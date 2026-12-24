@@ -12,6 +12,8 @@ But let’s really be honest: having to manually check code for formatting incon
 
 Here’s the good news: a better way exists. Cue in pre-commit hooks - one of Git’s unsung and underappreciated features and my personal hero for maintaining clean code automatically.
 
+<aside class="pull-quote" aria-hidden="true">But let’s really be honest: having to manually check code for formatting inconsistencies like missing new lines or checking for spelling mistakes is as fun as watching paint dry.</aside>
+
 ## What are pre-commit hooks?
 
 Pre-commit hooks are scripts executed before committing changes to a repository i.e when you run `git commit`. They can be used to automate tasks, such as testing and enforcing code quality standards by way of formatting, linting, spell checking etc.
