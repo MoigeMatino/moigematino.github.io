@@ -1,10 +1,9 @@
 ---
 title: "How do you teach an AI to say \"I don't know\"? Not the way I first tried."
 description: "My shortcut for spotting questions an AI couldn't answer would have turned away most of the good ones. What I did instead."
-pubDate: 2026-12-22
+pubDate: 2026-12-24
 tags: [ai, rag, llm]
 image: ./images/threshold-scores.png
-draft: true
 ---
 
 I've been building an assistant that answers questions about bank fees. You ask "How much does it

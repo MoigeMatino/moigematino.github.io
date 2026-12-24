@@ -1,10 +1,9 @@
 ---
 title: "What if every bank fee in Kenya were one question away?"
 description: "Sending the same KES 50,000 can cost KES 100 or KES 500 at one bank. What I'd build so nobody pays the extra by accident."
-pubDate: 2026-12-29
+pubDate: 2027-01-05
 tags: [fintech, ai, kenya]
 image: ./images/fee-pairs.png
-draft: true
 ---
 
 Say you need to send KES 50,000 from your NCBA account to someone at another bank. Do it with

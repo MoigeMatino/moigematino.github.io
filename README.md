@@ -182,7 +182,8 @@ through a pull request:
 
 `main` is protected, so nothing reaches the live site without a pull request. Articles marked
 `draft: true` show in `npm run dev` but are left out of the published site; remove the line to
-publish one.
+publish one. **To schedule an article**, give it a future `pubDate` and no `draft` line: the
+site rebuilds every morning at 06:00 Nairobi time and publishes it on that date.
 
 **Cross-posting (#14).** New articles are published here first, and this site is the original:
 an article with no `canonicalURL` tells search engines its own page is the one to rank. When
