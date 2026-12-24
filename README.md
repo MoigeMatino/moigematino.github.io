@@ -183,3 +183,14 @@ through a pull request:
 `main` is protected, so nothing reaches the live site without a pull request. Articles marked
 `draft: true` show in `npm run dev` but are left out of the published site; remove the line to
 publish one.
+
+**Cross-posting (#14).** New articles are published here first, and this site is the original:
+an article with no `canonicalURL` tells search engines its own page is the one to rank. When
+posting a copy elsewhere, point the copy back here, so the copies don't compete with the original:
+
+- dev.to: `canonical_url: https://moigematino.github.io/blog/<slug>/` in the post's front matter.
+- Hashnode: "Are you republishing?" → the original URL. Medium: Import a story from the URL (it
+  sets the canonical link itself). LinkedIn and X: share the link, or post a summary that links to it.
+
+Only the three 2024 articles work the other way round: Hashnode is their original, so they carry
+`canonicalURL`.
