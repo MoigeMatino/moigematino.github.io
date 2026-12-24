@@ -22,7 +22,23 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 					{group.title.toLowerCase()}
 				</h2>
 				{group.intro && <p class="muted">{group.intro}</p>}
-				{group.projects.map((p) => (
+				{group.compact && (
+					<ul class="compact">
+						{group.projects.map((p) => (
+							<li>
+								<span class="compact-name">{p.name}</span>
+								{p.links.filter((l) => shown(l.href)).map((l) => (
+									<>
+										{' '}
+										<a href={l.href}>[{l.label.toLowerCase()}]</a>
+									</>
+								))}
+								<span class="compact-summary muted">{p.summary}</span>
+							</li>
+						))}
+					</ul>
+				)}
+				{!group.compact && group.projects.map((p) => (
 					<article class:list={['project', { featured: group.title === 'Featured' }]}>
 						<h3>
 							{p.name}
@@ -155,5 +171,24 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 	}
 	.links a:hover {
 		text-decoration: underline;
+	}
+	/* Earlier work (#67): a plain list, so first versions don't compete with the work above. */
+	.compact {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px dashed var(--rule);
+	}
+	.compact li {
+		padding: 0.7rem 0;
+		border-bottom: 1px dashed var(--rule);
+	}
+	.compact-name {
+		font-weight: 700;
+	}
+	.compact-summary {
+		display: block;
+		font-size: 0.92rem;
+		margin-top: 0.2rem;
 	}
 </style>

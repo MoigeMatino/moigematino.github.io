@@ -300,7 +300,7 @@ document.addEventListener('keydown', (e) => {
 /** Who Agatha is, in two lines: shared by whoami and man agatha. */
 const INTRO = [
 	'Agatha Makori, software engineer, in Kenya.',
-	'Mostly Python, backend systems and APIs. Increasingly, AI that people can rely on: answers that show where they came from, and say "I don\'t know" when they should.',
+	'Backend systems and APIs in Python and Go, since 2019. Increasingly, AI that people can rely on: answers that show where they came from, and say "I don\'t know" when they should.',
 ];
 
 const COMMANDS: Record<string, Command> = {
@@ -344,8 +344,8 @@ const COMMANDS: Record<string, Command> = {
 					print([`  ${p.name} `, ...status]);
 				}
 			}
-			const more = groups.find((g) => g.title === 'More projects')?.projects.length ?? 0;
-			print(dim('# more'), `  ${more} earlier projects, each getting a revamp.`, ['  The whole story: ', link('projects/', PLACES.projects)]);
+			const count = (title: string) => groups.find((g) => g.title === title)?.projects.length ?? 0;
+			print(dim('# more'), `  ${count('In progress')} in progress, ${count('More projects') + count('Earlier work')} more.`, ['  The whole story: ', link('projects/', PLACES.projects)]);
 		},
 	},
 	ls: {
@@ -445,7 +445,7 @@ const COMMANDS: Record<string, Command> = {
 			print('[sudo] checking requirements...');
 			await pause(450);
 			for (const check of [
-				'Python and backend engineering',
+				'Python, Go and backend engineering',
 				'APIs and third-party integrations',
 				'Production debugging',
 				'Database and systems thinking',
@@ -819,7 +819,7 @@ HIDDEN.cat = {
 		// and the way to the whole page (#50).
 		if (/^(~\/)?about(\.md)?$/.test(file)) {
 			return void print(
-				"I'm Agatha, a software engineer building backend systems and APIs in Python. At work, I solve problems in complex systems; I enjoy understanding how they work and turning ideas into software people can depend on.",
+				"I'm Agatha, a software engineer. I've built backend systems and APIs professionally since late 2019, in Python and Go. At work, I solve problems in complex systems; I enjoy understanding how they work and turning ideas into software people can depend on.",
 				"Outside work, I'm exploring AI that earns trust, and particularly the gap between an AI demo and something people can actually rely on.",
 				'',
 				['The whole page: ', link('about/', PLACES.about)],
