@@ -337,7 +337,7 @@ const COMMANDS: Record<string, Command> = {
 	projects: {
 		about: 'what I built and fixed',
 		run: ({ print }) => {
-			for (const group of groups.filter((g) => g.title === 'Featured' || g.title === 'Open source')) {
+			for (const group of groups.filter((g) => ['Featured', 'At work', 'Open source'].includes(g.title))) {
 				print(dim(`# ${group.title.toLowerCase()}`));
 				for (const p of group.projects) {
 					const status: Piece[] = p.status ? [{ text: `● ${p.status}`, tone: STATUS_TONE[p.status] ?? 'dim' }] : [];

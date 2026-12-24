@@ -9,10 +9,10 @@ const live = new Set((await allPosts()).map((post) => `/blog/${post.id}/`));
 const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 ---
 
-<Page title="Projects" description="Things Agatha Makori has built, and open-source fixes she has contributed: the problem, the approach and the outcome for each.">
+<Page title="Projects" description="Things Agatha Makori has built, at work and on her own, and open-source fixes she has contributed: the problem, the approach and the outcome for each.">
 	<Cmd run="ls projects/" />
 	<h1>Projects</h1>
-	<p>Things I've built, and fixes I've contributed to open source.</p>
+	<p>Things I've built, at work and on my own, and fixes I've contributed to open source.</p>
 
 	{
 		groups.map((group) => (
