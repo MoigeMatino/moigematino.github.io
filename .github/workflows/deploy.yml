@@ -1,5 +1,5 @@
 # Build the site on every pull request (a check that must pass before merging), and build and
-# publish it to GitHub Pages when a change reaches main.
+# publish it to GitHub Pages when a change reaches main, and every morning for scheduled articles.
 name: Build and deploy
 
 on:
@@ -8,6 +8,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Every morning at 06:00 Nairobi time (03:00 UTC), so an article dated today goes live without
+  # anyone merging anything that day (see src/lib/posts.ts).
+  schedule:
+    - cron: '0 3 * * *'
 
 permissions:
   contents: read
