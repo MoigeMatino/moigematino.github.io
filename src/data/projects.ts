@@ -27,7 +27,8 @@ export type Project = {
 	status?: Status;
 };
 
-export type Group = { title: string; intro?: string; projects: Project[] };
+/** compact: a short list (name, summary, link), for earlier work kept for the record. */
+export type Group = { title: string; intro?: string; compact?: boolean; projects: Project[] };
 
 const GH = 'https://github.com/MoigeMatino';
 
@@ -197,70 +198,16 @@ export const groups: Group[] = [
 		],
 	},
 	{
-		title: 'More projects',
-		intro: 'Earlier work. Each first version is linked, and each is getting a revamp, starting with Peak Performance.',
+		title: 'In progress',
 		projects: [
 			{
 				name: 'Claude code review agent',
 				summary:
-					'Reviews a codebase the way a senior engineer approaches a pull request, and writes a structured review. Built on the Claude Agent SDK, with clear limits on what it may touch.',
-				stack: ['TypeScript', 'Claude Agent SDK'],
-				status: 'revamp planned',
+					'Being rebuilt: an agent that reviews a pull request the way a senior engineer would, with read-only access to the code. It will be measured against bugs I plant on purpose: how many it catches, and how many false alarms it raises.',
+				stack: ['Python', 'Claude Agent SDK'],
+				status: 'building',
 				links: [{ label: 'Source', href: `${GH}/claude-code-review-agent` }],
 			},
-			{
-				name: 'Peak Performance',
-				summary:
-					'For people working under pressure: sixty-second daily check-ins that turn into insights tied to their own baseline. I was the sole developer: design, backend, front end and deployment.',
-				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
-				status: 'revamp next',
-				links: [],
-			},
-			{
-				name: 'PulseCheck',
-				summary:
-					'Websites go down and certificates expire without anyone noticing. PulseCheck watches uptime and SSL expiry, and alerts by email, SMS or Slack.',
-				stack: ['FastAPI', 'Celery', 'RabbitMQ', 'Postgres'],
-				status: 'building',
-				links: [{ label: 'Source', href: `${GH}/pulse-check` }],
-			},
-			{
-				name: 'Caching proxy server',
-				summary:
-					'Repeat requests to a slow origin cost time. This command-line proxy forwards requests to the origin and answers repeats from a Redis cache instead.',
-				stack: ['Python', 'Redis', 'HTTP'],
-				status: 'revamp planned',
-				links: [{ label: 'Source', href: `${GH}/caching-proxy-server` }],
-			},
-			{
-				name: 'AfroBites',
-				summary:
-					'An API for discovering, sharing and buying African recipes, where chefs can sell their own, with filters for dietary needs and nutrition.',
-				stack: ['PHP', 'Laravel'],
-				status: 'revamp planned',
-				links: [{ label: 'Source', href: `${GH}/afro-bites` }],
-			},
-			{
-				name: 'Data structures and algorithms in Python',
-				summary:
-					'Problems and worked solutions in Python, adapted from the Structy course, as a study resource for anyone building problem-solving skills.',
-				stack: ['Python'],
-				status: 'revamp planned',
-				links: [{ label: 'Source', href: `${GH}/data-structures-algorithms-python` }],
-			},
-			{
-				name: 'Live dashboard with Postgres and WebSockets',
-				summary:
-					"Database changes pushed to the browser as they happen, using Postgres's LISTEN/NOTIFY, FastAPI and WebSockets. Built following a TestDriven.io tutorial.",
-				stack: ['FastAPI', 'Postgres', 'WebSockets'],
-				status: 'revamp planned',
-				links: [{ label: 'Source', href: `${GH}/fastapi-websockets-dashboard` }],
-			},
-		],
-	},
-	{
-		title: 'In progress',
-		projects: [
 			{
 				name: 'Content scheduler',
 				summary:
@@ -268,6 +215,61 @@ export const groups: Group[] = [
 				stack: ['Python', 'GitHub Actions', 'Claude'],
 				status: 'planned',
 				links: [],
+			},
+		],
+	},
+	{
+		title: 'More projects',
+		projects: [
+			{
+				name: 'PulseCheck',
+				summary:
+					'Websites go down and certificates expire without anyone noticing. PulseCheck watches uptime and SSL expiry, and alerts by email, SMS or Slack.',
+				stack: ['FastAPI', 'Celery', 'RabbitMQ', 'Postgres'],
+				status: 'revamp next',
+				links: [{ label: 'Source', href: `${GH}/pulse-check` }],
+			},
+			{
+				name: 'Caching proxy server',
+				summary:
+					'Repeat requests to a slow origin cost time. This command-line proxy forwards requests to the origin and answers repeats from a Redis cache instead.',
+				stack: ['Python', 'Redis', 'HTTP'],
+				links: [{ label: 'Source', href: `${GH}/caching-proxy-server` }],
+			},
+		],
+	},
+	{
+		// Shown as a compact list (#67): first versions, kept for the record, not the headline.
+		title: 'Earlier work',
+		compact: true,
+		projects: [
+			{
+				name: 'Peak Performance',
+				summary:
+					'For people working under pressure: sixty-second daily check-ins that turn into insights tied to their own baseline. I was the sole developer: design, backend, front end and deployment. The repository is private.',
+				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
+				links: [],
+			},
+			{
+				name: 'AfroBites',
+				summary:
+					'An API for discovering, sharing and buying African recipes, where chefs can sell their own, with filters for dietary needs and nutrition.',
+				stack: ['PHP', 'Laravel'],
+				links: [{ label: 'Source', href: `${GH}/afro-bites` }],
+			},
+			{
+				name: 'Data structures and algorithms in Python',
+				summary:
+					'Problems and worked solutions in Python, adapted from the Structy course, as a study resource for anyone building problem-solving skills.',
+				stack: ['Python'],
+				links: [{ label: 'Source', href: `${GH}/data-structures-algorithms-python` }],
+			},
+			{
+				name: 'Live dashboard with Postgres and WebSockets',
+				summary:
+					"Database changes pushed to the browser as they happen, using Postgres's LISTEN/NOTIFY, FastAPI and WebSockets. Built following a TestDriven.io tutorial.",
+				stack: ['FastAPI', 'Postgres', 'WebSockets'],
+				links: [{ label: 'Source', href: `${GH}/fastapi-websockets-dashboard` }],
 			},
 		],
 	},
