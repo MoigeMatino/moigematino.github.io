@@ -49,6 +49,8 @@ CI/CD changed the game completely by automating the integration, testing and dep
 
 Now let’s explore how Github Actions, a popular automation tool, can supercharge your CI/CD pipelines.
 
+<aside class="pull-quote" aria-hidden="true">CI/CD changed the game completely by automating the integration, testing and deployment process.</aside>
+
 ## Understanding GitHub Actions
 
 ### What is GitHub Actions?

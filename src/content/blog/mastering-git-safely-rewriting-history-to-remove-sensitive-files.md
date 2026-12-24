@@ -27,6 +27,8 @@ You might be thinking, “Why should i be concerned if my repo is private?”. E
 
 `git-filter-repo` is the modern solution for rewriting Git history, officially recommended by the Git community. It replaces the older `git filter-branch` command, offering several advantages:
 
+<aside class="pull-quote" aria-hidden="true">Even if it’s private today, it could be public tomorrow.</aside>
+
 - ⚡ **Performance**: Up to 100x faster than filter-branch.
 - 🛠️ **Safety**: Built-in safeguards against common mistakes.
 - 🎯 **Precision**: More accurate handling of complex rewrites.

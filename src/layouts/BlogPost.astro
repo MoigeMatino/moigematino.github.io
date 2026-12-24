@@ -158,6 +158,33 @@ const showContents = sections.length >= 5;
 	.prose :global(h2) {
 		scroll-margin-top: 1rem;
 	}
+	/*
+	  Pull quotes (#47): a line already in the article, set large, the way a newspaper pulls a sound
+	  bite out of the story. In Markdown:
+	    <aside class="pull-quote" aria-hidden="true">The sentence, copied from the article.</aside>
+	  aria-hidden because the words are already in the text: screen readers shouldn't hear them twice.
+	*/
+	.prose :global(.pull-quote) {
+		position: relative;
+		margin: 2.25rem 0;
+		padding: 1.1rem 0 1.1rem 2.6rem;
+		border-top: 2px solid var(--mark);
+		border-bottom: 1px solid var(--rule);
+		font-family: var(--serif);
+		font-size: clamp(1.25rem, 1rem + 1.1vw, 1.55rem);
+		font-weight: 560;
+		line-height: 1.35;
+		color: var(--heading);
+	}
+	.prose :global(.pull-quote)::before {
+		content: '\201C';
+		position: absolute;
+		left: 0;
+		top: 0.55rem;
+		font-size: 3.4rem;
+		line-height: 1;
+		color: var(--mark);
+	}
 	.prose :global(img) {
 		margin: 1.5rem 0;
 		border: 1px solid var(--rule);

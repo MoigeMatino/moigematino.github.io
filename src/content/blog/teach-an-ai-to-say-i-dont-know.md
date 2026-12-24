@@ -33,6 +33,8 @@ Finding "similar" pieces works like a very fast librarian. Every question and ev
 guide gets turned into a list of numbers that captures its meaning, and the librarian measures
 how close they are. The result is a similarity score: higher means closer.
 
+<aside class="pull-quote" aria-hidden="true">A wrong bank fee with a confident source attached is worse than no answer at all, because the source makes you believe it.</aside>
+
 ## The shortcut I wanted
 
 My plan: if even the closest piece of the guide isn't very close to the question, the answer
@@ -91,6 +93,8 @@ the score is high. Nothing in that one number can say "but the rate itself is mi
 
 Back to the librarian. They can find the shelf that best matches your question. But how well the
 shelf matches tells you nothing about whether the book on it has your answer.
+
+<aside class="pull-quote" aria-hidden="true">The score measures what a question is about, not whether the answer is actually there.</aside>
 
 There's a second problem, and it's the one that bothered me most. The good questions with the
 lowest scores were the ones written in everyday language. "The bank's biggest box" scored low
