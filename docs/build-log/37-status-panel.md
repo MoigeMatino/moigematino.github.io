@@ -34,6 +34,10 @@ engineering).
 | offline | baking (carrot cake) · hiking |
 
 - "fuel" doesn't give away the coffee confession; it points visitors at the terminal.
+- **Typing it works too.** The page prints `$ ./agatha.exe --status`, and Agatha typed it into the
+  terminal and got "command not found". Now `./agatha.exe` (with or without `--status`, with or
+  without the `./`) prints the same readout from the same data file; any other option shows the
+  usage. Not an easter egg: it's printed on the page.
 - On a phone each label sits above its value.
 - Contrast on the panel's own background, over the darkest leaf: labels 6.09:1, values 10.27,
   link and title 6.16.
