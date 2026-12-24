@@ -84,7 +84,7 @@ export const groups: Group[] = [
 				facts: [
 					[
 						'built',
-						'OAuth2 token flows to authenticate with the network, eligibility checks, and claims, across the Python platform and a Go orchestrator service that runs the eligibility sequence with the network.',
+						'Both sides of it: the Python platform, and the Go orchestrator service that runs the eligibility sequence with the network. OAuth2 token flows to authenticate, eligibility checks, and claims.',
 					],
 					[
 						'recorded',

@@ -24,7 +24,8 @@ terminal's `projects` command:
    never been written down (Agatha confirmed they were undocumented before). Agatha added that the
    work includes Go: the line now names the Python platform and a Go orchestrator service that runs
    the eligibility sequence with the network (no service names or internals), and the stack reads
-   Python · Go · OAuth2.
+   Python · Go · OAuth2. She confirmed she built both sides, significantly, so the line
+   says "Both sides of it" instead of leaving it to be inferred.
 2. **Integration latency, down 25%**, on a path carrying more than 150,000 transactions a day.
 3. **99.9% uptime**: under nine hours of downtime a year, for tens of millions of members and more
    than 13,000 providers. "Help keep", since uptime is a team result. Agatha changed the stakes
