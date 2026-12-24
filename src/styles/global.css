@@ -315,6 +315,29 @@ html.minimised .window {
 	}
 }
 
+/*
+  Phones and tablets (#54): see-through without the blur. The blur is recomputed on every frame
+  while the window scrolls over the wallpaper, which a phone can't do smoothly; and the window
+  covers nearly the whole screen there, so the frost was mostly paid for and barely seen. A plain
+  translucent tint costs almost nothing. Light 65% paper, dark 88%: text keeps 4.5:1 or more over
+  the darkest leaf (marks 3:1), checked with no blur. Desktops keep the frosted glass.
+*/
+@media (hover: none) and (pointer: coarse) {
+	:root {
+		--glass-touch: rgba(250, 248, 243, 0.65);
+	}
+	:root.dark {
+		--glass-touch: rgba(26, 26, 24, 0.88);
+	}
+	.window {
+		background:
+			linear-gradient(135deg, var(--glass-sheen), transparent 32%),
+			var(--glass-touch);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
 @media (prefers-reduced-transparency: reduce) {
 	.window {
 		background: var(--glass-solid);
