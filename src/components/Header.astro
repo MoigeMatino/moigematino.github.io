@@ -537,6 +537,17 @@ const crumb = here.startsWith('/blog/')
 		font-weight: 400;
 		caret-color: var(--user);
 	}
+	/* On the home page's first visit the greeting types itself; the title bar's cursor waits until
+	   it's done, then takes over (#59). The faded suggestion and the hint wait too: their fade-in
+	   is paused, so it plays when the greeting hands over. */
+	:global(html.hello-typing) .prompt .cursor,
+	:global(html.hello-typing) .prompt .term-cursor {
+		visibility: hidden;
+	}
+	:global(html.hello-typing) .term-ghost,
+	:global(html.hello-typing) .term-hint {
+		animation-play-state: paused;
+	}
 	/* Phones zoom into inputs under 16px; this keeps the page still. */
 	@media (pointer: coarse) {
 		.term-input {

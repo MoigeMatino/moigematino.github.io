@@ -46,6 +46,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 			} catch (e) {
 				return; // no storage: don't risk typing it on every visit
 			}
+			// One cursor at a time (#59): the title bar's waits until this one has finished.
+			var root = document.documentElement;
+			root.classList.add('hello-typing');
 
 			var text = h1.textContent;
 			var typed = command.nodeValue;
@@ -71,6 +74,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 				h1.textContent = text;
 				h1.removeAttribute('aria-label');
 				cursor.remove();
+				root.classList.remove('hello-typing'); // hand over to the title bar's cursor
 			}
 			function typeCommand(i) {
 				command.nodeValue = typed.slice(0, i);
