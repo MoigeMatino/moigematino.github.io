@@ -70,6 +70,50 @@ export const groups: Group[] = [
 		],
 	},
 	{
+		// Production work (#13). Anonymised: no employer, product or vendor names, and the platform's
+		// scale described loosely, as the platform's, so it can't be traced. Every claim confirmed by
+		// Agatha (24 Dec 2026); there's nothing public to link, so these have no links.
+		title: 'At work',
+		intro:
+			'Production work on a health-insurance platform that connects insurers with hospitals and clinics. Anonymised: no employer, product or vendor names.',
+		projects: [
+			{
+				name: 'Card-based insurance eligibility integration',
+				summary:
+					"When a member shows their insurance card at a hospital, the hospital needs to know right then whether they're covered. I built the platform's integration with the external network that answers that question.",
+				facts: [
+					['built', 'OAuth2 token flows to authenticate with the network, eligibility checks, and claims.'],
+					[
+						'recorded',
+						"More than 90 behaviours of the vendor's system that had never been written down: the responses, edge cases and quirks the integration has to handle.",
+					],
+				],
+				stack: ['Python', 'OAuth2'],
+				links: [],
+			},
+			{
+				name: 'Integration latency, down 25%',
+				summary: "Cut end-to-end latency on the platform's external integrations by 25%.",
+				facts: [
+					['scale', 'A path that carries more than 150,000 transactions a day.'],
+					['stakes', "At that volume, the saving is felt at every provider's front desk, many thousands of times a day."],
+				],
+				stack: ['Python'],
+				links: [],
+			},
+			{
+				name: '99.9% uptime',
+				summary: 'Help keep the platform at 99.9% uptime: under nine hours of downtime a year.',
+				facts: [
+					['users', 'Tens of millions of members and more than 13,000 healthcare providers.'],
+					['stakes', 'An outage can leave a patient at reception, waiting for care.'],
+				],
+				stack: ['Python'],
+				links: [],
+			},
+		],
+	},
+	{
 		title: 'Open source',
 		intro: 'Bugs I found, reported and fixed in libraries other people depend on.',
 		projects: [
