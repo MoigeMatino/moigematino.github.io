@@ -16,6 +16,9 @@ export type Status =
 	| 'planned'
 	| 'archived';
 
+/** A short recording shown on the card: the poster first, the video only when played. */
+export type Video = { src: string; poster: string; caption: string; width: number; height: number };
+
 export type Project = {
 	name: string;
 	/** One or two sentences: what it does, and for whom. */
@@ -25,6 +28,7 @@ export type Project = {
 	stack: string[];
 	links: Link[];
 	status?: Status;
+	video?: Video;
 };
 
 /** compact: a short list (name, summary, link), for earlier work kept for the record. */
@@ -66,6 +70,47 @@ export const groups: Group[] = [
 					{ label: 'Article', href: '/blog/teach-an-ai-to-say-i-dont-know/' },
 					{ label: 'Live demo', href: 'https://tariff-rag.onrender.com' },
 					{ label: 'Source', href: `${GH}/tariff-rag` },
+				],
+			},
+			{
+				name: 'Second look',
+				summary:
+					'A second pair of eyes before you open a pull request, for developers without a senior engineer nearby: what to fix first and why, in plain words, on your own code.',
+				facts: [
+					[
+						'problem',
+						'Without a reviewer close by, the problems a senior engineer would catch (a query anyone can trick, a check the wrong way round) reach the pull request. AI review tools tend to hand back a long list of warnings with no sense of which matter.',
+					],
+					[
+						'approach',
+						'An agent with read-only tools and a guard on every call reviews what your branch changes and answers in a fixed shape: what could happen to a user, why, and a fix. A page walks you through each problem on your code, most urgent first, with the idea behind it.',
+					],
+					[
+						'checks',
+						'A benchmark of 15 bugs I planted on purpose, each proven by a test, in 3 small codebases plus 1 clean one. The answer key is kept where the agent can\'t read it, and the scoring rules were fixed before any run.',
+					],
+					[
+						'measured',
+						"311 tests, with a fake Claude so they never call the API. It hasn't reviewed code with the live model yet: that waits on API billing. Until then its own \"how far to trust me\" page says \"not measured yet\".",
+					],
+					[
+						'shipped',
+						'The public demo is a static page on Vercel that replays answers recorded from the real server, so it loads instantly, holds no key and reads nothing. Real reviews run on your own computer.',
+					],
+					['status', 'Public demo live. The benchmark runs once API billing is set up.'],
+				],
+				stack: ['Python', 'Claude Agent SDK', 'FastAPI', 'SQLite'],
+				status: 'deployed',
+				video: {
+					src: '/videos/second-look-demo.mp4',
+					poster: '/videos/second-look-demo.jpg',
+					caption: 'One minute, recorded from the public demo: a scripted Claude, as the badge says.',
+					width: 1280,
+					height: 800,
+				},
+				links: [
+					{ label: 'Live demo', href: 'https://a-second-look.vercel.app' },
+					{ label: 'Source', href: `${GH}/second-look` },
 				],
 			},
 		],
@@ -200,14 +245,6 @@ export const groups: Group[] = [
 	{
 		title: 'In progress',
 		projects: [
-			{
-				name: 'Claude code review agent',
-				summary:
-					'Being rebuilt: an agent that reviews code the way a senior engineer reviews a pull request, with read-only access. The agent is built and tested; next, a benchmark of bugs I plant on purpose, to count how many it catches and how many false alarms it raises.',
-				stack: ['Python', 'Claude Agent SDK'],
-				status: 'revamping',
-				links: [{ label: 'Source', href: `${GH}/claude-code-review-agent` }],
-			},
 			{
 				name: 'Content scheduler',
 				summary:
