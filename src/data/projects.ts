@@ -207,10 +207,10 @@ export const groups: Group[] = [
 						'fix',
 						'Kill and wait on the process whenever startup fails, including timeouts and cancellation, and shut down any cluster nodes already started. Exception types are unchanged for callers. Three new tests, all failing before the fix.',
 					],
-					['outcome', 'In review.'],
+					['outcome', 'Merged, December 2026.'],
 				],
 				stack: ['Python', 'asyncio'],
-				status: 'in review',
+				status: 'merged',
 				links: [
 					{ label: 'Issue', href: 'https://github.com/nats-io/nats.py/issues/1162' },
 					{ label: 'Pull request', href: 'https://github.com/nats-io/nats.py/pull/1163' },
