@@ -2,9 +2,16 @@
 
 My personal site: articles first, then the things I've built. Plain, fast, free to run.
 
-Built with [Astro](https://astro.build) from its blog starter; hosted (once published) on GitHub
-Pages at https://moigematino.github.io. See [PLAN.md](PLAN.md) for the plan and
+Built with [Astro](https://astro.build) from its blog starter; hosted on GitHub Pages at
+https://moigematino.github.io. See [PLAN.md](PLAN.md) for the plan and
 [docs/build-log/](docs/build-log/) for how it was built.
+
+## Contents
+
+- [Run it on your laptop](#run-it-on-your-laptop)
+- [Where things are](#where-things-are)
+- [Look and feel](#look-and-feel)
+- [Publishing](#publishing)
 
 ## Run it on your laptop
 
