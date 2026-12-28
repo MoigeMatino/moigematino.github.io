@@ -50,6 +50,24 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 							)}
 						</h3>
 						<p>{p.summary}</p>
+						{p.video && (
+							<figure class="video">
+								<video
+									controls
+									playsinline
+									muted
+									preload="none"
+									poster={p.video.poster}
+									width={p.video.width}
+									height={p.video.height}
+									aria-label={`Video: ${p.name}. ${p.video.caption}`}
+								>
+									<source src={p.video.src} type="video/mp4" />
+									<a href={p.video.src}>Watch the video</a>
+								</video>
+								<figcaption class="muted">{p.video.caption}</figcaption>
+							</figure>
+						)}
 						{p.facts && (
 							<dl class="facts">
 								{p.facts.map(([label, text]) => (
@@ -107,6 +125,21 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 	}
 	.featured::before {
 		opacity: 0.6;
+	}
+	.video {
+		margin: 0.6rem 0 0.9rem;
+	}
+	.video video {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		background: var(--rule);
+	}
+	.video figcaption {
+		font-size: 0.85rem;
+		margin-top: 0.35rem;
 	}
 	.project h3 {
 		margin: 0 0 0.5rem;
