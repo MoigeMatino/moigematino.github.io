@@ -121,7 +121,7 @@ export const groups: Group[] = [
 		// Agatha (24 Dec 2026); there's nothing public to link, so these have no links.
 		title: 'At work',
 		intro:
-			'Production work on a health-insurance platform that connects insurers with hospitals and clinics. Anonymised: no employer, product or vendor names.',
+			'Production work on a health-insurance platform that connects insurers with hospitals and clinics.',
 		projects: [
 			{
 				name: 'Card-based insurance eligibility integration',
