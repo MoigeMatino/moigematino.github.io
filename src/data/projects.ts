@@ -123,10 +123,6 @@ export const groups: Group[] = [
 						'Sites go down and certificates expire unnoticed, but a monitor that alerts on every blip gets muted. The job is to be trusted, not loud.',
 					],
 					[
-						'inherited',
-						'The first version looked finished but never scheduled its uptime checks and logged every certificate as invalid. I audited it, fixed the backend first, and ran the whole stack end to end before building any screens.',
-					],
-					[
 						'alerts',
 						'Failed checks become one incident, open until the site has stayed up for 30 minutes, so a flapping site sends one "down" and one "back up", never ten. The price, chosen on purpose: "back up" arrives later. Each alert has a unique key in the database, so retries can\'t send it twice, and a sweep re-sends any alert lost between saving and queueing.',
 					],
