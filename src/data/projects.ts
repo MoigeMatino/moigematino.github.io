@@ -113,6 +113,44 @@ export const groups: Group[] = [
 					{ label: 'Source', href: `${GH}/second-look` },
 				],
 			},
+			{
+				name: 'PulseCheck',
+				summary:
+					'Watches your websites and their certificates, and tells you in one sentence whether anything needs you, by email or Slack when it does.',
+				facts: [
+					[
+						'problem',
+						'Sites go down and certificates expire without anyone noticing. A monitor that alerts on every failed check is just as bad: people learn to ignore it.',
+					],
+					[
+						'approach',
+						'Sites are checked every 5 minutes and certificates daily, and as soon as a site is added. Failed checks become one incident per problem, kept open until the site has stayed up for 30 minutes, so a site bouncing up and down sends one "down" and one "back up", never the same message twice.',
+					],
+					[
+						'dashboard',
+						'The first line answers the question you opened it with: "Shop is down. Your other 3 sites are answering." Then speed against the same hours a week earlier, where the downtime went, and a card per site. Plain JavaScript, no build step.',
+					],
+					[
+						'shipped',
+						'Runs live for $0: a free Render web service and Neon Postgres, with a GitHub Actions schedule standing in for the paid background worker. Each user\'s sites are kept apart, and checks refuse private addresses.',
+					],
+					['tested', '242 Python tests and 26 for the page. No test reaches a real website.'],
+					['status', 'Live. Next: two weeks of real checks, to measure false alarms and how fast alerts arrive.'],
+				],
+				stack: ['Python', 'FastAPI', 'Postgres', 'Celery', 'JavaScript'],
+				status: 'deployed',
+				video: {
+					src: '/videos/pulsecheck-demo.mp4',
+					poster: '/videos/pulsecheck-demo.jpg',
+					caption: '47 seconds, recorded from the demo\'s sample data: no real sites.',
+					width: 1440,
+					height: 900,
+				},
+				links: [
+					{ label: 'Live app', href: 'https://pulsecheck-ytvr.onrender.com' },
+					{ label: 'Source', href: `${GH}/pulse-check` },
+				],
+			},
 		],
 	},
 	{
@@ -258,14 +296,6 @@ export const groups: Group[] = [
 	{
 		title: 'More projects',
 		projects: [
-			{
-				name: 'PulseCheck',
-				summary:
-					'Websites go down and certificates expire without anyone noticing. PulseCheck watches uptime and SSL expiry, and alerts by email, SMS or Slack.',
-				stack: ['FastAPI', 'Celery', 'RabbitMQ', 'Postgres'],
-				status: 'revamp planned',
-				links: [{ label: 'Source', href: `${GH}/pulse-check` }],
-			},
 			{
 				name: 'Caching proxy server',
 				summary:
