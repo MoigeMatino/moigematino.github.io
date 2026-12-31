@@ -40,3 +40,17 @@ than showing numbers that don't exist yet.
 A free Render web service and Neon's free Postgres. Render's free plan has no background worker,
 so a GitHub Actions schedule calls a token-protected endpoint every 5 minutes, and the checks run
 inside the web process.
+
+## Follow-up (#82): decisions, not features
+
+Agatha asked whether the card reads as senior work. It didn't: it listed features and a test
+count. The facts now lead with decisions and how it holds up: the broken system it started as,
+the flapping-window trade-off, alerts with unique keys and a sweep for lost ones, retries with
+exponential backoff and full jitter, the SSRF guard that runs before every request and redirect,
+per-user queries, and an AI explainer that is never shown without real citations. Each was
+checked in the pulse-check code first (`app/tasks/uptime_monitor.py`, `notifier.py`,
+`app/alerts.py`, `app/utils/network.py`, `app/explainer/claude.py`).
+
+**Why "full jitter"?** If many checks time out together, retrying all at once (or at the same
+fixed delays) hits the slow site again at the same moment. A random delay between zero and the
+backoff spreads them out.

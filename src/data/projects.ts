@@ -120,24 +120,35 @@ export const groups: Group[] = [
 				facts: [
 					[
 						'problem',
-						'Sites go down and certificates expire without anyone noticing. A monitor that alerts on every failed check is just as bad: people learn to ignore it.',
+						'Sites go down and certificates expire unnoticed, but a monitor that alerts on every blip gets muted. The job is to be trusted, not loud.',
 					],
 					[
-						'approach',
-						'Sites are checked every 5 minutes and certificates daily, and as soon as a site is added. Failed checks become one incident per problem, kept open until the site has stayed up for 30 minutes, so a site bouncing up and down sends one "down" and one "back up", never the same message twice.',
+						'inherited',
+						'The first version looked finished but never scheduled its uptime checks and logged every certificate as invalid. I audited it, fixed the backend first, and ran the whole stack end to end before building any screens.',
 					],
 					[
-						'dashboard',
-						'The first line answers the question you opened it with: "Shop is down. Your other 3 sites are answering." Then speed against the same hours a week earlier, where the downtime went, and a card per site. Plain JavaScript, no build step.',
+						'alerts',
+						'Failed checks become one incident, open until the site has stayed up for 30 minutes, so a flapping site sends one "down" and one "back up", never ten. The price, chosen on purpose: "back up" arrives later. Each alert has a unique key in the database, so retries can\'t send it twice, and a sweep re-sends any alert lost between saving and queueing.',
+					],
+					[
+						'checks',
+						'A slow answer isn\'t an outage: timeouts are retried with exponential backoff and full jitter, so retries spread out instead of arriving together, and only then is the site marked down. Certificates are checked daily and as soon as a site is added.',
+					],
+					[
+						'safety',
+						'Every address a site\'s name resolves to must be public, checked again before every request, redirects included, so the monitor can\'t be turned on the network it runs in. Every query is scoped to its user.',
+					],
+					[
+						'AI',
+						'An incident explainer (Claude Haiku) must cite the check evidence it was given: an answer that cites nothing, or anything else, is never shown, and "unknown" is an allowed answer. Its benchmark against a plain pattern-matching baseline runs once API billing is set up.',
 					],
 					[
 						'shipped',
-						'Runs live for $0: a free Render web service and Neon Postgres, with a GitHub Actions schedule standing in for the paid background worker. Each user\'s sites are kept apart, and checks refuse private addresses.',
+						'Live for $0. Render\'s free plan has no background worker, so a token-protected endpoint, called by a GitHub Actions schedule, starts the checks; the same code runs on Celery and Redis when there\'s budget.',
 					],
-					['tested', '242 Python tests and 26 for the page. No test reaches a real website.'],
-					['status', 'Live. Next: two weeks of real checks, to measure false alarms and how fast alerts arrive.'],
+					['status', 'Live. Next: two weeks of real checks, to measure false alarms and the time from outage to alert.'],
 				],
-				stack: ['Python', 'FastAPI', 'Postgres', 'Celery', 'JavaScript'],
+				stack: ['Python', 'FastAPI', 'Postgres', 'Celery', 'Redis', 'Claude', 'JavaScript'],
 				status: 'deployed',
 				video: {
 					src: '/videos/pulsecheck-demo.mp4',
