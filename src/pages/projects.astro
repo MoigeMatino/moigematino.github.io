@@ -7,6 +7,8 @@ import { allPosts } from '../lib/posts';
 // A link to one of this site's articles shows only once that article is published.
 const live = new Set((await allPosts()).map((post) => `/blog/${post.id}/`));
 const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
+// One id per group, without spaces: aria-labelledby reads spaces as a list of ids (#88).
+const slug = (title: string) => title.toLowerCase().replaceAll(' ', '-');
 ---
 
 <Page title="Projects" description="Things Agatha Makori has built, at work and on her own, and open-source fixes she has contributed: the problem, the approach and the outcome for each.">
@@ -16,8 +18,8 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 
 	{
 		groups.map((group) => (
-			<section aria-labelledby={group.title}>
-				<h2 id={group.title}>
+			<section aria-labelledby={slug(group.title)}>
+				<h2 id={slug(group.title)}>
 					<span class="hash"># </span>
 					{group.title.toLowerCase()}
 				</h2>
@@ -205,7 +207,7 @@ const shown = (href: string) => !href.startsWith('/blog/') || live.has(href);
 	.links a:hover {
 		text-decoration: underline;
 	}
-	/* Earlier work (#67): a plain list, so first versions don't compete with the work above. */
+	/* The archive (#67, #88): a plain list, so first versions don't compete with the work above. */
 	.compact {
 		list-style: none;
 		margin: 0;
