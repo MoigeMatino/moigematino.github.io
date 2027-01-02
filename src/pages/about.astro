@@ -1,6 +1,6 @@
 ---
 import Cmd from '../components/Cmd.astro';
-import { GITHUB_URL, LINKEDIN_URL } from '../consts';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
 import Page from '../layouts/Page.astro';
 ---
 
@@ -132,9 +132,8 @@ import Page from '../layouts/Page.astro';
 		opportunities to build useful things.
 	</p>
 	<p>
-		You can find me on <a href={LINKEDIN_URL}>LinkedIn</a> or explore my work on <a href={GITHUB_URL}
-			>GitHub</a
-		>.
+		Email me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>, find me on <a href={LINKEDIN_URL}>LinkedIn</a>,
+		or explore my work on <a href={GITHUB_URL}>GitHub</a>.
 	</p>
 </Page>
 

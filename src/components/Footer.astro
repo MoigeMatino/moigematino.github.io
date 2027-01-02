@@ -1,5 +1,5 @@
 ---
-import { AUTHOR, GITHUB_URL, LINKEDIN_URL } from '../consts';
+import { AUTHOR, EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
 import Cmd from './Cmd.astro';
 
 const year = new Date().getFullYear();
@@ -23,6 +23,7 @@ const MOTD = [
 		<p class="links">
 			<a href={GITHUB_URL}>github</a>
 			{LINKEDIN_URL && <a href={LINKEDIN_URL}>linkedin</a>}
+			<a href={`mailto:${EMAIL}`}>email</a>
 			<a href="/rss.xml">rss</a>
 		</p>
 		<p class="muted">

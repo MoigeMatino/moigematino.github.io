@@ -1,6 +1,6 @@
 ---
 import Cmd from '../components/Cmd.astro';
-import { GITHUB_URL, LINKEDIN_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Page from '../layouts/Page.astro';
 import { STATUS } from '../data/status';
 import { allPosts } from '../lib/posts';
@@ -30,6 +30,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 		<p>
 			<a href="/about/#experience">Read about my experience</a>, <a href="/projects/">see what I've
 			built</a>, or find me on <a href={LINKEDIN_URL}>LinkedIn</a> and <a href={GITHUB_URL}>GitHub</a>.
+			To get in touch, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
 			If you like terminals, type <code>help</code> after the <code>$</code> at the top.
 		</p>
 	</section>
