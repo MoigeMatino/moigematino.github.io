@@ -300,6 +300,33 @@ export const groups: Group[] = [
 		title: 'More projects',
 		projects: [
 			{
+				name: 'PulseCheck MCP server',
+				summary:
+					'Ask your AI assistant "is anything down?" and get the answer from your own PulseCheck account: an MCP server that gives Claude, or any MCP client, tools that read PulseCheck.',
+				facts: [
+					[
+						'approach',
+						'It talks to PulseCheck only through its public API, signed in with a personal access token, so it sees exactly what you see and never touches the database. A read-only token is enough.',
+					],
+					[
+						'tools',
+						'Five, all marked read-only so a client can call them without asking each time: every site at a glance, one site in detail, open incidents, a site\'s incident history and its recent checks. A site can be named by its name or address.',
+					],
+					[
+						'answers',
+						'Short plain text phrased the way the dashboard phrases it, not raw JSON: fewer tokens for the model, and the same facts you\'d see on screen. Failures say what to do next: a refused token, a sleeping free server, a wrong address.',
+					],
+					[
+						'measured',
+						'36 tests that connect an MCP client to the server in-process and answer PulseCheck\'s API from recorded data, so no test reaches a real server.',
+					],
+					['status', 'Works locally with Claude Code; the README also sets it up for Claude Desktop. Next: write tools, and a hosted version with OAuth sign-in.'],
+				],
+				stack: ['Python', 'MCP', 'httpx'],
+				status: 'building',
+				links: [{ label: 'Source', href: `${GH}/pulsecheck-mcp` }],
+			},
+			{
 				name: 'Peak Performance',
 				summary:
 					'Built for people working under pressure, the project uses 60-second daily check-ins to surface insights based on each person\'s individual baseline. I contributed across the design, frontend, backend, and deployment, working alongside a collaborator. The repository is private.',
