@@ -156,7 +156,7 @@ export const groups: Group[] = [
 				video: {
 					src: '/videos/pulsecheck-demo.mp4',
 					poster: '/videos/pulsecheck-demo.jpg',
-					caption: '47 seconds, recorded from the demo\'s sample data: no real sites.',
+					caption: '82 seconds, recorded from the demo\'s sample data: no real sites.',
 					width: 1440,
 					height: 900,
 				},
