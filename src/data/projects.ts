@@ -62,62 +62,19 @@ export const groups: Group[] = [
 						"175 tests, with a fake Claude so tests never call the API. On customer-worded questions, vector search puts the right section in the top 3 for 67% against 40% for keyword search. A 30-question answer evaluation is built; it hasn't been run against Claude yet.",
 					],
 					['shipped', 'One Docker image on Render (about 345 MB of 512), with a rate limit and a daily spending cap.'],
-					['status', 'Deployed on Render. Live answers switch on once the production API key is added; the answer evaluation runs then. Until then, the demo replays four answers through the real search and checks, with scripted answers, and says so.'],
+					['status', 'An engineering case study: the pipeline, checks and tests are built and deployed, but live answers aren\'t open to visitors yet.'],
 				],
 				stack: ['Python', 'FastAPI', 'Claude', 'RAG', 'Docker'],
-				status: 'deployed',
 				video: {
 					src: '/videos/tariff-demo.mp4',
 					poster: '/videos/tariff-demo.jpg',
-					caption: '40 seconds from the demo: real search and checks; the answers are scripted until the API key is added.',
+					caption: 'A recorded walkthrough: the real search and checks, with scripted answers.',
 					width: 1280,
 					height: 800,
 				},
 				links: [
 					{ label: 'Article', href: '/blog/teach-an-ai-to-say-i-dont-know/' },
-					{ label: 'Live demo', href: 'https://tariff-rag.onrender.com/?demo' },
 					{ label: 'Source', href: `${GH}/tariff-rag` },
-				],
-			},
-			{
-				name: 'Second look',
-				summary:
-					'A second pair of eyes before you open a pull request, for developers without a senior engineer nearby: what to fix first and why, in plain words, on your own code.',
-				facts: [
-					[
-						'problem',
-						'Without a reviewer close by, the problems a senior engineer would catch (a query anyone can trick, a check the wrong way round) reach the pull request. AI review tools tend to hand back a long list of warnings with no sense of which matter.',
-					],
-					[
-						'approach',
-						'An agent with read-only tools and a guard on every call reviews what your branch changes and answers in a fixed shape: what could happen to a user, why, and a fix. A page walks you through each problem on your code, most urgent first, with the idea behind it.',
-					],
-					[
-						'checks',
-						'A benchmark of 15 bugs I planted on purpose, each proven by a test, in 3 small codebases plus 1 clean one. The answer key is kept where the agent can\'t read it, and the scoring rules were fixed before any run.',
-					],
-					[
-						'measured',
-						"311 tests, with a fake Claude so they never call the API. It hasn't reviewed code with the live model yet: that waits on API billing. Until then its own \"how far to trust me\" page says \"not measured yet\".",
-					],
-					[
-						'shipped',
-						'The public demo is a static page on Vercel that replays answers recorded from the real server, so it loads instantly, holds no key and reads nothing. Real reviews run on your own computer.',
-					],
-					['status', 'Public demo live. The benchmark runs once API billing is set up.'],
-				],
-				stack: ['Python', 'Claude Agent SDK', 'FastAPI', 'SQLite'],
-				status: 'deployed',
-				video: {
-					src: '/videos/second-look-demo.mp4',
-					poster: '/videos/second-look-demo.jpg',
-					caption: 'One minute, recorded from the public demo: a scripted Claude, as the badge says.',
-					width: 1280,
-					height: 800,
-				},
-				links: [
-					{ label: 'Live demo', href: 'https://a-second-look.vercel.app' },
-					{ label: 'Source', href: `${GH}/second-look` },
 				],
 			},
 			{
@@ -143,7 +100,7 @@ export const groups: Group[] = [
 					],
 					[
 						'AI',
-						'An incident explainer (Claude Haiku) must cite the check evidence it was given: an answer that cites nothing, or anything else, is never shown, and "unknown" is an allowed answer. Its benchmark against a plain pattern-matching baseline runs once API billing is set up.',
+						'An incident explainer (Claude Haiku) must cite the check evidence it was given: an answer that cites nothing, or anything else, is never shown, and "unknown" is an allowed answer. It\'s built and tested; its benchmark against a plain pattern-matching baseline hasn\'t been run yet.',
 					],
 					[
 						'shipped',
@@ -156,13 +113,54 @@ export const groups: Group[] = [
 				video: {
 					src: '/videos/pulsecheck-demo.mp4',
 					poster: '/videos/pulsecheck-demo.jpg',
-					caption: '82 seconds, recorded from the demo\'s sample data: no real sites.',
+					caption: 'A recorded walkthrough on sample data: no real sites.',
 					width: 1440,
 					height: 900,
 				},
 				links: [
 					{ label: 'Live app', href: 'https://pulsecheck-ytvr.onrender.com' },
 					{ label: 'Source', href: `${GH}/pulse-check` },
+				],
+			},
+			{
+				name: 'Second look',
+				summary:
+					'A second pair of eyes before you open a pull request, for developers without a senior engineer nearby: what to fix first and why, in plain words, on your own code.',
+				facts: [
+					[
+						'problem',
+						'Without a reviewer close by, the problems a senior engineer would catch (a query anyone can trick, a check the wrong way round) reach the pull request. AI review tools tend to hand back a long list of warnings with no sense of which matter.',
+					],
+					[
+						'approach',
+						'An agent with read-only tools and a guard on every call reviews what your branch changes and answers in a fixed shape: what could happen to a user, why, and a fix. A page walks you through each problem on your code, most urgent first, with the idea behind it.',
+					],
+					[
+						'checks',
+						'A benchmark of 15 bugs I planted on purpose, each proven by a test, in 3 small codebases plus 1 clean one. The answer key is kept where the agent can\'t read it, and the scoring rules were fixed before any run.',
+					],
+					[
+						'measured',
+						"311 tests, with a fake Claude so they never call the API. It hasn't yet been run against the live model, so its own \"how far to trust me\" page says \"not measured yet\".",
+					],
+					[
+						'shipped',
+						'The public replay is a static page on Vercel that plays back answers recorded from the real server, so it loads instantly, holds no key and reads nothing. Real reviews run on your own computer.',
+					],
+					['status', 'The interactive replay is public. The benchmark against the live model hasn\'t been run yet.'],
+				],
+				stack: ['Python', 'Claude Agent SDK', 'FastAPI', 'SQLite'],
+				status: 'deployed',
+				video: {
+					src: '/videos/second-look-demo.mp4',
+					poster: '/videos/second-look-demo.jpg',
+					caption: 'A recorded walkthrough of the replay: a scripted Claude, as its badge says.',
+					width: 1280,
+					height: 800,
+				},
+				links: [
+					{ label: 'Interactive replay', href: 'https://a-second-look.vercel.app' },
+					{ label: 'Source', href: `${GH}/second-look` },
 				],
 			},
 		],
@@ -224,11 +222,15 @@ export const groups: Group[] = [
 				facts: [
 					[
 						'problem',
-						'in_() sent a value with a leading space unquoted, and PostgREST trims it, so [" a"] matched "a". In a negated filter on an update or delete, that hits the rows the caller meant to keep.',
+						'in_() sent a value with a leading space unquoted, and PostgREST trims it, so [" a"] matched "a".',
 					],
 					[
 						'found',
-						'Reproduced it against a live PostgREST 14.1 with a three-row table, and traced it to in_() using a different quoting function from array filters, one that ignores whitespace.',
+						'Reproduced it against a live PostgREST 14.1 with a three-row table: in_ and not_.in_ selected the wrong rows. Traced it to in_() using a different quoting function from array filters, one that ignores whitespace.',
+					],
+					[
+						'risk',
+						'Confirmed on reads. On an update or delete, the same negated filter would change the rows the caller meant to keep, within any other filters and database policies. That follows from the query the client sends; the regression tests check that query on a delete.',
 					],
 					[
 						'fix',
@@ -295,21 +297,42 @@ export const groups: Group[] = [
 		],
 	},
 	{
-		title: 'In progress',
-		projects: [
-			{
-				name: 'Content scheduler',
-				summary:
-					'Write an article once and have it go out to this site, dev.to, Hashnode, LinkedIn and X on schedule, with Claude drafting the social posts and nothing published until I approve it.',
-				stack: ['Python', 'GitHub Actions', 'Claude'],
-				status: 'planned',
-				links: [],
-			},
-		],
-	},
-	{
 		title: 'More projects',
 		projects: [
+			{
+				name: 'PulseCheck MCP server',
+				summary:
+					'Ask your AI assistant "is anything down?" and get the answer from your own PulseCheck account: an MCP server that gives Claude, or any MCP client, tools that read PulseCheck.',
+				facts: [
+					[
+						'approach',
+						'It talks to PulseCheck only through its public API, signed in with a personal access token, so it sees exactly what you see and never touches the database. A read-only token is enough.',
+					],
+					[
+						'tools',
+						'Five, all marked read-only so a client can call them without asking each time: every site at a glance, one site in detail, open incidents, a site\'s incident history and its recent checks. A site can be named by its name or address.',
+					],
+					[
+						'answers',
+						'Short plain text phrased the way the dashboard phrases it, not raw JSON: fewer tokens for the model, and the same facts you\'d see on screen. Failures say what to do next: a refused token, a sleeping free server, a wrong address.',
+					],
+					[
+						'measured',
+						'36 tests that connect an MCP client to the server in-process and answer PulseCheck\'s API from recorded data, so no test reaches a real server.',
+					],
+					['status', 'Works locally with Claude Code; the README also sets it up for Claude Desktop. Next: write tools, and a hosted version with OAuth sign-in.'],
+				],
+				stack: ['Python', 'MCP', 'httpx'],
+				status: 'building',
+				links: [{ label: 'Source', href: `${GH}/pulsecheck-mcp` }],
+			},
+			{
+				name: 'Peak Performance',
+				summary:
+					'Built for people working under pressure, the project uses 60-second daily check-ins to surface insights based on each person\'s individual baseline. I contributed across the design, frontend, backend, and deployment, working alongside a collaborator. The repository is private.',
+				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
+				links: [],
+			},
 			{
 				name: 'Caching proxy server',
 				summary:
@@ -320,17 +343,11 @@ export const groups: Group[] = [
 		],
 	},
 	{
-		// Shown as a compact list (#67): first versions, kept for the record, not the headline.
-		title: 'Earlier work',
+		// Shown as a compact list (#67). Learning projects and first versions, kept for the record (#88).
+		title: 'Archive',
+		intro: 'Learning projects and first versions, kept for the record.',
 		compact: true,
 		projects: [
-			{
-				name: 'Peak Performance',
-				summary:
-					'Built for people working under pressure, the project uses 60-second daily check-ins to surface insights based on each person\'s individual baseline. I contributed across the design, frontend, backend, and deployment, working alongside a collaborator. The repository is private.',
-				stack: ['FastAPI', 'HTMX', 'Alpine.js', 'Postgres', 'Docker'],
-				links: [],
-			},
 			{
 				name: 'AfroBites',
 				summary:

@@ -345,7 +345,7 @@ const COMMANDS: Record<string, Command> = {
 				}
 			}
 			const count = (title: string) => groups.find((g) => g.title === title)?.projects.length ?? 0;
-			print(dim('# more'), `  ${count('In progress')} in progress, ${count('More projects') + count('Earlier work')} more.`, ['  The whole story: ', link('projects/', PLACES.projects)]);
+			print(dim('# more'), `  ${count('More projects')} more, and ${count('Archive')} in the archive.`, ['  The whole story: ', link('projects/', PLACES.projects)]);
 		},
 	},
 	ls: {

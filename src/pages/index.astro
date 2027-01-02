@@ -1,6 +1,6 @@
 ---
 import Cmd from '../components/Cmd.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Page from '../layouts/Page.astro';
 import { STATUS } from '../data/status';
 import { allPosts } from '../lib/posts';
@@ -13,10 +13,14 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 	<section class="intro">
 		<Cmd run="whoami" />
 		<h1>Hi, I'm Agatha.</h1>
-		<p>A software engineer building backend systems and APIs in Python and Go.</p>
 		<p>
-			At work, I solve problems in complex systems. Outside it, I'm exploring AI that earns trust:
-			answers that show their sources and know when to say "I don't know".
+			I'm a Senior Software Engineer focused on backend systems, APIs and distributed integrations,
+			primarily in Python.
+		</p>
+		<p>
+			I work on complex production systems where reliability, data integrity and thoughtful
+			engineering decisions matter. Outside work, I'm exploring AI that earns trust: systems that
+			show their sources, handle uncertainty and know when to say "I don't know".
 		</p>
 		<p>
 			I write about what I learn, usually in plain words first. I also enjoy baking, and when I'm
@@ -24,8 +28,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 			a good trail.
 		</p>
 		<p>
-			<a href="/projects/">See what I've built</a> or <a href="/about/">read more about me</a>. Or,
-			if you like terminals, type <code>help</code> after the <code>$</code> at the top.
+			<a href="/about/#experience">Read about my experience</a>, <a href="/projects/">see what I've
+			built</a>, or find me on <a href={LINKEDIN_URL}>LinkedIn</a> and <a href={GITHUB_URL}>GitHub</a>.
+			To get in touch, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+			If you like terminals, type <code>help</code> after the <code>$</code> at the top.
 		</p>
 	</section>
 	<script is:inline>
