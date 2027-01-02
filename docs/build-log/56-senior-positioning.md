@@ -1,6 +1,6 @@
 # 56: Positioning for senior backend roles
 
-Date: 2027-01-02. Status: in review (pull request). Closes #88.
+Date: 2027-01-02. Status: in review (pull request). Closes #88 and #90.
 
 ## In plain words
 
@@ -37,8 +37,13 @@ learning projects in an archive.
   - Peak Performance moves up beside the caching proxy.
   - "Earlier work" becomes "Archive" (AfroBites, the algorithms exercises, the tutorial
     dashboard). The terminal's `projects` command counts the new groups.
-- **Recruiter access.** The home intro links the experience section, LinkedIn and GitHub. A
-  contact email waits on the address she wants public.
+- **Recruiter access.** The home intro links the experience section, LinkedIn and GitHub, and
+  gives her contact email, which is also in the footer and on About. The address is in one place,
+  `EMAIL` in `src/consts.ts`.
+- **PulseCheck MCP server (#90).** A new card at the top of "More projects". Every fact comes from
+  its README and DECISIONS; the 36 tests were counted by running them. The status says it works
+  locally with Claude Code, not Claude Desktop: the README covers setting up Claude Desktop, but it
+  hasn't been tried there.
 - **Quality.**
   - Section ids on the projects page had spaces, which `aria-labelledby` reads as two ids. They
     are now slugs (`at-work`).
